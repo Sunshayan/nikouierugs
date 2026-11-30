@@ -33,7 +33,7 @@ function normKnots(t){t=String(t||"").trim();const n=(t.match(/\d+/g)||[]).map(N
   if(n.length<2||!n[0]||!n[1])return{knots:t,kd:null};const d=n[0]*n[1];
   return{knots:n[0]+" × "+n[1]+" knots per cm² · about "+d+" per cm², "+Math.round(d*6.4516).toLocaleString("en-US")+" per in²",kd:d}}
 const knShort=k=>{const m=String(k||"").match(/^(\d+)\s*×\s*(\d+)/);return m?m[1]+" × "+m[2]:String(k||"")};
-const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["age","قدمت","Age"],["notes","یادداشت","Notes"]];
+const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت","Age"],["notes","یادداشت","Notes"]];
 function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(f[k]).trim()});
   if("size" in o)Object.assign(o,normSize(o.size));
   if("knots" in o)Object.assign(o,normKnots(o.knots));
@@ -155,7 +155,7 @@ function loginPage(){return `<div class="in"><form class="nkl" id="nkLogin"><div
   <label>Password<input name="p" type="password" autocomplete="current-password" required></label>
   <p class="err" id="nkErr" hidden>Wrong username or password.</p>
   <button class="nka-btn" type="submit">Sign in</button></form></div>`}
-const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]];
+const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"]];
 function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
@@ -204,7 +204,7 @@ function bind(){
       app.querySelectorAll("#nkAll .nka-item").forEach(r=>{t++;const ok=ts.every(x=>r.dataset.txt.includes(x));r.hidden=!ok;if(ok)n++});
       $("#nkQn").textContent=n+" / "+t};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
-    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>','<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
+    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>','<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
     box.hidden=!box.hidden});
   app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="مطمئنید؟ دوباره بزنید";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="حذف از سایت"}},4000);return}
@@ -217,6 +217,7 @@ function bindForms(root){
     f.querySelectorAll("button").forEach(b=>b.disabled=true);
     if(a==="all"){const t=byId[id]||nById[id];if(t){const o=t.kind?{}:applySpec(t,vals);
         ["en","nq","desc"].forEach(k=>{if(k in vals){const v=String(vals[k]).trim();if(v||k==="desc"){o[k]=v;t[k]=v}}});
+        if(t.kind)XF.forEach(([k])=>{if(k in vals){const v=String(vals[k]).trim();o[k]=v;t[k]=v}});
         OVR.edit[id]=Object.assign(OVR.edit[id]||{},o);
         const h=(t.kind?"#item-":"#carpet-")+id,ix=IDX.find(x=>x.h===h);if(ix){ix.t=t.en;ix.nq=t.nq;ix.name=norm(t.en+" "+t.nq+" "+(t.mean||""));ix.txt=allTxt(t)}}}
     else if(a==="spec"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()})}
@@ -228,7 +229,7 @@ function bindForms(root){
 
 /* ---------- Farsi mode (only when signed in) ---------- */
 const D={"Premium Carpets":"فرش‌های نفیس","Persian Kilims & Rugs":"گلیم و قالیچه","The Rug":"شناخت فرش","Heritage":"پیشینه","Trade":"همکاران","Contact":"تماس","Home":"خانه","Back":"بازگشت","Collection":"مجموعه","House":"خانهٔ نیکویی","Reach us":"راه‌های تماس","Phone":"تلفن","Email":"ایمیل","WhatsApp":"واتس‌اپ","Instagram":"اینستاگرام",
-"Size":"اندازه","Type":"نوع","Colours":"رنگ‌ها","Colour":"رنگ","Design":"نقشه","Designer":"طراح","Weaver":"بافنده","Knots":"رج‌شمار","Materials":"جنس","Age":"قدمت","Condition":"توضیحات","Reference":"کد","Workshop":"کارگاه","Sort":"ترتیب","Clear":"پاک کردن","Clear filters":"پاک کردن فیلترها",
+"Size":"اندازه","Type":"نوع","Colours":"رنگ‌ها","Colour":"رنگ","Design":"نقشه","Designer":"طراح","Weaver":"بافنده","Knots":"رج‌شمار","Materials":"جنس","Pile":"پرز","Warp":"چله","Origin":"محل بافت","Age":"قدمت","Condition":"توضیحات","Reference":"کد","Workshop":"کارگاه","Sort":"ترتیب","Clear":"پاک کردن","Clear filters":"پاک کردن فیلترها",
 "Featured":"منتخب","Finest knot count":"ریزبافت‌ترین","Largest first":"بزرگ‌ترین","Smallest first":"کوچک‌ترین","Price on request":"قیمت با استعلام","Size on request":"اندازه با استعلام","On request":"با استعلام","Details and price on request":"جزئیات و قیمت با استعلام",
 "Enquire on WhatsApp":"پرسش در واتس‌اپ","Add to selection":"افزودن به انتخاب‌ها","Remove from selection":"حذف از انتخاب‌ها","In your selection":"در انتخاب‌های شما","The collection":"مجموعه","ALL":"همه","All":"همه","Inspect full resolution":"دیدن با کیفیت کامل","Loading full resolution…":"در حال بارگذاری…","The story":"داستان فرش","About this piece":"دربارهٔ این فرش","Up close":"از نزدیک","Details":"جزئیات","Back to the collection":"بازگشت به مجموعه","More pieces":"فرش‌های دیگر","You may also like":"شاید بپسندید","Same workshop":"از همین کارگاه",
 "View the collection":"دیدن مجموعه","See the premium carpets":"دیدن فرش‌های نفیس","Explore the premium carpets":"دیدن فرش‌های نفیس","Browse the premium carpets":"دیدن فرش‌های نفیس","Your selection":"انتخاب‌های شما","Your selection is empty.":"هنوز فرشی انتخاب نکرده‌اید.","Add more pieces":"افزودن فرش دیگر","Continue browsing":"ادامهٔ گشت‌وگذار",

@@ -606,7 +606,7 @@ function item(n){
           <div class="row">${selBtn("n",n.id)}<a class="btn ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
           <p class="goreq" data-goreq="${selId("n",n.id)}"${inSel("n",n.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
           <p class="contact-line">WhatsApp <a href="https://wa.me/16479759643" target="_blank" rel="noopener"><b>+1 647 975 9643</b></a> · Email <a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a></p></div>
-        <dl class="specs"><dt>Type</dt><dd>${n.kind==="Kilim"?"Kilim (flat-woven)":"Rug (hand-knotted)"}</dd><dt>Size</dt><dd>On request</dd><dt>Reference</dt><dd>${n.ref}</dd></dl>
+        <dl class="specs"><dt>Type</dt><dd>${n.kind==="Kilim"?"Kilim (flat-woven)":"Rug (hand-knotted)"}</dd><dt>Size</dt><dd>On request</dd>${[["Pile",n.pile],["Warp",n.warp],["Origin",n.origin]].map(([l,v])=>v?`<dt>${l}</dt><dd>${esc(v)}</dd>`:"").join("")}<dt>Reference</dt><dd>${n.ref}</dd></dl>
       </div></div>
     <div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">About this piece</span><h2 class="name">${esc(n.en)}</h2><span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">${esc(n.nq)}</span></div>
       <div class="text">${n.story.map(p=>`<p>${esc(p)}</p>`).join("")}</div></div>
@@ -888,6 +888,9 @@ function piece(c){
           ${row("Weaver",c.weaver)}
           ${row("Knots",kn[0],kn.slice(1).join(" · "))}
           ${row("Materials",c.material)}
+          ${row("Pile",c.pile)}
+          ${row("Warp",c.warp)}
+          ${row("Origin",c.origin)}
           ${row("Age",c.age)}
           ${row("Condition",c.notes)}
           ${row("Reference",c.ref)}
@@ -1272,7 +1275,7 @@ function setHH(){document.documentElement.style.setProperty("--hh",document.getE
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 </script>
-<script src="nk-admin.js?v=3"></script>
+<script src="nk-admin.js?v=4"></script>
 
 </body>
 </html>
