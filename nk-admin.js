@@ -191,7 +191,17 @@ function adminPage(){if(!ADM)return loginPage();
   <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
   <p id="nkMsg"${MSG?"":" hidden"}>${esc(MSG)}</p>
   <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}</div>${body}</div>`}
-function rerender(){const y=scrollY;app.innerHTML=adminPage();bind();translate(app);scrollTo(0,y)}
+/* rebuild the panel but keep every open edit box open, with whatever was typed in it
+   (skip = the form just saved: it stays open but shows the saved values) */
+const qid=s=>String(s).replace(/["\\]/g,"\\$&");
+function rerender(skip){const y=scrollY,keep={},open=[];
+  app.querySelectorAll("form.nka-form[data-id]").forEach(f=>{const id=f.dataset.id,box=f.closest(".nka-edit");
+    if(box&&!box.hidden)open.push(id);if(id!==skip)keep[id]=Object.fromEntries(new FormData(f))});
+  app.innerHTML=adminPage();bind();
+  open.forEach(id=>{const b=app.querySelector(`[data-edit="${qid(id)}"]`);if(b)b.click()});
+  Object.keys(keep).forEach(id=>{const f=app.querySelector(`form.nka-form[data-id="${qid(id)}"]`);if(!f)return;
+    Object.entries(keep[id]).forEach(([k,v])=>{const i=f.elements[k];if(i&&"value" in i)i.value=v})});
+  translate(app);scrollTo(0,y)}
 function bind(){
   const lf=$("#nkLogin");if(lf)lf.onsubmit=async e=>{e.preventDefault();const d=new FormData(lf),b=$("button",lf);b.disabled=true;$("#nkErr").hidden=true;
     try{await login(String(d.get("u")).trim(),String(d.get("p")))}catch(_){$("#nkErr").hidden=false;b.disabled=false}};
@@ -225,7 +235,7 @@ function bindForms(root){
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
         if(a==="approve"){he.c.notes=he.c.notes||"";OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}
-    await publish();rerender()})}
+    await publish();rerender(id)})}
 
 /* ---------- Farsi mode (only when signed in) ---------- */
 const D={"Premium Carpets":"فرش‌های نفیس","Persian Kilims & Rugs":"گلیم و قالیچه","The Rug":"شناخت فرش","Heritage":"پیشینه","Trade":"همکاران","Contact":"تماس","Home":"خانه","Back":"بازگشت","Collection":"مجموعه","House":"خانهٔ نیکویی","Reach us":"راه‌های تماس","Phone":"تلفن","Email":"ایمیل","WhatsApp":"واتس‌اپ","Instagram":"اینستاگرام",
