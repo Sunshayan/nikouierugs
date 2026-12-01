@@ -268,7 +268,7 @@ function loginPage(){return `<div class="in"><form class="nkl" id="nkLogin"><div
 const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"]];
 function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
-  return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
+  return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top"><h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
@@ -276,7 +276,7 @@ function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
 const PUBF=[["en","نام (انگلیسی) *","Name"],["nq","نام (فارسی)","Farsi name"],["mean","معنی نام (انگلیسی)","Name meaning"],["desc","توضیح کوتاه (انگلیسی)","Short description"]];
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
-  return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
+  return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
@@ -360,7 +360,7 @@ function bindForms(root){
       [pe,he].forEach(e=>{if(e&&e.fa&&DAD[id]===undefined)DAD[id]=e.fa});
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
-        if(a==="approve"){he.c.notes=he.c.notes||"";OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}
+        if(a==="approve"){he.c.notes=he.c.notes||"";[he.c.w,he.c.h]=await picSize("img/"+id+"-list.webp?r=2");OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}
     await publish();rerender(id)})}
 
 /* ---------- Farsi mode (only when signed in) ---------- */
