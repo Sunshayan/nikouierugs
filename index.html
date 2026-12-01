@@ -331,6 +331,13 @@ section{padding-block:clamp(56px,8vw,112px)}
 
 /* collection toolbar */
 .pagehead{padding-block:clamp(40px,6vw,80px) 28px}
+.pager{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin-top:clamp(40px,5vw,72px)}
+.pager button{font:500 .72rem/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;min-width:42px;height:42px;padding:0 12px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;transition:border-color .2s}
+.pager button:hover:not(:disabled):not([aria-current]){border-color:var(--line)}
+@media (max-width:560px){.pager{gap:2px}.pager .pt{display:none}.pager button{min-width:40px;padding:0 10px}}
+.pager button[aria-current="page"]{border-color:var(--ink)}
+.pager button:disabled{opacity:.28;cursor:default}
+.pager .gap{min-width:20px;text-align:center;color:var(--muted)}
 .tools{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,120px));z-index:20;background:var(--paper);border-block:1px solid var(--line)}
 .tools .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px}
 .tools label{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
@@ -544,6 +551,18 @@ function ncard(n){
       <h3 class="name">${esc(n.en)}</h3>${namesBlock(n)}</div></a>`;
 
 }
+/* ---------- pages of 24 in the collections ---------- */
+const PER=24,PG={c:1,n:1,nt:"all"};
+function pageOf(list,k){const pages=Math.max(1,Math.ceil(list.length/PER));PG[k]=Math.min(Math.max(1,PG[k]),pages);return{pages,items:list.slice((PG[k]-1)*PER,PG[k]*PER)}}
+function pager(k,pages){if(pages<2)return"";const cur=PG[k],nums=[];
+  for(let i=1;i<=pages;i++)if(pages<=7||i===1||i===pages||Math.abs(i-cur)<=1)nums.push(i);else if(nums[nums.length-1]!=="…")nums.push("…");
+  const b=(n,t,lab,dis)=>`<button type="button" data-pg="${k}:${n}"${dis?" disabled":""}${n===cur&&!lab?' aria-current="page"':""} aria-label="${lab||"Page "+n}">${t}</button>`;
+  return `<nav class="pager" aria-label="Pages">${b(cur-1,'← <span class="pt">Previous</span>',"Previous page",cur===1)}${nums.map(n=>n==="…"?'<span class="gap">…</span>':b(n,n)).join("")}${b(cur+1,'<span class="pt">Next</span> →',"Next page",cur===pages)}</nav>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-pg]");if(!t||t.disabled)return;
+  const [k,n]=t.dataset.pg.split(":");PG[k]=+n;
+  if(k==="c")renderGrid();else{app.innerHTML=collection2();route.bindTabs();startWeave()}
+  const g=app.querySelector(".grid"),hd=document.getElementById("hdr"),tl=app.querySelector(".tools");
+  if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+(tl?tl.offsetHeight:0)+24),behavior:"smooth"})});
 let NT="all";
 function collection2(){
   const k=N.filter(n=>n.kind==="Kilim").length;
@@ -553,7 +572,7 @@ function collection2(){
   <div class="tools"><div class="in" role="tablist" aria-label="Rugs or kilims">
     ${tabs.map(([v,t,n])=>`<button class="chip-tab" role="tab" aria-selected="${NT===v}" data-nt="${v}">${t} <span class="muted">${n}</span></button>`).join("")}
     <a class="link" href="#carpets" style="margin-left:auto">See the premium carpets</a></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">${N.filter(n=>NT==="all"||n.kind===NT).map(ncard).join("")}</div></div></section>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in">${(()=>{if(PG.nt!==NT){PG.nt=NT;PG.n=1}const p=pageOf(N.filter(n=>NT==="all"||n.kind===NT),"n");return `<div class="grid">${p.items.map(ncard).join("")}</div>${pager("n",p.pages)}`})()}</div></section>
   ${band()}`;
 }
 function item(n){
@@ -726,7 +745,7 @@ function collection(){
     <label for="f-sort"><span>Sort</span><select id="f-sort" data-k="sort"><option value="featured">Featured</option><option value="knots">Finest knot count</option><option value="large">Largest first</option><option value="small">Smallest first</option></select></label>
     <button class="link clear" id="clear" hidden>Clear</button><span class="count" id="count"></span>
   </div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>No pieces match these filters. <button class="link" id="clear2">Clear filters</button></p></div></section>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid" id="grid"></div><div id="pager"></div><p class="empty" id="empty" hidden>No pieces match these filters. <button class="link" id="clear2">Clear filters</button></p></div></section>
   ${band()}`;
 }
 function renderGrid(){
@@ -735,14 +754,16 @@ function renderGrid(){
   if(F.sort==="knots")list=[...list].sort((a,b)=>(b.kd||0)-(a.kd||0));
   if(F.sort==="large")list=[...list].sort((a,b)=>(b.area??-1)-(a.area??-1));
   if(F.sort==="small")list=[...list].sort((a,b)=>(a.area??1e9)-(b.area??1e9));
-  document.getElementById("grid").innerHTML=list.map(card).join("");
+  const p=pageOf(list,"c");
+  document.getElementById("grid").innerHTML=p.items.map(card).join("");
+  document.getElementById("pager").innerHTML=pager("c",p.pages);
   document.getElementById("count").textContent=`${list.length} of ${C.length} pieces`;
   document.getElementById("empty").hidden=list.length>0;
   document.getElementById("clear").hidden=!(F.cat||F.colour||F.shop||F.size);
   document.getElementById("f-sort").value=F.sort;
   if(weaveIO)startWeave();
 }
-function clearF(){F.cat=F.colour=F.shop=F.size="";document.querySelectorAll(".tools select[data-k]").forEach(s=>{if(s.dataset.k!=="sort")s.value=""});renderGrid()}
+function clearF(){F.cat=F.colour=F.shop=F.size="";PG.c=1;document.querySelectorAll(".tools select[data-k]").forEach(s=>{if(s.dataset.k!=="sort")s.value=""});renderGrid()}
 
 function piece(c){
   const rel=C.filter(x=>x.id!==c.id&&x.shop===c.shop&&c.shop!=="Unrecorded").slice(0,3);
@@ -1081,7 +1102,7 @@ function route(){navDepth++;
       if(c.saveData||/(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType||"")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
       v.addEventListener("playing",()=>v.closest(".vhead").classList.add("live"),{once:true});
       v.src="img/lux-bg.mp4";v.preload="auto";v.play().catch(()=>{})})();
-    app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{F[s.dataset.k]=s.value;renderGrid()});
+    app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{F[s.dataset.k]=s.value;PG.c=1;renderGrid()});
     document.getElementById("clear").onclick=clearF;document.getElementById("clear2").onclick=clearF}
   if(c){app.querySelectorAll(".dslot.has").forEach(b=>b.onclick=()=>inspect(c,c.details[+b.dataset.d]));let gi=0;const go=()=>inspect(c,c.gal?c.gal[gi].f:undefined);document.getElementById("inspect").onclick=go;document.getElementById("mainimg").onclick=go;
     if(c.gal&&c.gal.length>1){const st=app.querySelector(".stage"),im=document.getElementById("mainimg"),n=c.gal.length;
@@ -1091,7 +1112,7 @@ function route(){navDepth++;
       let tx=null,ty=0;st.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
       st.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true})}
     app.querySelectorAll("[data-ref]").forEach(a=>a.onclick=()=>{tradeRef=a.dataset.ref})}
-  app.querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>{F.cat=F.colour=F.size="";F.shop=b.dataset.shop;location.hash="carpets"});
+  app.querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>{F.cat=F.colour=F.size="";F.shop=b.dataset.shop;PG.c=1;location.hash="carpets"});
   updateBag();
   if(window.NKA)NKA.after(h,key);
   if(key==="request"){bindRequest();const cp=document.getElementById("cpReq");if(cp)cp.onclick=async()=>{let r=null;try{r=JSON.parse(localStorage.getItem(LASTKEY)||"null")}catch(_){}if(!r)return;try{await navigator.clipboard.writeText(reqText(r));cp.textContent="Copied"}catch(_){cp.textContent="Copy not available"}}}
@@ -1155,7 +1176,7 @@ function setHH(){document.documentElement.style.setProperty("--hh",document.getE
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 </script>
-<script src="nk-admin.js?v=11"></script>
+<script src="nk-admin.js?v=12"></script>
 
 </body>
 </html>
