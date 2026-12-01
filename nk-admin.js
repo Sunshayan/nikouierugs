@@ -68,7 +68,18 @@ async function loadOverrides(){
     if(applyOverrides(OVR)&&(h==="carpets"||h.startsWith("carpet-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
 
 /* ---------- session ---------- */
-function setAdm(a){ADM=a;(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
+/* one-time fix of hidden carpets: ages become periods ("c. 1940s"), saved on the next login with a key */
+const NUMW={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,"a hundred":100,"one hundred":100,"a hundred and twenty":120,"one hundred and twenty":120,"a hundred and fifty":150};
+let MIG=0;
+function migrateAges(){let n=0;
+  const fixStory=o=>{if(!o||!Array.isArray(o.story))return;o.story=o.story.map(p=>{let q=p.replace(/\bAge:\s*([^.]*)\./gi,(m,x)=>{const l=ageLabel(x);return l!==x.trim()?"Period: "+l+".":m});
+      q=q.replace(/\b(?:about|around|some|nearly|over|~)?\s*(\d+|a hundred and twenty|one hundred and twenty|a hundred and fifty|a hundred|one hundred|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+years\s+(old|ago)\b/gi,(m,num,k)=>{
+        const y=/^\d+$/.test(num)?+num:NUMW[num.toLowerCase()];if(!y)return m;const l=ageLabel(String(y)).replace("Antique · ","");return k.toLowerCase()==="ago"?"in the "+l.replace("c. ",""):"from around the "+l.replace("c. ","")});
+      if(q!==p)n++;return q})};
+  const fix=o=>{if(o&&o.age){const v=ageLabel(o.age);if(v!==o.age){o.age=v;n++}}};
+  (ADM.check||[]).forEach(e=>{fix(e.c);fixStory(e.c)});(ADM.nospec||[]).forEach(e=>{fix(e.spec);fixStory(e.meta)});
+  return n}
+function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 async function login(u,p){const raw=await deriveKey(u,p);
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");
   const a=await decrypt(raw,await r.text());KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
@@ -80,6 +91,7 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
     onIn()}catch(_){LS.del(SKEY)}}
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 function onIn(){farsiOn();
+  if(MIG){MIG=0;DIRTY=true;if(LS.get(TKEY))publish().then(ok=>{if(ok)MSG="سن فرش‌های پنهان به دهه (مثلاً c. 1940s) تبدیل و ذخیره شد.";if(curHash()==="admin")rerender()})}
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
   const sl=$("#nkStaff");if(sl)sl.textContent="پنل مدیریت",sl.href="#admin";
