@@ -539,7 +539,7 @@ const app=document.getElementById("app");
 const byId=Object.fromEntries(C.map(c=>[c.id,c]));
 const nById=Object.fromEntries(N.map(n=>[n.id,n]));
 const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-const img=(c,k)=>`img/${c.id}-${k}.${k==="full"?"jpg":"webp"}`;
+const img=(c,k)=>c.lo?`img/${c.id}-list.webp`:`img/${c.id}-${k}.${k==="full"?"jpg":"webp"}`;
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const cmSize=t=>{t=String(t||"");return /\d\s*m\b/.test(t)&&!/cm/.test(t)?t.replace(/\d+(?:[.,]\d+)?/g,x=>String(Math.round(parseFloat(x.replace(",","."))*100))).replace(/(\d)\s*m\b/g,"$1 cm"):t};
 C.forEach(c=>{c.size=cmSize(c.size)});
@@ -1275,7 +1275,7 @@ function setHH(){document.documentElement.style.setProperty("--hh",document.getE
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 </script>
-<script src="nk-admin.js?v=5"></script>
+<script src="nk-admin.js?v=6"></script>
 
 </body>
 </html>

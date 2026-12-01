@@ -105,6 +105,32 @@ async function publish(){
   catch(e){MSG=e.message==="auth"?"کلید GitHub پذیرفته نشد. کلید را دوباره وارد کنید. تغییرات روی این دستگاه نگه داشته شده است.":"انتشار انجام نشد ("+e.message+"). تغییرات روی این دستگاه نگه داشته شده؛ دوباره «انتشار» را بزنید.";return false}}
 function paintMsg(){const m=$("#nkMsg");if(m){m.textContent=MSG;m.hidden=!MSG}}
 
+/* ---------- turn a Needs spec entry into a public carpet ---------- */
+const SHOPS=["Seirafian","Hekmatnejad","Habib","Haghighi","Dardashti","Mirzaei","Khajeh","Shahabpour","Sarraf","Daei","Mahdiee"];
+function colourOf(t,cat){t=String(t||"").toLowerCase();if(cat==="Pictorials")return"Pictorial";
+  const R=[["Red",/red|laki|lacquer|crimson|lāki|قرمز|لاکی/],["Navy",/navy|sorme|سرمه/],["Ivory",/ivory|cream|beige|kerem|کرم|شیری/],["Green",/green|سبز/],["Blue",/blue|آبی/],["Gold",/gold|طلایی/],["Black",/black|مشکی/]];
+  let best=null,at=1e9;R.forEach(([c,re])=>{const m=t.search(re);if(m>-1&&m<at){at=m;best=c}});return best||"Other"}
+function catOf(c){const t=(c.type+" "+c.design).toLowerCase(),n=(String(c.size).match(/\d+/g)||[]).map(Number);
+  if(/pictorial|tableau|تابلو/.test(t))return"Pictorials";
+  if(n.length===2&&c.area>=4&&Math.abs(n[0]-n[1])/Math.max(n[0],n[1])<.1)return"Square";
+  return c.area>=4?"Carpets":"Rugs"}
+function autoStory(c){const k=String(c.knots||"").match(/^(\d+)\s*×\s*(\d+)/),a=[];
+  a.push(`${c.en} is a hand-knotted ${String(c.type||"carpet").toLowerCase()} from Isfahan${c.size?", "+c.size:""}.`);
+  if(c.design)a.push(`The design is ${c.design}.`);
+  if(c.weaver)a.push(`It was woven by ${c.weaver}.`);
+  if(k)a.push(`It carries ${k[1]} by ${k[2]} knots in every square centimetre.`);
+  if(c.material)a.push(`Material: ${c.material}.`);
+  return[a.join(" ")]}
+function picSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([428,760]);i.src=src})}
+async function specToCarpet(e,vals){const c={id:e.id,ref:e.id.replace(/^s(?=\d)/,"").toUpperCase(),lo:1,antique:false,featured:0,details:null};
+  FIELDS.forEach(([k])=>c[k]="");applySpec(c,vals);
+  PUBF.forEach(([k])=>c[k]=String(vals[k]||"").trim());
+  const st=String(vals.story||"").trim();c.story=st?st.split(/\n\s*\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean):autoStory(c);
+  c.cat=catOf(c);c.colour=colourOf(c.colors,c.cat);
+  const w=(c.weaver+" "+c.designer).toLowerCase();c.shop=SHOPS.find(x=>w.includes(x.toLowerCase()))||"Unrecorded";
+  if(/antique|عتیقه|قدیمی/i.test(c.age))c.antique=true;
+  [c.w,c.h]=await picSize("img/"+e.id+"-list.webp");delete c.details;return c}
+
 /* ---------- pages ---------- */
 const CSS=`
 .nka{padding:clamp(28px,5vw,64px) 0}.nka h1{margin:0 0 6px}.nka .sub{color:var(--muted,#766);margin:0 0 22px}
@@ -128,6 +154,7 @@ const CSS=`
 .nka-fa{background:rgba(0,0,0,.04);border-radius:4px;padding:8px 12px;margin:0 0 10px;line-height:1.9;font-size:.92rem}
 .nka-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px}
 .nka-form label{display:grid;gap:3px;font-size:.8rem;opacity:.85}.nka-form input{font:16px inherit;padding:7px 9px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:#fff;min-width:0;width:100%;direction:ltr;text-align:left}
+.nka-wide{grid-column:1/-1}.nka-form textarea{font:16px inherit;padding:7px 9px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:#fff;width:100%;min-width:0;direction:ltr;text-align:left;resize:vertical}.nka-hint{font-size:.78rem;opacity:.7}
 .nka-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
 .nk-out{font-size:.8rem;font-weight:600;padding:5px 12px;border:1px solid currentColor;border-radius:4px;text-decoration:none;color:inherit;white-space:nowrap}
 .nka-srch{display:flex;gap:10px;align-items:center;margin:0 0 16px}.nka-srch input{font:16px inherit;flex:1 1 auto;min-width:0;padding:10px 12px;border:1px solid rgba(0,0,0,.3);border-radius:4px;background:#fff}
@@ -163,10 +190,13 @@ function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
   ${e.fa?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(e.fa)}</div>`:""}
   ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}
-function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean);
+const PUBF=[["en","نام (انگلیسی) *","Name"],["nq","نام (فارسی)","Farsi name"],["mean","معنی نام (انگلیسی)","Name meaning"],["desc","توضیح کوتاه (انگلیسی)","Short description"]];
+function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
+  const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
   return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
   <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge ok">مشخصات وارد شده</span>':""}</div>
-  ${formHTML(e.spec||{},e.id).replace('<div class="nka-act"></div>','<div class="nka-act"><button class="nka-btn" type="submit" data-a="spec">ذخیره</button></div>')}</div></div>`}
+  ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
+  <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
 const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نفیس";
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
@@ -230,7 +260,10 @@ function bindForms(root){
         if(t.kind)XF.forEach(([k])=>{if(k in vals){const v=String(vals[k]).trim();o[k]=v;t[k]=v}});
         OVR.edit[id]=Object.assign(OVR.edit[id]||{},o);
         const h=(t.kind?"#item-":"#carpet-")+id,ix=IDX.find(x=>x.h===h);if(ix){ix.t=t.en;ix.nq=t.nq;ix.name=norm(t.en+" "+t.nq+" "+(t.mean||""));ix.txt=allTxt(t)}}}
-    else if(a==="spec"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()})}
+    else if(a==="spec"||a==="specpub"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()});
+      e.meta={};PUBF.concat([["story"]]).forEach(([k])=>{if(String(vals[k]||"").trim())e.meta[k]=String(vals[k]).trim()});
+      if(a==="specpub"){if(!e.meta.en){MSG="برای انتشار، نام انگلیسی فرش را بنویسید.";f.querySelectorAll("button").forEach(b=>b.disabled=false);paintMsg();const i=f.elements.en;if(i){i.focus();i.scrollIntoView({block:"center"})}return}
+        const c=await specToCarpet(e,vals);OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(c);ADM.nospec=ADM.nospec.filter(x=>x!==e);applyOverrides({add:[c]})}}
     else{const pe=(ADM.pubcheck||[]).find(x=>x.id===id),he=(ADM.check||[]).find(x=>x.id===id);
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
