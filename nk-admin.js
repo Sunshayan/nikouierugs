@@ -141,12 +141,13 @@ const CSS=`
 .nka-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(0,0,0,.04);padding:12px 14px;border-radius:6px;margin-bottom:18px;font-size:.92rem}
 .nka-bar input{font:inherit;padding:7px 10px;border:1px solid rgba(0,0,0,.25);border-radius:4px;min-width:0;flex:1 1 220px;background:#fff;direction:ltr}
 .nka-btn{font:inherit;font-weight:600;padding:8px 16px;border:1px solid #1a1714;background:#1a1714;color:#fff;border-radius:4px;cursor:pointer}
-.nka-btn.g{background:none;color:inherit}.nka-btn.ok{background:#2e6b45;border-color:#2e6b45}.nka-btn:disabled{opacity:.5}
+.nka-btn.g{background:none;color:inherit}.nka-btn.nk-ok{background:#2e6b45;border-color:#2e6b45;color:#fff}
+.nka-act>.nka-btn{flex:none;white-space:nowrap}.nka-act>.nka-hint{flex:1 1 100%}.nka-btn:disabled{opacity:.5}
 #nkMsg{background:#fbefd4;padding:10px 14px;border-radius:6px;margin-bottom:18px}
 .nka-one{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
 .nka-one a{display:grid;gap:6px;text-decoration:none;color:inherit;font-size:.9rem}.nka-one img{width:100%;height:210px;object-fit:contain;background:#fff}
 .nka-badge{display:inline-block;font-size:.72rem;font-weight:600;background:#fbefd4;color:#8a5a00;padding:2px 8px;border-radius:3px}
-.nka-badge.ok{background:#e3efe6;color:#2e6b45}.nka-badge.pub{background:#e6e9f1;color:#2f3a63}
+.nka-badge.nk-ok{background:#e3efe6;color:#2e6b45}.nka-badge.pub{background:#e6e9f1;color:#2f3a63}
 .nka-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid rgba(0,0,0,.14);border-inline-start:4px solid #c8962d;border-radius:6px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.5)}
 .nka-row.done{border-inline-start-color:#2e6b45}.nka-row>img{width:150px;height:auto;max-height:230px;object-fit:contain;background:#fff}
 .nka-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:8px}.nka-top h3{margin:0;font-size:1.15rem}.nka-top code{font-size:.82rem;opacity:.7;direction:ltr}
@@ -189,20 +190,20 @@ function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   <div><div class="nka-top"><h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
   ${e.fa?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(e.fa)}</div>`:""}
-  ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}
+  ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}
 const PUBF=[["en","نام (انگلیسی) *","Name"],["nq","نام (فارسی)","Farsi name"],["mean","معنی نام (انگلیسی)","Name meaning"],["desc","توضیح کوتاه (انگلیسی)","Short description"]];
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
   return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
-  <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge ok">مشخصات وارد شده</span>':""}</div>
+  <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
-  <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
+  <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
 const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نفیس";
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
   return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(allTxt(o))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
   <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
-  ${gone?`<button class="nka-btn ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
+  ${gone?`<button class="nka-btn nk-ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
   <div class="nka-edit" hidden></div></div></div>`}
 function adminPage(){if(!ADM)return loginPage();
@@ -218,7 +219,7 @@ function adminPage(){if(!ADM)return loginPage();
   if(TAB==="check")body=`<p class="sub">مشخصات این فرش‌ها باید با بابا چک شود. فرش‌هایی که هنوز روی سایت نیستند تا وقتی «تأیید و انتشار» نخورند فقط همین‌جا دیده می‌شوند.</p>${(ADM.check||[]).map(e=>rowCheck(e,false)).join("")}${(ADM.pubcheck||[]).map(e=>rowCheck(e,true)).join("")}`;
   if(TAB==="spec")body=`<p class="sub">برای این عکس‌ها هنوز مشخصاتی ثبت نشده است. هر چه می‌دانید در خانه‌ها بنویسید و ذخیره کنید.</p>${ns.map(rowSpec).join("")}`;
   return `<div class="in nka"><span class="cap muted">${esc(USER)}</span><h1>پنل مدیریت</h1>
-  <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
+  <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn nk-ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
   <p id="nkMsg"${MSG?"":" hidden"}>${esc(MSG)}</p>
   <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}</div>${body}</div>`}
 /* rebuild the panel but keep every open edit box open, with whatever was typed in it
