@@ -558,7 +558,7 @@ function card(c){
   if(c.gal&&c.gal.length){
     const g=c.gal;
     return `<a class="card" href="#carpet-${c.id}">
-    <div class="well gal" data-id="${c.id}" data-i="0">${addBtn("c",c.id)}<img src="${g[0].l}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">
+    <div class="well gal" data-id="${c.id}" data-i="0"><img src="${g[0].l}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">
       <button class="garr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button>
       <button class="garr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button>
       <div class="gdots">${g.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>
