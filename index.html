@@ -552,7 +552,7 @@ function ncard(n){
 
 }
 /* ---------- pages of 24 in the collections ---------- */
-const PER=24,PG={c:1,n:1,nt:"all"};
+const PER=18,PG={c:1,n:1,nt:"all"};
 function pageOf(list,k){const pages=Math.max(1,Math.ceil(list.length/PER));PG[k]=Math.min(Math.max(1,PG[k]),pages);return{pages,items:list.slice((PG[k]-1)*PER,PG[k]*PER)}}
 function pager(k,pages){if(pages<2)return"";const cur=PG[k],nums=[];
   for(let i=1;i<=pages;i++)if(pages<=7||i===1||i===pages||Math.abs(i-cur)<=1)nums.push(i);else if(nums[nums.length-1]!=="…")nums.push("…");
