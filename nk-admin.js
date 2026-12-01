@@ -33,10 +33,11 @@ function normKnots(t){t=String(t||"").trim();const n=(t.match(/\d+/g)||[]).map(N
   if(n.length<2||!n[0]||!n[1])return{knots:t,kd:null};const d=n[0]*n[1];
   return{knots:n[0]+" × "+n[1]+" knots per cm² · about "+d+" per cm², "+Math.round(d*6.4516).toLocaleString("en-US")+" per in²",kd:d}}
 const knShort=k=>{const m=String(k||"").match(/^(\d+)\s*×\s*(\d+)/);return m?m[1]+" × "+m[2]:String(k||"")};
-const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت","Age"],["notes","یادداشت","Notes"]];
+const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت (سال یا دهه، مثلاً 80 یا c. 1940s)","Period"],["notes","یادداشت","Notes"]];
 function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(f[k]).trim()});
   if("size" in o)Object.assign(o,normSize(o.size));
   if("knots" in o)Object.assign(o,normKnots(o.knots));
+  if("age" in o&&typeof ageLabel==="function")o.age=ageLabel(o.age);
   Object.assign(c,o);return o}
 
 /* ---------- public overrides: edits and newly approved carpets ---------- */
@@ -273,7 +274,7 @@ function bindForms(root){
 
 /* ---------- Farsi mode (only when signed in) ---------- */
 const D={"Premium Carpets":"فرش‌های نفیس","Persian Kilims & Rugs":"گلیم و قالیچه","The Rug":"شناخت فرش","Heritage":"پیشینه","Trade":"همکاران","Contact":"تماس","Home":"خانه","Back":"بازگشت","Collection":"مجموعه","House":"خانهٔ نیکویی","Reach us":"راه‌های تماس","Phone":"تلفن","Email":"ایمیل","WhatsApp":"واتس‌اپ","Instagram":"اینستاگرام",
-"Size":"اندازه","Type":"نوع","Colours":"رنگ‌ها","Colour":"رنگ","Design":"نقشه","Designer":"طراح","Weaver":"بافنده","Knots":"رج‌شمار","Materials":"جنس","Pile":"پرز","Warp":"چله","Origin":"محل بافت","Age":"قدمت","Condition":"توضیحات","Reference":"کد","Workshop":"کارگاه","Sort":"ترتیب","Clear":"پاک کردن","Clear filters":"پاک کردن فیلترها",
+"Period":"قدمت","Size":"اندازه","Type":"نوع","Colours":"رنگ‌ها","Colour":"رنگ","Design":"نقشه","Designer":"طراح","Weaver":"بافنده","Knots":"رج‌شمار","Materials":"جنس","Pile":"پرز","Warp":"چله","Origin":"محل بافت","Age":"قدمت","Condition":"توضیحات","Reference":"کد","Workshop":"کارگاه","Sort":"ترتیب","Clear":"پاک کردن","Clear filters":"پاک کردن فیلترها",
 "Featured":"منتخب","Finest knot count":"ریزبافت‌ترین","Largest first":"بزرگ‌ترین","Smallest first":"کوچک‌ترین","Price on request":"قیمت با استعلام","Size on request":"اندازه با استعلام","On request":"با استعلام","Details and price on request":"جزئیات و قیمت با استعلام",
 "Enquire on WhatsApp":"پرسش در واتس‌اپ","Add to selection":"افزودن به انتخاب‌ها","Remove from selection":"حذف از انتخاب‌ها","In your selection":"در انتخاب‌های شما","The collection":"مجموعه","ALL":"همه","All":"همه","Inspect full resolution":"دیدن با کیفیت کامل","Loading full resolution…":"در حال بارگذاری…","The story":"داستان فرش","About this piece":"دربارهٔ این فرش","Up close":"از نزدیک","Details":"جزئیات","Back to the collection":"بازگشت به مجموعه","More pieces":"فرش‌های دیگر","You may also like":"شاید بپسندید","Same workshop":"از همین کارگاه",
 "View the collection":"دیدن مجموعه","See the premium carpets":"دیدن فرش‌های نفیس","Explore the premium carpets":"دیدن فرش‌های نفیس","Browse the premium carpets":"دیدن فرش‌های نفیس","Your selection":"انتخاب‌های شما","Your selection is empty.":"هنوز فرشی انتخاب نکرده‌اید.","Add more pieces":"افزودن فرش دیگر","Continue browsing":"ادامهٔ گشت‌وگذار",
