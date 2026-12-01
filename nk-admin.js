@@ -228,13 +228,19 @@ function adminPage(){if(!ADM)return loginPage();
   <div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>
   <div id="nkAll">${all.map(o=>rowAll(o,false)).join("")}</div>
   ${gone.length?`<h3 class="nka-h2">حذف‌شده از سایت (${gone.length})</h3><div id="nkGone">${gone.map(o=>rowAll(o,true)).join("")}</div>`:""}`;
+  if(TAB==="live"){const addIds=(OVR.add||[]).map(x=>x.id).filter(id=>(byId[id]||nById[id])&&!GONE[id]).reverse(),aset=new Set(addIds);
+    const nw=addIds.map(id=>byId[id]||nById[id]),pc=C.filter(c=>!aset.has(c.id)),kn=N.filter(n=>!aset.has(n.id));
+    const sec=(t,arr)=>arr.length?`<h3 class="nka-h2">${t} (${arr.length})</h3>${arr.map(o=>rowAll(o,false)).join("")}`:"";
+    body=`<p class="sub">فقط فرش‌هایی که همین حالا روی سایت دیده می‌شوند. بالای صفحه: فرش‌هایی که از همین پنل منتشر شده‌اند، جدیدترین اول.</p>
+  <div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>
+  <div id="nkAll">${sec("تازه منتشرشده از پنل",nw)}${sec("فرش‌های نفیس",pc)}${sec("گلیم و قالیچه",kn)}</div>`}
   if(TAB==="one")body=`<p class="sub">این فرش‌ها روی سایت فقط یک عکس دارند و هنوز عکس‌های استودیویی و جزئیات برایشان ساخته نشده است.</p><div class="nka-one">${one.map(c=>`<a href="#carpet-${c.id}"><img src="${img(c,"list")}" alt="" loading="lazy"><span><b>${esc(c.nq)}</b> · ${esc(c.en)}</span><span><code>${esc(c.ref)}</code> <span class="nka-badge">نیاز به توجه</span></span></a>`).join("")}</div>`;
   if(TAB==="check")body=`<p class="sub">مشخصات این فرش‌ها باید با بابا چک شود. فرش‌هایی که هنوز روی سایت نیستند تا وقتی «تأیید و انتشار» نخورند فقط همین‌جا دیده می‌شوند.</p>${(ADM.check||[]).map(e=>rowCheck(e,false)).join("")}${(ADM.pubcheck||[]).map(e=>rowCheck(e,true)).join("")}`;
   if(TAB==="spec")body=`<p class="sub">برای این عکس‌ها هنوز مشخصاتی ثبت نشده است. هر چه می‌دانید در خانه‌ها بنویسید و ذخیره کنید.</p>${ns.map(rowSpec).join("")}`;
   return `<div class="in nka"><span class="cap muted">${esc(USER)}</span><h1>پنل مدیریت</h1>
   <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn nk-ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
   <p id="nkMsg"${MSG?"":" hidden"}>${esc(MSG)}</p>
-  <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}</div>${body}</div>`}
+  <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("live","روی سایت","Live now",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}</div>${body}</div>`}
 /* rebuild the panel but keep every open edit box open, with whatever was typed in it
    (skip = the form just saved: it stays open but shows the saved values) */
 const qid=s=>String(s).replace(/["\\]/g,"\\$&");
