@@ -79,7 +79,20 @@ function migrateAges(){let n=0;
   const fix=o=>{if(o&&o.age){const v=ageLabel(o.age);if(v!==o.age){o.age=v;n++}}};
   (ADM.check||[]).forEach(e=>{fix(e.c);fixStory(e.c)});(ADM.nospec||[]).forEach(e=>{fix(e.spec);fixStory(e.meta)});
   return n}
-function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
+/* Dad's words about each carpet (from his voice notes), kept in the encrypted staff file */
+function dadOf(id){if(!ADM)return"";if(ADM.dad&&ADM.dad[id])return ADM.dad[id];
+  const e=(ADM.pubcheck||[]).find(x=>x.id===id)||(ADM.check||[]).find(x=>x.id===id)||(ADM.nospec||[]).find(x=>x.id===id);return e&&e.fa||""}
+function seedDad(){ADM.dad=ADM.dad||{};let n=0;
+  (ADM.pubcheck||[]).concat(ADM.check||[]).forEach(e=>{if(e.fa&&!ADM.dad[e.id]){ADM.dad[e.id]=e.fa;n++}});return n}
+let DADIMP=null;
+async function importDad(){try{const r=await fetch("data/dad-import.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;
+    const j=await r.json();DADIMP=true;let n=0;ADM.dad=ADM.dad||{};
+    Object.entries(j).forEach(([id,t])=>{t=String(t||"").trim();if(!t)return;const cur=ADM.dad[id]||"";
+      if(!cur){ADM.dad[id]=t;n++}else if(!cur.includes(t)){ADM.dad[id]=cur+"\n"+t;n++}});return n}catch(_){return 0}}
+async function ghDel(path,token){const u="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+  const g=await fetch(u+"?ref="+BR+"&t="+Date.now(),{headers:H,cache:"no-store"});if(!g.ok)return;
+  await fetch(u,{method:"DELETE",headers:H,body:JSON.stringify({message:"Staff area: Dad's notes moved into the encrypted staff file",sha:(await g.json()).sha,branch:BR})})}
+function setAdm(a){ADM=a;MIG+=migrateAges();MIG+=seedDad();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 async function login(u,p){const raw=await deriveKey(u,p);
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");
   const a=await decrypt(raw,await r.text());KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
@@ -90,8 +103,10 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
     const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.adm&&j.ovr){setAdm(j.adm);OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
     onIn()}catch(_){LS.del(SKEY)}}
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
-function onIn(){farsiOn();
-  if(MIG){MIG=0;DIRTY=true;if(LS.get(TKEY))publish().then(ok=>{if(ok)MSG="سن فرش‌های پنهان به دهه (مثلاً c. 1940s) تبدیل و ذخیره شد.";if(curHash()==="admin")rerender()})}
+async function onIn(){farsiOn();
+  MIG+=await importDad();
+  if(MIG){MIG=0;DIRTY=true;if(LS.get(TKEY))publish().then(async ok=>{if(ok){MSG="اطلاعات پنهان به‌روز و ذخیره شد.";const t=LS.get(TKEY);if(DADIMP&&t){try{await ghDel("data/dad-import.json",t)}catch(_){}}}if(curHash()==="admin")rerender()})}
+  else if(DADIMP&&LS.get(TKEY)){try{await ghDel("data/dad-import.json",LS.get(TKEY))}catch(_){}}
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
   const sl=$("#nkStaff");if(sl)sl.textContent="پنل مدیریت",sl.href="#admin";
@@ -165,7 +180,7 @@ const CSS=`
 .nka-row.done{border-inline-start-color:#2e6b45}.nka-row>img{width:150px;height:auto;max-height:230px;object-fit:contain;background:#fff}
 .nka-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:8px}.nka-top h3{margin:0;font-size:1.15rem}.nka-top code{font-size:.82rem;opacity:.7;direction:ltr}
 .nka-flags{background:#fbefd4;border-radius:4px;padding:8px 12px;margin:0 0 10px;list-style:none;display:grid;gap:4px;font-size:.9rem;direction:ltr;text-align:left}
-.nka-fa{background:rgba(0,0,0,.04);border-radius:4px;padding:8px 12px;margin:0 0 10px;line-height:1.9;font-size:.92rem}
+.nka-fa{background:rgba(0,0,0,.04);border-radius:4px;padding:8px 12px;margin:0 0 10px;line-height:1.9;font-size:.92rem;white-space:pre-line}.nka-fa.dad{margin:10px 0 0}.nka-fa.none{opacity:.55}
 .nka-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px}
 .nka-form label{display:grid;gap:3px;font-size:.8rem;opacity:.85}.nka-form input{font:16px inherit;padding:7px 9px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:#fff;min-width:0;width:100%;direction:ltr;text-align:left}
 .nka-wide{grid-column:1/-1}.nka-form textarea{font:16px inherit;padding:7px 9px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:#fff;width:100%;min-width:0;direction:ltr;text-align:left;resize:vertical}.nka-hint{font-size:.78rem;opacity:.7}
@@ -214,10 +229,11 @@ function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.met
 const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نفیس";
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
-  return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(allTxt(o))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
+  return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(allTxt(o)+" "+norm(o.kind?"":dadOf(id)))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
   <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
   ${gone?`<button class="nka-btn nk-ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
+  ${o.kind?"":(()=>{const t=dadOf(id);return t?`<div class="nka-fa dad" lang="fa"><b>صحبت بابا:</b> ${esc(t)}</div>`:`<div class="nka-fa dad none" lang="fa"><b>صحبت بابا:</b> هنوز چیزی ثبت نشده. از «ویرایش» اضافه کنید.</div>`})()}
   <div class="nka-edit" hidden></div></div></div>`}
 function adminPage(){if(!ADM)return loginPage();
   const all=C.concat(N),gone=Object.values(GONE);
@@ -264,7 +280,7 @@ function bind(){
       app.querySelectorAll("#nkAll .nka-item").forEach(r=>{t++;const ok=ts.every(x=>r.dataset.txt.includes(x));r.hidden=!ok;if(ok)n++});
       $("#nkQn").textContent=n+" / "+t};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
-    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>','<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
+    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="4" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
     box.hidden=!box.hidden});
   app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="مطمئنید؟ دوباره بزنید";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="حذف از سایت"}},4000);return}
@@ -279,12 +295,14 @@ function bindForms(root){
         ["en","nq","desc"].forEach(k=>{if(k in vals){const v=String(vals[k]).trim();if(v||k==="desc"){o[k]=v;t[k]=v}}});
         if(t.kind)XF.forEach(([k])=>{if(k in vals){const v=String(vals[k]).trim();o[k]=v;t[k]=v}});
         OVR.edit[id]=Object.assign(OVR.edit[id]||{},o);
+        if("dad" in vals){ADM.dad=ADM.dad||{};const v=String(vals.dad).trim();if(v)ADM.dad[id]=v;else delete ADM.dad[id]}
         const h=(t.kind?"#item-":"#carpet-")+id,ix=IDX.find(x=>x.h===h);if(ix){ix.t=t.en;ix.nq=t.nq;ix.name=norm(t.en+" "+t.nq+" "+(t.mean||""));ix.txt=allTxt(t)}}}
     else if(a==="spec"||a==="specpub"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()});
       e.meta={};PUBF.concat([["story"]]).forEach(([k])=>{if(String(vals[k]||"").trim())e.meta[k]=String(vals[k]).trim()});
       if(a==="specpub"){if(!e.meta.en){MSG="برای انتشار، نام انگلیسی فرش را بنویسید.";f.querySelectorAll("button").forEach(b=>b.disabled=false);paintMsg();const i=f.elements.en;if(i){i.focus();i.scrollIntoView({block:"center"})}return}
         const c=await specToCarpet(e,vals);OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(c);ADM.nospec=ADM.nospec.filter(x=>x!==e);applyOverrides({add:[c]})}}
     else{const pe=(ADM.pubcheck||[]).find(x=>x.id===id),he=(ADM.check||[]).find(x=>x.id===id);
+      ADM.dad=ADM.dad||{};[pe,he].forEach(e=>{if(e&&e.fa&&!ADM.dad[id])ADM.dad[id]=e.fa});
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
         if(a==="approve"){he.c.notes=he.c.notes||"";OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}
