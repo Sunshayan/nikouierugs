@@ -117,6 +117,14 @@ async function syncDad(){DAD={};DAD0={};DADOK=false;
   if(DRAFTDAD){Object.assign(DAD,DRAFTDAD);DRAFTDAD=null}
   if(ADM.dad){Object.keys(ADM.dad).forEach(id=>{if(DAD[id]===undefined)DAD[id]=ADM.dad[id]});delete ADM.dad;MIG++}
   seedDad();tidyDad();await importDad();return Object.keys(dadDiff()).length}
+/* data/spec-inbox.json is how new photos reach Needs spec: {"v":1,"items":[{"id":"s0651","file":"IMG_0651.HEIC","src":"…"}]}.
+   At sign-in each item whose id is not already a staff or public carpet joins Needs spec; the file is deleted once admin.enc is saved.
+   Its photo must already be in img/<id>-list.webp. */
+const SPECFILE="data/spec-inbox.json";let SPECIMP=false;
+async function importSpec(){try{const r=await fetch(SPECFILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;
+    const j=await r.json();if(!j||j.v!==1||!Array.isArray(j.items))return 0;SPECIMP=true;ADM.nospec=ADM.nospec||[];
+    const have=new Set(ADM.nospec.concat(ADM.check||[],ADM.pubcheck||[]).map(e=>e.id).concat(C.map(c=>c.id),Object.keys(GONE)));let n=0;
+    j.items.forEach(x=>{if(!x||!x.id||have.has(x.id))return;have.add(x.id);ADM.nospec.push({id:x.id,file:x.file||x.id,src:x.src||"",meta:{},spec:{}});n++});return n}catch(_){return 0}}
 async function ghGet(path,token){
   const g=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+"?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},cache:"no-store"});
   if(g.status===404)return{sha:undefined,text:null};if(g.status===401||g.status===403)throw new Error("auth");if(!g.ok)throw new Error("load "+g.status);
@@ -128,9 +136,9 @@ async function saveDad(token){for(let k=0;;k++){
     if(p.ok){DAD=M;DAD0=Object.assign({},M);return}
     if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
     if(!((p.status===409||p.status===422)&&!k))throw new Error("save "+p.status)}}   // 409/422: someone saved in between, so merge again once
-async function ghDel(path,token){const u="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+async function ghDel(path,token,msg){const u="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
   const g=await fetch(u+"?ref="+BR+"&t="+Date.now(),{headers:H,cache:"no-store"});if(!g.ok)return;
-  await fetch(u,{method:"DELETE",headers:H,body:JSON.stringify({message:"Staff area: Dad's notes moved into the encrypted staff file",sha:(await g.json()).sha,branch:BR})})}
+  await fetch(u,{method:"DELETE",headers:H,body:JSON.stringify({message:msg||"Staff area: Dad's notes moved into the encrypted staff file",sha:(await g.json()).sha,branch:BR})})}
 function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 async function login(u,p){const raw=await deriveKey(u,p);
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");
@@ -144,9 +152,11 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 async function onIn(){farsiOn();
   let dn=0;try{dn=await syncDad()}catch(_){}
+  const sn=await importSpec();
   const tk=LS.get(TKEY);
-  if(MIG||dn){MIG=0;DIRTY=true;if(tk)publish().then(ok=>{if(ok)MSG="اطلاعات پنهان (از جمله صحبت‌های بابا) به‌روز و ذخیره شد.";if(curHash()==="admin")rerender()})}
+  if(MIG||dn||sn){MIG=0;DIRTY=true;if(tk)publish().then(ok=>{if(ok)MSG=sn?sn+" عکس تازه به «نیاز به مشخصات» اضافه و ذخیره شد.":"اطلاعات پنهان (از جمله صحبت‌های بابا) به‌روز و ذخیره شد.";if(curHash()==="admin")rerender()})}
   else if(DADIMP&&tk){DADIMP=false;try{await ghDel(DADFILE,tk)}catch(_){}}
+  if(SPECIMP&&tk&&!(MIG||dn||sn)){SPECIMP=false;try{await ghDel(SPECFILE,tk,"Staff area: new photos taken into Needs spec")}catch(_){}}
   if(!DADOK)MSG="صحبت‌های بابا بارگذاری نشد. صفحه را دوباره باز کنید.";
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
@@ -172,6 +182,7 @@ async function publish(){
     if(DADOK&&Object.keys(dadDiff()).length)await saveDad(t);        // before admin.enc: the old copy inside it is only dropped once this is saved
     await gh("data/admin.enc",t,b64(utf8(await encrypt(KEY,ADM))));
     if(DADIMP){DADIMP=false;try{await ghDel(DADFILE,t)}catch(_){}}
+    if(SPECIMP){SPECIMP=false;try{await ghDel(SPECFILE,t,"Staff area: new photos taken into Needs spec")}catch(_){}}
     LS.del(DKEY);DIRTY=false;MSG="منتشر شد. تا حدود یک دقیقهٔ دیگر روی سایت دیده می‌شود.";return true}
   catch(e){MSG=e.message==="auth"?"کلید GitHub پذیرفته نشد. کلید را دوباره وارد کنید. تغییرات روی این دستگاه نگه داشته شده است.":"انتشار انجام نشد ("+e.message+"). تغییرات روی این دستگاه نگه داشته شده؛ دوباره «انتشار» را بزنید.";return false}}
 function paintMsg(){const m=$("#nkMsg");if(m){m.textContent=MSG;m.hidden=!MSG}}
