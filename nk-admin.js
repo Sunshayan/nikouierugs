@@ -79,20 +79,59 @@ function migrateAges(){let n=0;
   const fix=o=>{if(o&&o.age){const v=ageLabel(o.age);if(v!==o.age){o.age=v;n++}}};
   (ADM.check||[]).forEach(e=>{fix(e.c);fixStory(e.c)});(ADM.nospec||[]).forEach(e=>{fix(e.spec);fixStory(e.meta)});
   return n}
-/* Dad's words about each carpet (from his voice notes), kept in the encrypted staff file */
-function dadOf(id){if(!ADM)return"";if(ADM.dad&&ADM.dad[id])return ADM.dad[id];
+/* ---------- Dad's words about each carpet (from his voice notes) ----------
+   Kept in their own encrypted file, data/dad.enc ({id: text}, same key as admin.enc), so that saving
+   other staff data from an old open tab can never wipe them. One line per voice note
+   ("ویس ۱: …", "ویس ۲: …", "ویس ۳: …"), then anything typed by hand. Saving merges with the latest
+   copy on GitHub: only the carpets changed in this session are written over it. */
+const DADENC="data/dad.enc",DADFILE="data/dad-words.json";
+let DAD={},DAD0={},DADOK=false,DADIMP=false,DRAFTDAD=null;
+/* photos Dad first read in voice note 2: an unlabelled first line there is voice 2, not voice 1 */
+const V2FIRST=["0202","1069","1070","1073","1074","1075","1079","1082","1083","1085","1087","1088","1091","1093","1094","1101","1107","1108","1119","1120","1208","1211"];
+const dkey=s=>String(s||"").replace(/[^\p{L}\p{N}]+/gu,"");
+const dsplit=t=>String(t||"").split(/\n+|\s+\|\s+/).map(x=>x.trim()).filter(Boolean);
+const dbody=l=>l.replace(/^ویس\s*[۰-۹0-9]+[^:]*:\s*/,"");
+function dadOf(id){if(DAD[id]!==undefined)return DAD[id];if(!ADM)return"";
   const e=(ADM.pubcheck||[]).find(x=>x.id===id)||(ADM.check||[]).find(x=>x.id===id)||(ADM.nospec||[]).find(x=>x.id===id);return e&&e.fa||""}
-function seedDad(){ADM.dad=ADM.dad||{};let n=0;
-  (ADM.pubcheck||[]).concat(ADM.check||[]).forEach(e=>{if(e.fa&&!ADM.dad[e.id]){ADM.dad[e.id]=e.fa;n++}});return n}
-let DADIMP=null;
-async function importDad(){try{const r=await fetch("data/dad-import.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;
-    const j=await r.json();DADIMP=true;let n=0;ADM.dad=ADM.dad||{};
-    Object.entries(j).forEach(([id,t])=>{t=String(t||"").trim();if(!t)return;const cur=ADM.dad[id]||"";
-      if(!cur){ADM.dad[id]=t;n++}else if(!cur.includes(t)){ADM.dad[id]=cur+"\n"+t;n++}});return n}catch(_){return 0}}
+/* what this session changed: {id: text} ("" = cleared) */
+const dadDiff=()=>{const d={};new Set(Object.keys(DAD0).concat(Object.keys(DAD))).forEach(id=>{if(DAD[id]!==DAD0[id])d[id]=DAD[id]===undefined?"":DAD[id]});return d};
+function seedDad(){(ADM.pubcheck||[]).concat(ADM.check||[]).forEach(e=>{if(e.fa&&DAD[e.id]===undefined)DAD[e.id]=e.fa})}
+/* old "first reading | ویس ۳: …" strings become one labelled line per voice */
+function tidyDad(){Object.keys(DAD).forEach(id=>{const cur=String(DAD[id]||"");if(!/\s\|\s/.test(cur))return;
+    DAD[id]=dsplit(cur).map((l,k)=>k||/^ویس/.test(l)?l:(V2FIRST.includes(id)?"ویس ۲: ":"ویس ۱: ")+l).join("\n")})}
+/* put the voice lines from an import first, in order, and keep any other line already there (typed by hand) */
+function mergeDad(id,lines){const cur=String(DAD[id]||""),known=lines.map(l=>dkey(l[1]));
+  const extra=dsplit(cur).filter(l=>{const k=dkey(dbody(l));return k&&!known.some(x=>x===k||(Math.min(x.length,k.length)>15&&(x.includes(k)||k.includes(x))))});
+  DAD[id]=lines.map(l=>l[0]+": "+l[1]).concat(extra).join("\n")}
+/* data/dad-words.json is how new voice notes arrive: it is merged in at sign-in and deleted once saved */
+async function importDad(){try{const r=await fetch(DADFILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+    const j=await r.json();if(!j||j.v!==2||!j.items)return;DADIMP=true;
+    Object.entries(j.items).forEach(([id,lines])=>{if(Array.isArray(lines)&&lines.length)mergeDad(id,lines)})}catch(_){}}
+/* once per sign-in: load the words, bring over anything still kept the old way (inside admin.enc), tidy, take in a waiting import.
+   Returns how many carpets' words now differ from the saved file. */
+async function syncDad(){DAD={};DAD0={};DADOK=false;
+  try{const r=await fetch(DADENC+"?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){DAD=await decrypt(KEY,await r.text())||{};DADOK=true}else if(r.status===404)DADOK=true}catch(_){}
+  if(!DADOK){DAD={};return 0}
+  DAD0=Object.assign({},DAD);
+  if(DRAFTDAD){Object.assign(DAD,DRAFTDAD);DRAFTDAD=null}
+  if(ADM.dad){Object.keys(ADM.dad).forEach(id=>{if(DAD[id]===undefined)DAD[id]=ADM.dad[id]});delete ADM.dad;MIG++}
+  seedDad();tidyDad();await importDad();return Object.keys(dadDiff()).length}
+async function ghGet(path,token){
+  const g=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+"?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(g.status===404)return{sha:undefined,text:null};if(g.status===401||g.status===403)throw new Error("auth");if(!g.ok)throw new Error("load "+g.status);
+  const j=await g.json();return{sha:j.sha,text:j.content?new TextDecoder().decode(unb64(j.content)):null}}
+async function saveDad(token){for(let k=0;;k++){
+    const r=await ghGet(DADENC,token),R=r.text?await decrypt(KEY,r.text):{},M=Object.assign({},R,dadDiff());
+    const p=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+DADENC,{method:"PUT",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},
+      body:JSON.stringify({message:"Staff area: update "+DADENC,content:b64(utf8(await encrypt(KEY,M))),branch:BR,sha:r.sha})});
+    if(p.ok){DAD=M;DAD0=Object.assign({},M);return}
+    if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
+    if(!((p.status===409||p.status===422)&&!k))throw new Error("save "+p.status)}}   // 409/422: someone saved in between, so merge again once
 async function ghDel(path,token){const u="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
   const g=await fetch(u+"?ref="+BR+"&t="+Date.now(),{headers:H,cache:"no-store"});if(!g.ok)return;
   await fetch(u,{method:"DELETE",headers:H,body:JSON.stringify({message:"Staff area: Dad's notes moved into the encrypted staff file",sha:(await g.json()).sha,branch:BR})})}
-function setAdm(a){ADM=a;MIG+=migrateAges();MIG+=seedDad();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
+function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 async function login(u,p){const raw=await deriveKey(u,p);
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");
   const a=await decrypt(raw,await r.text());KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
@@ -100,13 +139,15 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
   try{const o=JSON.parse(s);const raw=unb64(o.k);
     const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});const a=await decrypt(raw,await r.text());
     KEY=raw;USER=o.u;setAdm(a);
-    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.adm&&j.ovr){setAdm(j.adm);OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
+    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.adm&&j.ovr){setAdm(j.adm);DRAFTDAD=j.dad||null;OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
     onIn()}catch(_){LS.del(SKEY)}}
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 async function onIn(){farsiOn();
-  MIG+=await importDad();
-  if(MIG){MIG=0;DIRTY=true;if(LS.get(TKEY))publish().then(async ok=>{if(ok){MSG="اطلاعات پنهان به‌روز و ذخیره شد.";const t=LS.get(TKEY);if(DADIMP&&t){try{await ghDel("data/dad-import.json",t)}catch(_){}}}if(curHash()==="admin")rerender()})}
-  else if(DADIMP&&LS.get(TKEY)){try{await ghDel("data/dad-import.json",LS.get(TKEY))}catch(_){}}
+  let dn=0;try{dn=await syncDad()}catch(_){}
+  const tk=LS.get(TKEY);
+  if(MIG||dn){MIG=0;DIRTY=true;if(tk)publish().then(ok=>{if(ok)MSG="اطلاعات پنهان (از جمله صحبت‌های بابا) به‌روز و ذخیره شد.";if(curHash()==="admin")rerender()})}
+  else if(DADIMP&&tk){DADIMP=false;try{await ghDel(DADFILE,tk)}catch(_){}}
+  if(!DADOK)MSG="صحبت‌های بابا بارگذاری نشد. صفحه را دوباره باز کنید.";
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
   const sl=$("#nkStaff");if(sl)sl.textContent="پنل مدیریت",sl.href="#admin";
@@ -123,12 +164,14 @@ async function gh(path,token,body){
   if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
   if(!p.ok)throw new Error("save "+p.status)}
 async function publish(){
-  LS.set(DKEY,JSON.stringify({adm:ADM,ovr:OVR}));DIRTY=true;
+  LS.set(DKEY,JSON.stringify({adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
   const t=LS.get(TKEY);
   if(!t){MSG="روی همین دستگاه ذخیره شد. برای انتشار روی سایت، کلید GitHub را در بالای همین صفحه وارد کنید.";return false}
   try{MSG="در حال انتشار…";paintMsg();
     await gh("data/overrides.json",t,b64(utf8(JSON.stringify(OVR))));
+    if(DADOK&&Object.keys(dadDiff()).length)await saveDad(t);        // before admin.enc: the old copy inside it is only dropped once this is saved
     await gh("data/admin.enc",t,b64(utf8(await encrypt(KEY,ADM))));
+    if(DADIMP){DADIMP=false;try{await ghDel(DADFILE,t)}catch(_){}}
     LS.del(DKEY);DIRTY=false;MSG="منتشر شد. تا حدود یک دقیقهٔ دیگر روی سایت دیده می‌شود.";return true}
   catch(e){MSG=e.message==="auth"?"کلید GitHub پذیرفته نشد. کلید را دوباره وارد کنید. تغییرات روی این دستگاه نگه داشته شده است.":"انتشار انجام نشد ("+e.message+"). تغییرات روی این دستگاه نگه داشته شده؛ دوباره «انتشار» را بزنید.";return false}}
 function paintMsg(){const m=$("#nkMsg");if(m){m.textContent=MSG;m.hidden=!MSG}}
@@ -217,13 +260,14 @@ function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
   <div><div class="nka-top"><h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
-  ${e.fa?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(e.fa)}</div>`:""}
+  ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}
 const PUBF=[["en","نام (انگلیسی) *","Name"],["nq","نام (فارسی)","Farsi name"],["mean","معنی نام (انگلیسی)","Name meaning"],["desc","توضیح کوتاه (انگلیسی)","Short description"]];
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
   return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp" alt="" loading="lazy">
   <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
+  ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
   <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
 const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نفیس";
@@ -233,7 +277,7 @@ function rowAll(o,gone){const id=o.id;
   <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
   ${gone?`<button class="nka-btn nk-ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
-  ${o.kind?"":(()=>{const t=dadOf(id);return t?`<div class="nka-fa dad" lang="fa"><b>صحبت بابا:</b> ${esc(t)}</div>`:`<div class="nka-fa dad none" lang="fa"><b>صحبت بابا:</b> هنوز چیزی ثبت نشده. از «ویرایش» اضافه کنید.</div>`})()}
+  ${o.kind?"":(()=>{const t=dadOf(id);return t?`<div class="nka-fa dad" lang="fa"><b>صحبت بابا:</b> ${esc(t)}</div>`:`<div class="nka-fa dad none" lang="fa"><b>صحبت بابا:</b> ${/^s/.test(id)?"برای این فرش ویسی نیست؛ مشخصاتش مستقیم در پنل وارد شده است.":"هنوز چیزی ثبت نشده. از «ویرایش» اضافه کنید."}</div>`})()}
   <div class="nka-edit" hidden></div></div></div>`}
 function adminPage(){if(!ADM)return loginPage();
   const all=C.concat(N),gone=Object.values(GONE);
@@ -280,7 +324,7 @@ function bind(){
       app.querySelectorAll("#nkAll .nka-item").forEach(r=>{t++;const ok=ts.every(x=>r.dataset.txt.includes(x));r.hidden=!ok;if(ok)n++});
       $("#nkQn").textContent=n+" / "+t};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
-    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="4" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
+    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
     box.hidden=!box.hidden});
   app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="مطمئنید؟ دوباره بزنید";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="حذف از سایت"}},4000);return}
@@ -295,14 +339,14 @@ function bindForms(root){
         ["en","nq","desc"].forEach(k=>{if(k in vals){const v=String(vals[k]).trim();if(v||k==="desc"){o[k]=v;t[k]=v}}});
         if(t.kind)XF.forEach(([k])=>{if(k in vals){const v=String(vals[k]).trim();o[k]=v;t[k]=v}});
         OVR.edit[id]=Object.assign(OVR.edit[id]||{},o);
-        if("dad" in vals){ADM.dad=ADM.dad||{};const v=String(vals.dad).trim();if(v)ADM.dad[id]=v;else delete ADM.dad[id]}
+        if("dad" in vals){const v=String(vals.dad).replace(/\r\n?/g,"\n").trim();if(v!==dadOf(id))DAD[id]=v}
         const h=(t.kind?"#item-":"#carpet-")+id,ix=IDX.find(x=>x.h===h);if(ix){ix.t=t.en;ix.nq=t.nq;ix.name=norm(t.en+" "+t.nq+" "+(t.mean||""));ix.txt=allTxt(t)}}}
     else if(a==="spec"||a==="specpub"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()});
       e.meta={};PUBF.concat([["story"]]).forEach(([k])=>{if(String(vals[k]||"").trim())e.meta[k]=String(vals[k]).trim()});
       if(a==="specpub"){if(!e.meta.en){MSG="برای انتشار، نام انگلیسی فرش را بنویسید.";f.querySelectorAll("button").forEach(b=>b.disabled=false);paintMsg();const i=f.elements.en;if(i){i.focus();i.scrollIntoView({block:"center"})}return}
         const c=await specToCarpet(e,vals);OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(c);ADM.nospec=ADM.nospec.filter(x=>x!==e);applyOverrides({add:[c]})}}
     else{const pe=(ADM.pubcheck||[]).find(x=>x.id===id),he=(ADM.check||[]).find(x=>x.id===id);
-      ADM.dad=ADM.dad||{};[pe,he].forEach(e=>{if(e&&e.fa&&!ADM.dad[id])ADM.dad[id]=e.fa});
+      [pe,he].forEach(e=>{if(e&&e.fa&&DAD[id]===undefined)DAD[id]=e.fa});
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
         if(a==="approve"){he.c.notes=he.c.notes||"";OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}

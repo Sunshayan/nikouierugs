@@ -10,8 +10,9 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
   - `ageLabel()` turns ages into periods ("80" → "c. 1940s", 100+ years → "Antique · c. 1900s", "New" → "Contemporary").
 - `nk-admin.js`: the staff area (`#login`, `#admin`) and the Farsi mode for signed-in staff. Loaded as `nk-admin.js?v=N`: **bump N in `index.html` on every change**, or phones keep the old copy.
 - `data/overrides.json`: public changes made from the staff area (`edit` per id, `add` for published carpets, `remove` for hidden ones). Applied on page load.
-- `data/admin.enc`: encrypted staff data (Needs check / Needs spec carpets, and `dad`: Dad's voice-note words per carpet id, shown under each carpet in the staff area). Only readable after signing in.
-- `data/dad-import.json` (only until the first staff login with a key): Dad's words waiting to be moved into `admin.enc`; the staff area deletes it after saving.
+- `data/admin.enc`: encrypted staff data (Needs check / Needs spec carpets). Only readable after signing in.
+- `data/dad.enc`: Dad's words about each carpet, from his voice notes (`{id: text}`, encrypted with the same key as `admin.enc`). Shown under every premium carpet in the staff area, one line per voice note ("ویس ۱: …", "ویس ۲: …", "ویس ۳: …"), then anything typed by hand. It is a separate file so an old open tab saving `admin.enc` cannot wipe it, and saving merges with the latest copy on GitHub (only the carpets changed in that session are written).
+- `data/dad-words.json` (only exists between a push and the next staff sign-in with a key): new voice-note lines waiting to be merged, `{"v":2,"items":{id:[[label,text],…]}}`. The staff area merges it into `dad.enc` and deletes it. Only put public carpets in it: it is readable by anyone until then.
 - `404.html`: sends any unknown path (including old Squarespace links like `/luxury-carpets`, `/about`) to the right `#` page.
 - `img/`: site photos and frieze cut-outs. `brand/`: logo colour variants not used on the site.
 
