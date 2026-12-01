@@ -158,17 +158,17 @@ nav.main a[aria-current="page"],nav.main a:hover{border-bottom-color:var(--ink)}
 @keyframes weave{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){.weave-pre .card .well img,.weave-pre .stage img{clip-path:none;animation:none}}
 /* the frieze: a Persian miniature procession driven by scroll */
-.frieze{position:relative;height:clamp(140px,36vw,520px);overflow:hidden;padding:0;margin-top:clamp(24px,4vw,56px)}
+.frieze{position:relative;height:clamp(140px,36vw,520px);overflow:hidden;padding:0;margin-top:clamp(24px,4vw,56px);contain:layout paint}
 .frieze .ground{position:absolute;left:0;right:0;bottom:8%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft) 12%,var(--gold-soft) 88%,transparent)}
 .frieze .fx{position:absolute;left:0;will-change:transform;transform-origin:50% 100%;user-select:none;pointer-events:none}
 .frieze .fx img{display:block;height:100%;width:auto;max-width:none}
 .frieze .fl{position:absolute;transform-origin:50% 100%;transform:scale(0);will-change:transform;pointer-events:none}
 .frieze .fl img{display:block;height:100%;width:auto;max-width:none}
-.frieze .gl{position:absolute;bottom:8%;pointer-events:none;clip-path:inset(0 100% 0 0)}
-.frieze .gl img{display:block;width:100%;height:auto}
+.frieze .gl{position:absolute;bottom:8%;pointer-events:none;overflow:hidden;will-change:transform;transform:translate3d(-100%,0,0)}
+.frieze .gl img{display:block;width:100%;height:auto;will-change:transform;transform:translate3d(100%,0,0)}
 .frieze .far img{filter:saturate(.82) brightness(1.05) contrast(.92);opacity:.94}
 .frieze .cap-line{position:absolute;left:0;right:0;top:0;text-align:center}
-@media (prefers-reduced-motion:reduce){.frieze .fl{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.frieze .fl{transform:scale(1)}.frieze .gl,.frieze .gl img{transform:none}}
 .bloom{position:absolute;bottom:0;width:clamp(70px,9vw,130px);transform-origin:50% 100%;transform:scale(0) rotate(-6deg);transition:transform 1.6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .bloom.R{right:clamp(8px,4vw,60px)} .bloom.L{left:clamp(8px,4vw,60px)}
 .bloom.L img{transform:scaleX(-1)}
@@ -675,31 +675,40 @@ function frieze(){
 let friezeOff=null;
 function startFrieze(){
   const sec=document.getElementById("frieze");if(!sec)return;
-  const fx=[...sec.querySelectorAll(".fx")],fl=[...sec.querySelectorAll(".fl")],gl=[...sec.querySelectorAll(".gl")];
+  const fx=[...sec.querySelectorAll(".fx")],fl=[...sec.querySelectorAll(".fl")],gl=[...sec.querySelectorAll(".gl")],gi=gl.map(g=>g.firstElementChild);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ease=t=>1-Math.pow(1-t,3);let raf=0;
-  function tick(){raf=0;
-    const r=sec.getBoundingClientRect(),vh=innerHeight;
-    const p=reduce?.6:Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));
-    const W=sec.clientWidth,k=Math.min(1,W/1440);let lead=-1e9;
+  const ease=t=>1-Math.pow(1-t,3),clamp=v=>v<0?0:v>1?1:v;
+  /* measure once (and on resize / image load), never inside the frame loop */
+  let W=0,k=1,fw=[],vh=innerHeight;
+  function measure(){W=sec.clientWidth;k=Math.min(1,W/1440);fw=fx.map(el=>el.offsetWidth);vh=innerHeight;go()}
+  let cur=-1,raf=0;
+  function draw(p){let lead=-1e9;
     FRIEZE.forEach((a,i)=>{
-      const q=Math.min(1,Math.max(0,(p-a.lag)/(1-a.lag)));
+      const q=clamp((p-a.lag)/(1-a.lag));
       const x=(a.from+(a.to-a.from)*q)/100*W;let y=0,rot=0;
       if(a.bob){const ph=q*Math.PI*2*(a.strides||12);y-=Math.abs(Math.sin(ph))*a.bob*k;rot=Math.sin(ph)*1.6}
       if(a.hop){const ph=q*Math.PI*(a.hops||5);const s=Math.sin(ph);y-=Math.abs(s)*a.hop*k;rot=-Math.cos(ph)*Math.sign(s||1)*7}
       if(a.fly){const ph=q*Math.PI*2*(a.waves||3);y-=Math.sin(ph)*a.fly*k;rot=-Math.cos(ph)*5}
-      fx[i].style.transform=`translate3d(${x}px,${y}px,0) rotate(${rot}deg)`;
-      if(a.sky==null){const nose=x+fx[i].offsetWidth*.85;if(nose>lead)lead=nose}
+      fx[i].style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
+      if(a.sky==null){const nose=x+fw[i]*.85;if(nose>lead)lead=nose}
     });
-    FLOWERS.forEach((f,i)=>{const fxp=f.x/100*W;const g=reduce?1:Math.min(1,Math.max(0,(lead-fxp)/(W*.07)));
-      fl[i].style.transform=`scale(${ease(g)}) rotate(${(1-g)*(f.flip?8:-8)}deg)`});
-    GARLANDS.forEach((g0,i)=>{const gx=g0.x/100*W,gw=g0.w/100*W;const g=reduce?1:Math.min(1,Math.max(0,(lead-gx)/gw));
-      gl[i].style.clipPath=`inset(-20% ${((1-ease(g))*100).toFixed(1)}% -20% 0)`});
+    FLOWERS.forEach((f,i)=>{const g=reduce?1:clamp((lead-f.x/100*W)/(W*.07));
+      fl[i].style.transform=`scale(${ease(g).toFixed(3)}) rotate(${((1-g)*(f.flip?8:-8)).toFixed(2)}deg)`});
+    if(!reduce)GARLANDS.forEach((g0,i)=>{const gw=g0.w/100*W,off=((1-ease(clamp((lead-g0.x/100*W)/gw)))*gw).toFixed(1);
+      gl[i].style.transform=`translate3d(${-off}px,0,0)`;gi[i].style.transform=`translate3d(${off}px,0,0)`});
   }
-  const on=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-  addEventListener("scroll",on,{passive:true});addEventListener("resize",on);
-  sec.querySelectorAll("img").forEach(im=>im.addEventListener("load",on));tick();
-  friezeOff=()=>{removeEventListener("scroll",on);removeEventListener("resize",on)};
+  /* glide toward the scroll position instead of jumping with it: smooth even when the phone's scroll events stutter */
+  function tick(){raf=0;
+    const r=sec.getBoundingClientRect();   // one read per frame, before any writes
+    if(r.top>vh+200||r.bottom<-200){cur=-1;return}   // off screen: do nothing
+    const t=reduce?.6:clamp((vh-r.top)/(vh+r.height));cur=cur<0?t:cur+(t-cur)*.16;
+    if(Math.abs(t-cur)<.0004)cur=t;
+    draw(cur);if(cur!==t)raf=requestAnimationFrame(tick)}
+  function go(){if(!raf)raf=requestAnimationFrame(tick)}
+  addEventListener("scroll",go,{passive:true});addEventListener("resize",measure);
+  sec.querySelectorAll("img").forEach(im=>im.complete||im.addEventListener("load",measure));
+  measure();
+  friezeOff=()=>{removeEventListener("scroll",go);removeEventListener("resize",measure);if(raf)cancelAnimationFrame(raf)};
 }
 let bloomIO=null;
 function startBlooms(){
