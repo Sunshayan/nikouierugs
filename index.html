@@ -114,44 +114,9 @@ nav.main a[aria-current="page"],nav.main a:hover{border-bottom-color:var(--ink)}
 .dslot.has{cursor:zoom-in}
 .dslot.has img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s}
 .dslot.has:hover img{transform:scale(1.04)}
-/* the hunt: scroll-driven tour of Bahram-e Gur */
-.hunt{position:relative;height:620vh;background:var(--surface);border-block:1px solid var(--line)}
-.hunt .stick{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,110px));height:calc(100vh - var(--hh,110px) - env(safe-area-inset-top,0px));display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;max-width:var(--max);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r);overflow:hidden}
-.arch{position:relative;height:min(82%,760px);aspect-ratio:100/140;max-width:100%;justify-self:center}
-.arch .win{position:absolute;inset:0;overflow:hidden;background:#efe7d6;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V46C0 22 30 9 50 0C70 9 100 22 100 46V140Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
-          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V46C0 22 30 9 50 0C70 9 100 22 100 46V140Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-.arch .win img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;mix-blend-mode:normal}
-.arch svg.rim{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;overflow:visible}
-.hcap{position:relative;min-height:260px}
-.hcap .st{position:absolute;inset:0 0 auto 0;display:grid;gap:14px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
-.hcap .st.on{opacity:1;transform:none;pointer-events:auto}
-.hcap .st p{max-width:42ch}
-.hdots{display:flex;gap:10px;margin-top:28px}
-.hdots i{width:26px;height:2px;background:var(--line);transition:background .4s}
-.hdots i.on{background:var(--ink)}
-@media (max-width:820px){.hunt .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:62% auto;gap:12px;align-items:start;padding-block:12px}.arch{height:100%}.hcap{min-height:170px}.hdots{margin-top:12px}}
-@media (prefers-reduced-motion:reduce){.hunt{height:auto}.hunt .stick{position:static;height:auto;padding-block:48px}.arch{height:70vh}}
-/* the loom: hero carpet woven row by row as you scroll */
-.loom{position:relative;height:280vh;background:var(--velvet);color:var(--on-indigo)}
-.loom-stick{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,110px));height:calc(100vh - var(--hh,110px) - env(safe-area-inset-top,0px));display:grid;align-items:center;overflow:hidden}
-.loom-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,80px);align-items:center;width:100%;height:100%}
-.loom-copy{display:grid;gap:20px;justify-items:start}
-.loom-copy h1{color:#f3ecdf}
-.loom-copy .nq{color:#e3c99a;font-size:clamp(1.2rem,2.2vw,1.7rem);text-align:left}
-.loom-copy .lede{color:var(--on-indigo-muted);max-width:40ch}
 .count{display:grid;gap:4px}
 .count b{font:400 clamp(2rem,3.6vw,3rem)/1 var(--f-name);font-variant-numeric:tabular-nums;color:#f3ecdf}
 .count span{font:500 .7rem/1 var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:#c4a468}
-.meter{width:min(320px,100%);height:1px;background:rgba(241,233,218,.2);position:relative}
-.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:#c4a468}
-.btn.ghost-light{background:transparent;color:#f1e9da;border-color:rgba(241,233,218,.6)}
-.btn.ghost-light:hover{background:#f1e9da;color:var(--green)}
-.loom-frame{position:relative;height:100%;min-height:0;display:grid;place-items:center}
-.loom-frame canvas{width:100%;height:100%;display:block}
-.loom-cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:500 .66rem/1 var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:#c4a468}
-@media (max-width:820px){.loom{height:240vh}.loom-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:16px}.loom-copy{gap:10px}.loom-copy .lede{display:none}.loom-copy h1{font-size:1.7rem}.count b{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.loom{height:auto}.loom-stick{position:static;height:86vh}}
 /* every card image is woven in, row by row, as it scrolls into view */
 .weave-pre .card .well img,.weave-pre .stage img{clip-path:inset(100% 0 0 0)}
 .weave-pre .woven img,.weave-pre .stage.woven img{animation:weave 1.5s steps(28,end) forwards}
@@ -486,11 +451,6 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
 .rcpt .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.95rem}
 .rcpt .r .cap{align-self:start;padding-top:2px}
 @media (max-width:600px){.rcpt .r{grid-template-columns:minmax(0,1fr)}}
-.card .add{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1px solid rgba(28,25,22,.1);background:rgba(255,255,255,.96);color:#5a5651;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .25s,background .2s;z-index:2;padding:0}
-.card:hover .add,.card .add.on{opacity:1}
-.card .add svg{width:14px;height:14px}
-.card .add.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-@media (hover:none){.card .add{opacity:1;background:transparent;border:0;color:var(--ink)}.card .add svg{width:16px;height:16px;filter:drop-shadow(0 0 2px rgba(255,255,255,.9))}.card .add.on{background:var(--ink);color:var(--paper)}}
 </style>
 
 <header class="site" id="hdr">
@@ -550,7 +510,6 @@ const cmSize=t=>{t=String(t||"");return /\d\s*m\b/.test(t)&&!/cm/.test(t)?t.repl
 C.forEach(c=>{c.size=cmSize(c.size)});
 const sizeLine=c=>c.size?esc(c.size):"Size on request";
 
-const ORN=`<div class="orn" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg></div>`;
 function details(x){
   const d=x.details||[];
   return `<div class="details"><div class="head split" style="margin:0"><div style="display:grid;gap:10px"><span class="cap muted">Up close</span><h2>Details</h2></div><span class="nq" style="font-size:1.1rem">جزئیات</span></div>
@@ -621,24 +580,6 @@ function item(n){
 }
 
 /* ---------- views ---------- */
-const HUNT=[
-  {fx:.5,fy:.5,z:1.12,t:"Bahram-e Gur",k:"The hunt, in wool and silk",p:"A hunting carpet from the Seirafian looms, woven by Haj Hassan Seirafian. Scroll to ride through it."},
-  {fx:.24,fy:.205,z:3.6,t:"The chase begins",k:"Top left of the field",p:"A rider levels his spear as his horse leaps forward. Every hoof, every fold of the saddle cloth, is knotted by hand."},
-  {fx:.76,fy:.17,z:3.6,t:"Full gallop",k:"Top right",p:"A black horse stretched at full speed, the rider turning in the saddle. Movement like this is the hardest thing to draw in a carpet."},
-  {fx:.47,fy:.375,z:3.4,t:"The archer",k:"Centre of the field",p:"At the heart of the carpet a hunter draws his bow, while deer and hares scatter through the flowers around him."},
-  {fx:.7,fy:.545,z:3.6,t:"The swordsman",k:"Right of centre",p:"Sword raised, his horse rearing. At eleven by eleven knots per square centimetre, even the blade has its shine."},
-  {fx:.47,fy:.8,z:3.4,t:"The lion hunt",k:"Lower field",p:"Lower down, the hunt turns to lions. The scene never repeats: every rider in this carpet is different."},
-  {fx:.5,fy:.5,z:1.12,t:"Bahram-e Gur",k:"بهرامِ گور",p:"Named after the hunter king of Persian legend. Ivory field, navy border, silk foundation.",cta:1}];
-function hunt(){
-  const c=byId["0288"];
-  return `<section class="hunt" id="hunt" aria-label="Scroll through the hunting carpet Bahram-e Gur"><div class="stick">
-    <div class="arch"><div class="win"><img id="huntImg" src="${img(c,"view")}" alt="Bahram-e Gur hunting carpet, riders and horses" width="${c.w}" height="${c.h}"></div>
-      <svg class="rim" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V46C0 22 30 9 50 0C70 9 100 22 100 46V140" fill="none" stroke="#c4a468" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div>
-    <div><div class="hcap">${HUNT.map((h,i)=>`<div class="st${i===0?" on":""}" data-i="${i}"><span class="cap muted">${esc(h.k)}</span><h2 class="${i===0||i===6?"name":""}" style="${i===0||i===6?"font-size:clamp(2rem,3.4vw,3rem)":""}">${esc(h.t)}</h2><p class="muted lede">${esc(h.p)}</p>${h.cta?`<div><a class="btn" href="#carpet-0288">View Bahram-e Gur</a></div>`:""}</div>`).join("")}</div>
-      <div class="hdots">${HUNT.slice(1,6).map(()=>"<i></i>").join("")}</div></div>
-  </div></section>`;
-}
-let huntOff=null;
 /* Frieze cast. Add a new item here and it joins the scene:
    src = cut-out image, h = height (% of the band) when it is right at the front, d = depth (0 = front, 1 = far back; far items sit higher, smaller and softer),
    sky = fixed height above the ground for flyers (%), from/to = start and end x (% of band), flip = mirror a left-facing image,
@@ -717,49 +658,6 @@ function startBlooms(){
   bloomIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in-view");bloomIO.unobserve(e.target)}}),{threshold:.35});
   app.querySelectorAll(".band").forEach(b=>bloomIO.observe(b));
 }
-function startLoom(){
-  const sec=document.getElementById("loom");if(!sec)return;
-  const cv=document.getElementById("loomCv"),ctx=cv.getContext("2d"),kn=document.getElementById("knots"),me=document.getElementById("meter"),cap=document.getElementById("loomCap");
-  const c=byId["0403"],TOTAL=Math.round(2.30*3.40*1e4*100);
-  const im=new Image();im.src="img/0403-loom.webp";
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // fringe trim: the photo includes fringes; weave the pile area, fringes appear with first/last rows
-  let raf=0,last=-1,W=0,H=0,dpr=1;
-  function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;last=-1}
-  function draw(){raf=0;
-    const r=sec.getBoundingClientRect(),span=sec.offsetHeight-sec.querySelector(".loom-stick").offsetHeight;
-    let p=reduce?1:Math.min(1,Math.max(0,(-r.top)/(span*.92)));
-    p=Math.max(p,.04);
-    if(Math.abs(p-last)<.0004&&last>=0)return;last=p;
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-    if(!im.complete||!im.naturalWidth)return;
-    const ar=im.naturalWidth/im.naturalHeight;let ch=H*.8,cw=ch*ar;if(cw>W*.9){cw=W*.9;ch=cw/ar}
-    const x0=(W-cw)/2,y0=(H-ch)/2,yB=y0+ch;
-    // loom beams
-    ctx.fillStyle="rgba(196,164,104,.85)";ctx.fillRect(x0-14,y0-10,cw+28,3);ctx.fillRect(x0-14,yB+7,cw+28,3);
-    // warp threads, full height
-    const step=Math.max(3,cw/140);ctx.strokeStyle="rgba(241,233,218,.28)";ctx.lineWidth=.6;ctx.beginPath();
-    for(let x=x0;x<=x0+cw+.1;x+=step){ctx.moveTo(x,y0-10);ctx.lineTo(x,yB+10)}ctx.stroke();
-    // woven area: rows from the bottom
-    const rowH=Math.max(4,ch/150),rows=Math.ceil(ch/rowH),done=p*rows,full=Math.floor(done),frac=done-full;
-    const sy=im.naturalHeight/ch,sx=im.naturalWidth/cw;
-    const hFull=Math.min(ch,full*rowH);
-    if(hFull>0)ctx.drawImage(im,0,(ch-hFull)*sy,im.naturalWidth,hFull*sy,x0,yB-hFull,cw,hFull);
-    // the row being knotted, left to right, in knot-sized blocks
-    if(full<rows){const yr=yB-hFull-rowH,cols=Math.floor(cw/step),k=Math.floor(frac*cols),wx=k*step;
-      if(wx>0)ctx.drawImage(im,0,(ch-hFull-rowH)*sy,wx*sx,rowH*sy,x0,yr,wx,rowH);
-      // comb / beater bar and the knotting hand
-      ctx.fillStyle="rgba(196,164,104,.95)";ctx.fillRect(x0-14,yr-2,cw+28,1.5);
-      ctx.fillStyle="#f3ecdf";ctx.beginPath();ctx.arc(x0+wx,yr+rowH/2,Math.max(2.2,rowH*.45),0,7);ctx.fill();
-      ctx.strokeStyle="rgba(243,236,223,.55)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0+wx,yr+rowH/2);ctx.lineTo(x0+wx+18,yr-26);ctx.stroke()}
-    const n=Math.round(p*TOTAL);kn.textContent=n.toLocaleString("en-US");me.style.width=(p*100)+"%";
-    cap.textContent=p>=1?"Off the loom · Shab-e Zarrin, 2.30 × 3.40 m":p<.06?"Warp strung · the loom is ready":`Row ${Math.min(rows,full+1)} of ${rows}`;
-  }
-  const on=()=>{if(!raf)raf=requestAnimationFrame(draw)};
-  im.onload=()=>{size();on()};size();on();
-  addEventListener("scroll",on,{passive:true});const rs=()=>{size();on()};addEventListener("resize",rs);
-  huntOff=()=>{removeEventListener("scroll",on);removeEventListener("resize",rs)};
-}
 let weaveIO=null;
 function startWeave(){
   if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -767,33 +665,6 @@ function startWeave(){
   if(weaveIO)weaveIO.disconnect();
   weaveIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("woven");weaveIO.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px",threshold:.12});
   app.querySelectorAll(".card .well,.stage").forEach(el=>weaveIO.observe(el));
-}
-function startHunt(){
-  const sec=document.getElementById("hunt");if(!sec)return;
-  const im=document.getElementById("huntImg"),win=im.parentElement,caps=[...sec.querySelectorAll(".st")],dots=[...sec.querySelectorAll(".hdots i")];
-  const IW=2062,IH=3200;im.style.width=IW+"px";im.style.height=IH+"px";
-  const hi=new Image();hi.onload=()=>{im.src=hi.src};setTimeout(()=>{hi.src=img(byId["0288"],"view")},400);
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  let cur=-1,raf=0;
-  function frame(){raf=0;
-    const r=sec.getBoundingClientRect(),span=sec.offsetHeight-sec.querySelector(".stick").offsetHeight;
-    const p=reduce?0:Math.min(1,Math.max(0,-r.top/span));
-    const n=HUNT.length-1,x=p*n,i=Math.min(n-1,Math.floor(x)),f=x-i;
-    const hold=.35,t=f<hold?0:ease((f-hold)/(1-hold));
-    const a=HUNT[i],b=HUNT[i+1];
-    const fx=a.fx+(b.fx-a.fx)*t,fy=a.fy+(b.fy-a.fy)*t,z=a.z+(b.z-a.z)*t;
-    const W=win.clientWidth,H=win.clientHeight,s0=Math.max(W/IW,H/IH)*1.0,fit=Math.min(W/IW,H/IH);
-    const base=fit+(s0-fit)*0;const sc=Math.max(fit,fit*z*1.0);
-    let tx=W/2-fx*IW*sc,ty=H/2-fy*IH*sc;
-    const w=IW*sc,h=IH*sc;
-    tx=w>W?Math.min(0,Math.max(W-w,tx)):(W-w)/2; ty=h>H?Math.min(0,Math.max(H-h,ty)):(H-h)/2;
-    im.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
-    const k=Math.round(x);if(k!==cur){cur=k;caps.forEach((c,j)=>c.classList.toggle("on",j===k));dots.forEach((d,j)=>d.classList.toggle("on",j+1===k))}
-  }
-  const on=()=>{if(!raf)raf=requestAnimationFrame(frame)};
-  addEventListener("scroll",on,{passive:true});addEventListener("resize",on);frame();
-  huntOff=()=>{removeEventListener("scroll",on);removeEventListener("resize",on)};
 }
 function home(){
   let feat=C.filter(c=>c.gal&&c.featured<99).sort((a,b)=>a.featured-b.featured).slice(0,6);
@@ -1059,7 +930,7 @@ function startAnatomy(){
 
 /* ---------- card gallery arrows ---------- */
 app.addEventListener("click",e=>{
-  const s=e.target.closest(".selbtn,.card .add");
+  const s=e.target.closest(".selbtn");
   if(s){e.preventDefault();e.stopPropagation();toggleSel(s.dataset.k,s.dataset.id);return}
   const b=e.target.closest(".garr");if(!b)return;
   e.preventDefault();e.stopPropagation();
@@ -1089,13 +960,10 @@ function toggleSel(k,id){const s=selId(k,id);const i=SEL.indexOf(s);if(i>-1)SEL.
   app.querySelectorAll(`[data-sel="${s}"]`).forEach(el=>paintSel(el,k,id));
   app.querySelectorAll(`[data-goreq="${s}"]`).forEach(el=>el.hidden=!inSel(k,id));}
 function paintSel(el,k,id){const on=inSel(k,id);
-  if(el.classList.contains("add")){el.classList.toggle("on",on);el.setAttribute("aria-label",on?"Remove from selection":"Add to selection");el.innerHTML=on?ICON_CHECK:ICON_PLUS;return}
   el.classList.toggle("ghost",false);el.innerHTML=on?`${ICON_CHECK} In your selection`:"Add to selection";
   el.dataset.on=on?"1":"";}
-const ICON_PLUS=`<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 1v12M1 7h12"/></svg>`;
 const ICON_CHECK=`<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px"><path d="m2 7.5 3.2 3L12 3.5"/></svg>`;
 const selBtn=(k,id)=>`<button class="btn selbtn" type="button" data-sel="${selId(k,id)}" data-k="${k}" data-id="${id}">${inSel(k,id)?`${ICON_CHECK} In your selection`:"Add to selection"}</button>`;
-const addBtn=(k,id)=>`<button class="add${inSel(k,id)?" on":""}" type="button" data-sel="${selId(k,id)}" data-k="${k}" data-id="${id}" aria-label="${inSel(k,id)?"Remove from selection":"Add to selection"}">${inSel(k,id)?ICON_CHECK:ICON_PLUS}</button>`;
 const pieceLine=o=>o.kind?`${o.en} (Ref. ${o.ref}) · ${o.kind==="Kilim"?"Kilim":"Rug"}`:`${o.en} (Ref. ${o.ref})${o.size?` · ${o.size}`:""}${o.shop&&o.shop!=="Unrecorded"?` · ${o.shop}`:""}`;
 const thumbOf=o=>o.kind?img(o,"list"):(o.gal?o.gal[0].l:img(o,"list"));
 const hrefOf=o=>o.kind?`#item-${o.id}`:`#carpet-${o.id}`;
@@ -1129,7 +997,6 @@ function requestPage(){
         <p class="fine" style="margin:0">This is not an order and nothing is charged. You receive a reference number and we reply personally within 1–2 business days.</p></div>
     </form></div></div>`;
 }
-const PRODUCT_LINE=o=>pieceLine(o);
 function makeRef(){const d=new Date();const a="BCDFGHJKMNPQRSTVWXZ23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return `NR-${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${s}`}
 function reqText(r){
   return `Request for price & details · ${r.ref}\n\nPieces:\n${r.items.map((l,i)=>`${i+1}. ${l}`).join("\n")}\n\nName: ${r.first} ${r.last}\nEmail: ${r.email}\nPhone: ${r.phone}\nDeliver to: ${[r.addr,r.city,r.region,r.postal,r.country].filter(Boolean).join(", ")}${r.note?`\n\nNote: ${r.note}`:""}\n\nSent from the Nikouie Fine Rugs website`;
@@ -1202,7 +1069,6 @@ function route(){navDepth++;
   const c=(h.startsWith("carpet-")&&byId[h.slice(7)])||(h.startsWith("item-")&&nById[h.slice(5)]);
   document.title=c?`${c.en} | Nikouie Fine Rugs`:"Nikouie Fine Rugs";
   app.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{NT=b.dataset.nt;const y=scrollY;app.innerHTML=collection2();route.bindTabs();startWeave();scrollTo(0,y)});
-  if(huntOff){huntOff();huntOff=null}
   if(friezeOff){friezeOff();friezeOff=null}
   if(anatOff){anatOff();anatOff=null}
   if(h==="anatomy")startAnatomy();
