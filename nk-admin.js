@@ -139,15 +139,21 @@ async function saveDad(token){for(let k=0;;k++){
 async function ghDel(path,token,msg){const u="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
   const g=await fetch(u+"?ref="+BR+"&t="+Date.now(),{headers:H,cache:"no-store"});if(!g.ok)return;
   await fetch(u,{method:"DELETE",headers:H,body:JSON.stringify({message:msg||"Staff area: Dad's notes moved into the encrypted staff file",sha:(await g.json()).sha,branch:BR})})}
+/* BASE = fingerprint of the admin.enc this page loaded. A draft kept on the device is only used if it was made from
+   that same copy, and a save is refused if someone else saved since: an old tab or an old device can no longer
+   overwrite newer work (on 2 Dec 2026 a months-old draft wiped 14 public carpets and 45 Needs spec photos). */
+let BASE="";const fp=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+"."+h.toString(36)};
+async function encText(){const t=LS.get(TKEY);   // with a key, read straight from GitHub: the public copy can lag a minute after a save
+  if(t){try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});if(r.ok)return (await r.text()).replace(/\s+$/,"")}catch(_){}}
+  const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");return (await r.text()).replace(/\s+$/,"")}
 function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 async function login(u,p){const raw=await deriveKey(u,p);
-  const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");
-  const a=await decrypt(raw,await r.text());KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
+  const tx=await encText();const a=await decrypt(raw,tx);BASE=fp(tx);LS.del(DKEY);KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
 async function resume(){const s=LS.get(SKEY);if(!s)return;
   try{const o=JSON.parse(s);const raw=unb64(o.k);
-    const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});const a=await decrypt(raw,await r.text());
-    KEY=raw;USER=o.u;setAdm(a);
-    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.adm&&j.ovr){setAdm(j.adm);DRAFTDAD=j.dad||null;OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
+    const tx=await encText();const a=await decrypt(raw,tx);
+    KEY=raw;USER=o.u;setAdm(a);BASE=fp(tx);
+    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.base!==BASE){LS.del(DKEY);MSG="تغییرات قدیمیِ ذخیره‌شده روی این دستگاه کنار گذاشته شد، چون سایت بعد از آن به‌روز شده است."}else if(j.adm&&j.ovr){setAdm(j.adm);DRAFTDAD=j.dad||null;OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
     onIn()}catch(_){LS.del(SKEY)}}
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 async function onIn(){farsiOn();
@@ -174,13 +180,15 @@ async function gh(path,token,body){
   if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
   if(!p.ok)throw new Error("save "+p.status)}
 async function publish(){
-  LS.set(DKEY,JSON.stringify({adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
+  LS.set(DKEY,JSON.stringify({base:BASE,adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
   const t=LS.get(TKEY);
   if(!t){MSG="روی همین دستگاه ذخیره شد. برای انتشار روی سایت، کلید GitHub را در بالای همین صفحه وارد کنید.";return false}
   try{MSG="در حال انتشار…";paintMsg();
+    const cur=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});
+    if(cur.ok&&fp((await cur.text()).replace(/\s+$/,""))!==BASE){LS.del(DKEY);DIRTY=false;MSG="کس دیگری در این فاصله ذخیره کرده است. صفحه را دوباره باز کنید (Reload) و آخرین تغییر را دوباره انجام دهید. چیزی روی سایت عوض نشد.";return false}
     await gh("data/overrides.json",t,b64(utf8(JSON.stringify(OVR))));
     if(DADOK&&Object.keys(dadDiff()).length)await saveDad(t);        // before admin.enc: the old copy inside it is only dropped once this is saved
-    await gh("data/admin.enc",t,b64(utf8(await encrypt(KEY,ADM))));
+    const enc=await encrypt(KEY,ADM);await gh("data/admin.enc",t,b64(utf8(enc)));BASE=fp(enc);
     if(DADIMP){DADIMP=false;try{await ghDel(DADFILE,t)}catch(_){}}
     if(SPECIMP){SPECIMP=false;try{await ghDel(SPECFILE,t,"Staff area: new photos taken into Needs spec")}catch(_){}}
     LS.del(DKEY);DIRTY=false;MSG="منتشر شد. تا حدود یک دقیقهٔ دیگر روی سایت دیده می‌شود.";return true}
