@@ -7,6 +7,7 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
   - `const C=/*DATA*/[...]`: premium carpets. `const N=/*NDATA*/[...]`: kilims and rugs.
   - Routes are `#hash` pages handled by `route()`: `#home`, `#carpets`, `#carpet-<id>`, `#collection`, `#kilims`, `#item-<id>`, `#anatomy`, `#heritage`, `#trade`, `#contact`, `#request`.
   - `img(c,k)` builds photo paths: `img/<id>-list.webp` (760 px high), `-view.webp` (1800 px), `-full.jpg`. A carpet with `lo:1` only has the list photo.
+  - Studio galleries: a carpet with `gal` shows 4 images (hero + 3 details) with arrows: `img/<id>-hero-{list,view}.webp`, `img/<id>-d{1,2,3}-{list,view}.webp`. Premium carpets carry `gal` in `C`; carpets published from the staff area get theirs from `const GAL={id:{gal,details}}` in `index.html`, merged in `applyOverrides()`.
   - `ageLabel()` turns ages into periods ("80" → "c. 1940s", 100+ years → "Antique · c. 1900s", "New" → "Contemporary").
 - `nk-admin.js`: the staff area (`#login`, `#admin`) and the Farsi mode for signed-in staff. Loaded as `nk-admin.js?v=N`: **bump N in `index.html` on every change**, or phones keep the old copy.
 - `data/overrides.json`: public changes made from the staff area (`edit` per id, `add` for published carpets, `remove` for hidden ones). Applied on page load.
