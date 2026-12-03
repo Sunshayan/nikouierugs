@@ -642,7 +642,7 @@ def seirafian_pages():
     <div class="prose"><div class="head" style="margin:0"><span class="cap muted">The family</span><h2>Four generations of Seirafian</h2></div>
       <p>Haj Reza Seirafian opened the family workshop in Isfahan in 1940. He had produced and traded carpets for decades before that, alongside his work as a banker. He had seven sons, Mohammad Ali, Mohammad, Sadegh, Ahmad, Ali, Hossein and Hassan, and each of them went on to weave under his own signature. Two daughters, Fakhr Alzaman and Nahid, wove under the family name as well.</p>
       <p>The workshops are now in their fourth generation. Each master signed in his own way, which is how a Seirafian carpet is traced to one hand. On recent pieces Hassan, the youngest brother, adds his full name in a band along the top edge, as on the carpet in the photograph.</p>
-      <p>We know the family in person. The photographs show Mr. Nikouie with Hassan Seirafian and with his brother Mohammad.</p></div>
+      <p>We know the family in person. The photographs show Mohammad Nikouie with Hassan Seirafian and with his brother Mohammad.</p></div>
     <div class="pics">{''.join(figure(MASTER_TXT[k]) for k in ("hassan-seirafian", "mohammad-seirafian") if (MASTER_TXT.get(k) or {}).get("photo"))}</div>
   </div></div></section>
   <section style="padding-top:clamp(40px,6vw,80px)"><div class="in"><div class="head"><span class="cap muted">By master</span><h2>The masters in our collection</h2></div><div class="grid">{mcards}</div></div></section>
