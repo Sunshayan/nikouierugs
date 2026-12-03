@@ -57,7 +57,7 @@ function undropId(id){const o=GONE[id];if(!o)return;delete GONE[id];
   if(o.kind){N.push(o);nById[id]=o;idxAddN(o)}else{C.push(o);byId[id]=o;idxAdd(o)}}
 function applyOverrides(o){let n=0;
   Object.keys(o.edit||{}).forEach(id=>{const t=byId[id]||nById[id]||GONE[id];if(t){Object.assign(t,o.edit[id]);if(t.size)t.size=cmSize(t.size);n++}});
-  (o.add||[]).forEach(c=>{if(!c||!c.id)return;c.size=cmSize(c.size);if(GONE[c.id]){GONE[c.id]=c;return}const i=C.findIndex(x=>x.id===c.id);if(i>-1){C[i]=c}else{C.push(c);idxAdd(c)}byId[c.id]=c;n++});
+  (o.add||[]).forEach(c=>{if(!c||!c.id)return;c.size=cmSize(c.size);if(typeof GAL!=="undefined"&&GAL[c.id])Object.assign(c,GAL[c.id]);if(GONE[c.id]){GONE[c.id]=c;return}const i=C.findIndex(x=>x.id===c.id);if(i>-1){C[i]=c}else{C.push(c);idxAdd(c)}byId[c.id]=c;n++});
   (o.remove||[]).forEach(id=>{if(dropId(id))n++});
   return n}
 const curHash=()=>(location.hash||"#home").slice(1);
