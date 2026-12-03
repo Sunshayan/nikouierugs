@@ -639,8 +639,7 @@ def seirafian_pages():
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">Signed pieces by the Seirafian family</span><h1>Seirafian carpets</h1>
     <p class="lede">{len(SEI)} carpets in the Nikouie collection are signed work from the Seirafian family of Isfahan, by {len(MASTERS)} of its masters. Browse them by the hand that wove them.</p>
     <p class="muted" style="max-width:66ch">Nikouie Fine Rugs is an independent family house that trades these pieces; it is not the Seirafian workshop. Prices are on request. See also <a href="/{P_CARPETS}/">all Isfahan carpets</a> and the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{mcards}</div></div></section>
-  <section><div class="in"><div class="fam">
+  <section style="padding-block:clamp(28px,4vw,56px) 0"><div class="in"><div class="fam">
     <div class="prose"><div class="head" style="margin:0"><span class="cap muted">The family</span><h2>Four generations of Seirafian</h2></div>
       <p>Haj Agha Reza Seirafian opened the family workshop in Isfahan in 1940. He had produced and traded carpets for decades before that, alongside his work as a banker. He had seven sons, Mohammad Ali, Mohammad, Sadegh, Ahmad, Ali, Hossein and Hassan, and each of them went on to weave under his own signature. Two daughters, Fakhr Alzaman and Nahid, wove under the family name as well.</p>
       <p>The workshops are now in their fourth generation. Each master signed in his own way, which is how a Seirafian carpet is traced to one hand. On recent pieces Hassan, the youngest brother, adds his full name in a band along the top edge, as on the carpet in the photograph.</p>
@@ -648,6 +647,7 @@ def seirafian_pages():
       <p class="src">Family details follow <a href="https://carpet-collector.com/the-seirafian-family/" target="_blank" rel="noopener">The Seirafian Family</a> at carpet-collector.com.</p></div>
     <div class="pics">{''.join(figure(MASTER_TXT[k]) for k in ("hassan-seirafian", "mohammad-seirafian") if (MASTER_TXT.get(k) or {}).get("photo"))}</div>
   </div></div></section>
+  <section style="padding-top:clamp(40px,6vw,80px)"><div class="in"><div class="head"><span class="cap muted">By master</span><h2>The masters in our collection</h2></div><div class="grid">{mcards}</div></div></section>
   {'<section><div class="in"><div class="head"><span class="cap muted">Workshop and joint pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
   {band()}"""
     page("/%s/" % P_SEI, "Seirafian Carpets: %d Signed Isfahan Pieces by Master | %s" % (len(SEI), BRAND),
