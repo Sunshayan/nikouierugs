@@ -1,0 +1,27 @@
+{
+  "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master. 'note' is what the Nikouie family says about him (Dad's words, in English). Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
+  "haj-agha-reza-seirafian": {
+    "bio": "Haj Agha Reza Seirafian (1881–1975) founded the Seirafian workshop. He was a private banker (sarraf) in Isfahan before he turned to carpets, and his sons carried the name on.",
+    "note": ""
+  },
+  "sadegh-seirafian": {
+    "bio": "Mohammad Sadegh Seirafian (1922–2005) was the third of the founder's seven sons, and one of the names most closely tied to the reputation of Seirafian carpets.",
+    "note": ""
+  },
+  "hossein-seirafian": {
+    "bio": "Hossein Seirafian was a son of the founder, Haj Agha Reza Seirafian.",
+    "note": ""
+  },
+  "mohammad-seirafian": {
+    "bio": "A carpet designed by Mohammad Seirafian was given by Iran to the United Nations in 2005 and is kept at its headquarters in New York.",
+    "note": ""
+  },
+  "bagher-seirafian": {"bio": "", "note": ""},
+  "karim-seirafian": {"bio": "", "note": ""},
+  "hassan-seirafian": {"bio": "", "note": ""},
+  "ahmad-seirafian": {"bio": "", "note": ""},
+  "ali-seirafian": {"bio": "", "note": ""},
+  "mohammad-ali-seirafian": {"bio": "", "note": ""},
+  "farzad-seirafian": {"bio": "", "note": ""},
+  "hamid-seirafian": {"bio": "", "note": ""}
+}

@@ -20,6 +20,8 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
 ## Search pages (SEO, added 2 Dec 2026)
 Search engines and AI assistants cannot read `#hash` routes as pages, so `tools/build_pages.py` writes plain HTML copies with real addresses from the same data (`C`, `N`, `data/overrides.json`):
 - `isfahan-carpets/` (all premium pieces) and `isfahan-carpets/<name>-<id>/` (one page per carpet), `luxury-persian-carpets/`, `persian-kilims-rugs/` (+ one page per piece), `isfahan-carpet-guide/` (guide + questions and answers), `heritage/`, `trade/`.
+- `seirafian-carpets/` (index) and `seirafian-carpets/<first-name>-seirafian/` (one page per Seirafian master, built from the `weaver` field). Short facts and the family's own words for each master live in `data/masters.json` (`bio`, `note`).
+- Names in `weaver` and `designer` are written one way only, without titles ("Bagher Seirafian", "Ahmad Archang", "Haj Mosavar-ol-Molk"). A different spelling makes a second master page.
 - `site.css` (copy of the styles in `index.html`), `sitemap.xml`, `robots.txt`, `llms.txt` (summary for AI assistants).
 - In `index.html`: the blocks between `<!--SEO:HEAD-->` and `<!--SEO:START-->` markers (structured data, and plain content inside `<main>` that the page code replaces on load).
 - **All of these are generated. Do not edit them by hand**: change the script (or the data) and run `python3 tools/build_pages.py`. `.github/workflows/seo-pages.yml` runs it after every push to `main`, so staff-area edits reach the search pages on their own.

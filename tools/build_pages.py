@@ -27,6 +27,7 @@ IG = ["https://www.instagram.com/houseofisfahancarpet/", "https://www.instagram.
 # Workshops the site itself names as Isfahan's master workshops.
 ISF_SHOPS = {"Seirafian", "Dardashti", "Haghighi", "Mahdiee", "Shahabpour"}
 P_CARPETS, P_LUX, P_KILIMS, P_GUIDE = "isfahan-carpets", "luxury-persian-carpets", "persian-kilims-rugs", "isfahan-carpet-guide"
+P_SEI = "seirafian-carpets"
 
 e = lambda t: html.escape(str(t if t is not None else ""), quote=True)
 src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -91,6 +92,19 @@ for c in OVR.get("add") or []:
 gone = set(OVR.get("remove") or [])
 C = [c for c in C if c["id"] not in gone]
 N = [n for n in N if n["id"] not in gone]
+try:  # studio galleries for carpets published from the staff area
+    gi = src.index("const GAL=")
+    GAL = json.JSONDecoder().raw_decode(src[src.index("{", gi):])[0]
+except Exception:
+    GAL = {}
+for c in C:
+    g = GAL.get(c["id"])
+    if g and not c.get("gal"):
+        c.update({k: v for k, v in g.items() if k in ("gal", "details")})
+try:
+    MASTER_TXT = json.load(open(os.path.join(ROOT, "data", "masters.json"), encoding="utf-8"))
+except Exception:
+    MASTER_TXT = {}
 for c in C:
     c["size"] = cm_size(c.get("size"))
     c["_slug"] = (slugify(c.get("en")) or "carpet") + "-" + slugify(c["id"])
@@ -98,6 +112,24 @@ for c in C:
 for n in N:
     n["_slug"] = (slugify(n.get("en")) or "rug") + "-" + slugify(n["id"])
     n["_url"] = "/%s/%s/" % (P_KILIMS, n["_slug"])
+
+
+def master_of(c):
+    """A single named member of the Seirafian family, or None (workshop-signed and joint pieces have no page of their own)."""
+    w = (c.get("weaver") or "").strip()
+    if w.endswith(" Seirafian") and " and " not in w and "&" not in w:
+        return w
+    return None
+
+
+MASTERS = {}
+for c in C:
+    m = master_of(c)
+    if m:
+        MASTERS.setdefault(m, []).append(c)
+MASTERS = dict(sorted(MASTERS.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+SEI = [c for c in C if c.get("shop") == "Seirafian"]
+m_url = lambda name: "/%s/%s/" % (P_SEI, slugify(name))
 
 
 def exists(p):
@@ -215,7 +247,7 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
     <div class="cols">
       <div><a href="/" aria-label="{BRAND}, home"><img src="/img/logo-ink.png" alt="{BRAND}" width="495" height="520" style="width:132px;height:auto"></a>
         <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
-      <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
+      <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_SEI}/">Seirafian carpets</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
       <div><h4>House</h4><ul><li><a href="/heritage/">Heritage</a></li><li><a href="/trade/">Trade</a></li><li><a href="/#contact">Contact</a></li></ul></div>
       <div><h4>Reach us</h4><ul>
         <li><a href="tel:+{WA}">Phone</a></li>
@@ -290,7 +322,10 @@ def piece_page(c):
     isf = is_isfahan(c)
     kw = ("Isfahan " if isf else "Persian ") + kind_word(c)
     sub = c.get("desc") or c.get("design") or ""
-    title = short("%s: %s%s | %s" % (c["en"], kw.title(), (" by " + c["shop"]) if shop_of(c) != "Isfahan" else "", BRAND), 70)
+    wv = (c.get("weaver") or "").strip()
+    maker = wv if (wv and not wv.lower().startswith("unknown") and "workshop" not in wv.lower()) else (c["shop"] if shop_of(c) != "Isfahan" else "")
+    base = "%s: %s%s" % (c["en"], kw.title(), (" by " + maker) if maker else "")
+    title = next((x for x in (base + " | " + BRAND, base + " | Nikouie", base) if len(x) <= 68), short(base, 68))
     bits = [("Hand-knotted %s" % kw) + ((", " + sub) if sub else ""), c.get("size"),
             (c.get("knots") or "").split(" · ")[0], ("Woven by " + c["weaver"]) if c.get("weaver") else "",
             c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], "Price on request"]
@@ -301,8 +336,11 @@ def piece_page(c):
             ("Knots", kn[0], " · ".join(kn[1:])), ("Materials", c.get("material"), ""), ("Pile", c.get("pile"), ""),
             ("Warp", c.get("warp"), ""), ("Origin", c.get("origin"), ""), ("Period", age_label(c.get("age")), ""),
             ("Condition", c.get("notes"), ""), ("Reference", c.get("ref"), "")]
-    specs = "".join("<dt>%s</dt><dd>%s%s</dd>" % (l, e(v), "<small>%s</small>" % e(s2) if s2 else "") for l, v, s2 in rows if v)
-    rel = [x for x in C if x["id"] != c["id"] and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"][:3]
+    mst = master_of(c)
+    val = lambda l, v: ('<a href="%s">%s</a>' % (m_url(mst), e(v))) if (l == "Weaver" and mst) else e(v)
+    specs = "".join("<dt>%s</dt><dd>%s%s</dd>" % (l, val(l, v), "<small>%s</small>" % e(s2) if s2 else "") for l, v, s2 in rows if v)
+    same = [x for x in MASTERS.get(mst, []) if x["id"] != c["id"]]
+    rel = (same + [x for x in C if x["id"] != c["id"] and x not in same and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"])[:3]
     more = rel or [x for x in C if x["id"] != c["id"] and x.get("cat") == c.get("cat")][:3]
     msg = 'Hello, I\'m interested in "%s" (Ref. %s) from the Nikouie premium collection. Could you send availability and pricing?' % (c["en"], c["ref"])
     story = "".join("<p>%s</p>" % e(p) for p in c.get("story") or [])
@@ -342,7 +380,7 @@ def piece_page(c):
     {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">The story</span><h2 class="name">' + e(c['en']) + '</h2>' + (('<span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">' + e(c['nq']) + '</span>') if c.get('nq') else '') + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(c['mean']) + '</em>') if c.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
     {details}
   </div>
-  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{'Same workshop' if rel else 'You may also like'}</span><h2>{'More from ' + e(c['shop']) if rel else 'More pieces'}</h2></div><a class="link" href="/{P_CARPETS}/">All Isfahan carpets</a></div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{('Same master' if same else 'Same workshop') if rel else 'You may also like'}</span><h2>{('More by ' + e(mst) if same else 'More from ' + e(c['shop'])) if rel else 'More pieces'}</h2></div><a class="link" href="{m_url(mst) if mst else '/' + P_CARPETS + '/'}">{'All pieces by ' + e(mst) if mst else 'All Isfahan carpets'}</a></div>
     <div class="grid">{''.join(card(x) for x in more)}</div></div></section>"""
     page(c["_url"], title, short(desc, 160), body, "carpets", pic(c, "view"),
          [prod, crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS), (c["en"], c["_url"])])], "product")
@@ -438,6 +476,7 @@ def build():
         piece_page(c)
     for n in N:
         item_page(n)
+    seirafian_pages()
     shop_line = ", ".join(top_shops[:5])
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The premium collection</span><h1>Isfahan carpets</h1>
     <p class="lede">{len(C)} hand-knotted carpets and rugs from Isfahan's master workshops, each photographed and listed with its weaver, designer, size and knot count. Signed pieces from {e(shop_line)} and others, from contemporary work to antiques from the early 1900s.</p>
@@ -524,15 +563,78 @@ def build():
          body, "trade", lds=[crumbs_ld([("Home", "/"), ("Trade", "/trade/")])])
 
 
+def knot_range(cs):
+    ks = sorted({(c.get("knots") or "").split(" knots")[0].strip() for c in cs if c.get("knots")}, key=lambda k: float(re.sub(r"[^0-9.].*", "", k) or 0))
+    if not ks:
+        return ""
+    return ks[0] if len(ks) == 1 else "%s to %s" % (ks[0], ks[-1])
+
+
+def names(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def seirafian_pages():
+    for name, cs in MASTERS.items():
+        n = len(cs)
+        txt = MASTER_TXT.get(slugify(name)) or {}
+        kr = knot_range(cs)
+        des = {}
+        for c in cs:
+            d = c.get("designer")
+            if d and d != "Unknown":
+                des[d] = des.get(d, 0) + 1
+        des = [d for d, _ in sorted(des.items(), key=lambda kv: -kv[1])]
+        lede = "%d hand-knotted Isfahan %s in the Nikouie collection, woven by %s of the Seirafian family.%s%s" % (
+            n, "piece" if n == 1 else "pieces", name,
+            (" Knotting: %s knots per cm²." % kr) if kr else "",
+            (" %s by %s." % ("Drawings" if len(des) > 1 else "Drawing", names(des))) if des else "")
+        others = "".join('<a class="link" href="%s">%s (%d)</a>' % (m_url(o), e(o), len(oc)) for o, oc in MASTERS.items() if o != name)
+        body = f"""<div class="in seo-top"><div class="crumb" style="padding-top:0"><a href="/">Home</a> / <a href="/{P_SEI}/">Seirafian Carpets</a> / {e(name)}</div>
+    <div class="head" style="margin:0"><span class="cap muted">Seirafian family · Isfahan</span><h1>{e(name)}</h1>
+    <p class="lede">{e(lede)}</p>
+    {'<p style="max-width:66ch">' + e(txt['bio']) + '</p>' if txt.get('bio') else ''}
+    {'<div style="max-width:66ch;display:grid;gap:8px"><span class="cap muted">From the Nikouie family</span><p>' + e(txt['note']) + '</p></div>' if txt.get('note') else ''}
+    <p class="muted" style="max-width:66ch">Each piece is listed with its size, design, knot count and period. Prices are on request: send us the reference number on WhatsApp.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(cs))}</div></div></section>
+  <section><div class="in"><div class="head"><span class="cap muted">The family</span><h2>Other Seirafian masters</h2></div><p class="textlinks">{others}</p></div></section>
+  {band()}"""
+        person = {"@type": "Person", "name": name, "familyName": "Seirafian", "jobTitle": "Master carpet weaver",
+                  "workLocation": {"@type": "Place", "name": "Isfahan, Iran"}}
+        if txt.get("bio"):
+            person["description"] = txt["bio"]
+        ll = list_ld("Carpets by %s" % name, m_url(name), cs)
+        ll["about"] = person
+        page(m_url(name), "%s Carpets: %d Signed Isfahan %s | %s" % (name, n, "Piece" if n == 1 else "Pieces", BRAND),
+             short("%d hand-knotted Isfahan %s by %s of the Seirafian family%s. Size, design and period for each piece. Prices on request." % (
+                 n, "carpet" if n == 1 else "carpets", name, (", %s knots per cm²" % kr) if kr else ""), 160),
+             body, "carpets", pic(cs[0], "view"),
+             [ll, crumbs_ld([("Home", "/"), ("Seirafian Carpets", "/%s/" % P_SEI), (name, m_url(name))])])
+    rest = [c for c in SEI if not master_of(c)]
+    mcards = "".join(f"""<a class="card" href="{m_url(name)}">
+    <div class="well"><img src="{pic(cs[0], 'list')}" alt="{e(name)}: {e(cs[0]['en'])}" loading="lazy"></div>
+    <div class="meta"><span class="cap shop">{len(cs)} {'piece' if len(cs) == 1 else 'pieces'}</span><h3 class="name">{e(name)}</h3></div></a>""" for name, cs in MASTERS.items())
+    body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">Signed pieces by the Seirafian family</span><h1>Seirafian carpets</h1>
+    <p class="lede">{len(SEI)} carpets in the Nikouie collection are signed work from the Seirafian family of Isfahan, by {len(MASTERS)} of its masters. Browse them by the hand that wove them.</p>
+    <p class="muted" style="max-width:66ch">Nikouie Fine Rugs is an independent family house that trades these pieces; it is not the Seirafian workshop. Prices are on request. See also <a href="/{P_CARPETS}/">all Isfahan carpets</a> and the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{mcards}</div></div></section>
+  {'<section><div class="in"><div class="head"><span class="cap muted">Workshop and joint pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
+  {band()}"""
+    page("/%s/" % P_SEI, "Seirafian Carpets: %d Signed Isfahan Pieces by Master | %s" % (len(SEI), BRAND),
+         short("%d signed Seirafian carpets from Isfahan, grouped by master: %s. Size, knot count and period for each. Prices on request." % (len(SEI), ", ".join(n.replace(" Seirafian", "") for n in list(MASTERS)[:6])), 160),
+         body, "carpets", lds=[list_ld("Seirafian carpets", "/%s/" % P_SEI, SEI), crumbs_ld([("Home", "/"), ("Seirafian Carpets", "/%s/" % P_SEI)])])
+
+
 def clean():
-    for d in (P_CARPETS, P_LUX, P_KILIMS, P_GUIDE, "heritage", "trade"):
+    for d in (P_CARPETS, P_LUX, P_KILIMS, P_GUIDE, P_SEI, "heritage", "trade"):
         shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
 
 
 def extras():
     today = datetime.date.today().isoformat()
     urls = ["/"] + PAGES
-    pr = lambda u: "1.0" if u == "/" else "0.9" if u.count("/") == 2 else "0.7"
+    pr = lambda u: "1.0" if u == "/" else "0.9" if u.count("/") == 2 else "0.8" if u.startswith("/%s/" % P_SEI) else "0.7"
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         "<url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n" % (SITE, u, today, pr(u)) for u in sorted(set(urls), key=lambda u: (u.count("/"), u))) + "</urlset>\n"
     # keep lastmod stable when nothing but the date would change
@@ -559,6 +661,7 @@ Key facts:
 
 ## Collections
 - [Isfahan carpets]({SITE}/{P_CARPETS}/): the full premium collection, one page per carpet with weaver, designer, size, knot count, materials and period.
+- [Seirafian carpets]({SITE}/{P_SEI}/): {len(SEI)} signed pieces by the Seirafian family, one page per master: {", ".join("[%s](%s%s) (%d)" % (n, SITE, m_url(n), len(cs)) for n, cs in MASTERS.items())}.
 - [Luxury Persian carpets]({SITE}/{P_LUX}/): silk pieces, pictorial tableaux and the finest knot counts.
 - [Persian kilims & rugs]({SITE}/{P_KILIMS}/): everyday hand-knotted rugs and flat-woven kilims.
 
@@ -584,8 +687,9 @@ Key facts:
     main = f"""<!--SEO:START--><div class="in seo-fallback" style="padding-block:48px">
 <h1>Isfahan carpets, from the source</h1>
 <p class="lede">{BRAND} is a family carpet house from Isfahan, trading since the 1940s. We supply hand-knotted Isfahan carpets and luxury Persian carpets from the city's master workshops, {e(", ".join(top_shops[:5]))} among them, to retailers, designers and private buyers. Prices on request.</p>
-<p><a href="/{P_CARPETS}/">Isfahan carpets</a> · <a href="/{P_LUX}/">Luxury Persian carpets</a> · <a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a> · <a href="/{P_GUIDE}/">Isfahan carpet guide</a> · <a href="/heritage/">Heritage</a> · <a href="/trade/">Trade</a></p>
+<p><a href="/{P_CARPETS}/">Isfahan carpets</a> · <a href="/{P_SEI}/">Seirafian carpets</a> · <a href="/{P_LUX}/">Luxury Persian carpets</a> · <a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a> · <a href="/{P_GUIDE}/">Isfahan carpet guide</a> · <a href="/heritage/">Heritage</a> · <a href="/trade/">Trade</a></p>
 <p>WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<h2>Seirafian carpets by master</h2><ul>{"".join('<li><a href="%s">%s</a> · %d</li>' % (m_url(n), e(n), len(cs)) for n, cs in MASTERS.items())}</ul>
 <h2>Premium Isfahan carpets</h2><ul>{links}</ul>
 <h2>Persian kilims &amp; rugs</h2><ul>{nlinks}</ul>
 </div><!--SEO:END-->"""
