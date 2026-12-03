@@ -267,7 +267,7 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
   </div>
 </footer>
 <script>(function(){{var b=document.getElementById("menuBtn"),n=document.getElementById("nav");b.onclick=function(){{var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)}}}})();</script>
-</body>
+{ANALYTICS}</body>
 </html>
 """
     d = os.path.join(ROOT, path.strip("/"))
@@ -276,6 +276,8 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
     PAGES.append(path)
 
 
+# Visitor counting (Cloudflare Web Analytics, no cookies). The same snippet sits at the end of index.html.
+ANALYTICS = """<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->\n"""
 PAGES = []
 
 
