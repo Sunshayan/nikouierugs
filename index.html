@@ -312,7 +312,9 @@ section{padding-block:clamp(56px,8vw,112px)}
 .makers li{flex:1 1 200px;border-left:1px solid var(--line);padding:6px 22px}
 .makers li:first-child{border-left:0;padding-left:0}
 .makers button{background:none;border:0;padding:0;cursor:pointer;text-align:left;display:grid;gap:4px}
-.makers button b{font:400 1.5rem/1.15 var(--f-name)}
+.makers .mk-link{display:grid;gap:4px;text-decoration:none;color:inherit}
+.makers button b,.makers .mk-link b{font:400 1.5rem/1.15 var(--f-name)}
+.makers .mk-link:hover b{color:var(--madder)}
 .makers button:hover b{color:var(--madder)}
 @media (max-width:620px){.makers li{flex-basis:45%;border-left:0;padding-left:0}}
 
@@ -721,7 +723,7 @@ function home(){
 
   <section class="makers"><div class="in">
     <div class="head"><span class="cap muted">Signed in Isfahan</span><h2>The workshops behind the collection</h2></div>
-    <ul>${top.map(([s,n])=>`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
+    <ul>${top.map(([s,n])=>s==="Seirafian"?`<li><a class="mk-link" href="/seirafian-carpets/"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
 
   <section class="spot"><div class="in spot-grid">
     <a class="spot-img" href="#carpets"><img src="img/spot-goldfish.webp" alt="A hand-knotted Isfahan carpet with goldfish swimming across a turquoise tiled field" loading="lazy"></a>
