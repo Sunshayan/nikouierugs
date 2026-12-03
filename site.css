@@ -290,7 +290,9 @@ section{padding-block:clamp(56px,8vw,112px)}
 .makers li{flex:1 1 200px;border-left:1px solid var(--line);padding:6px 22px}
 .makers li:first-child{border-left:0;padding-left:0}
 .makers button{background:none;border:0;padding:0;cursor:pointer;text-align:left;display:grid;gap:4px}
-.makers button b{font:400 1.5rem/1.15 var(--f-name)}
+.makers .mk-link{display:grid;gap:4px;text-decoration:none;color:inherit}
+.makers button b,.makers .mk-link b{font:400 1.5rem/1.15 var(--f-name)}
+.makers .mk-link:hover b{color:var(--madder)}
 .makers button:hover b{color:var(--madder)}
 @media (max-width:620px){.makers li{flex-basis:45%;border-left:0;padding-left:0}}
 
