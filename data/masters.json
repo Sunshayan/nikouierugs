@@ -1,7 +1,7 @@
 {
-  "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master (family details follow carpet-collector.com/the-seirafian-family/). 'note' is what the Nikouie family says about him (Dad's words, in English). 'photo' and 'caption' show a family photo on his page and on the index. Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
-  "haj-agha-reza-seirafian": {
-    "bio": "Haj Agha Reza Seirafian (1881–1974) founded the family workshop in Isfahan in 1940, after decades of producing and trading carpets alongside his work as a banker. His seven sons all followed him into it.",
+  "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master. 'note' is what the Nikouie family says about him (Dad's words, in English). 'photo' and 'caption' show a family photo on his page and on the index. Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
+  "haj-reza-seirafian": {
+    "bio": "Haj Reza Seirafian (1881–1974) founded the family workshop in Isfahan in 1940, after decades of producing and trading carpets alongside his work as a banker. His seven sons all followed him into it.",
     "note": ""
   },
   "mohammad-ali-seirafian": {
