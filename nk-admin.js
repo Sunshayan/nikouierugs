@@ -147,15 +147,23 @@ async function encText(){const t=LS.get(TKEY);   // with a key, read straight fr
   if(t){try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});if(r.ok)return (await r.text()).replace(/\s+$/,"")}catch(_){}}
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");return (await r.text()).replace(/\s+$/,"")}
 function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
-/* greeting after a fresh sign-in: slides in under the header from the top right, plays twice, slides out */
-function nkHi(){if($("#nkHi"))return;const i=new Image();i.id="nkHi";i.alt="";
-  i.onload=()=>{const hd=$("header.site"),top=hd?Math.max(0,Math.round(hd.getBoundingClientRect().bottom)):0;
-    i.style.cssText="position:fixed;right:0;top:"+top+"px;height:min(190px,30vw);width:auto;z-index:60;pointer-events:none;transform:translateX(105%);transition:transform .65s cubic-bezier(.2,.8,.2,1);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)";
-    document.body.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transform="translateX(0)"}));
-    setTimeout(()=>{i.style.transform="translateX(105%)";setTimeout(()=>i.remove(),800)},5000)};
+/* the two of us, pinned to the top right of the admin panel for as long as it is open; slides in after a fresh sign-in */
+let HIANIM=false;
+function nkHiOff(){const i=$("#nkHi");if(i)i.remove();document.documentElement.style.removeProperty("--nkhi")}
+function nkHiPlace(i){const hd=$("header.site"),top=hd?hd.offsetTop+hd.offsetHeight:0;i.style.top=top+"px";
+  document.documentElement.style.setProperty("--nkhi",Math.round(i.getBoundingClientRect().width+10)+"px")}
+function nkHi(){if(curHash()!=="admin"||!ADM){nkHiOff();return}
+  let i=$("#nkHi");if(i){nkHiPlace(i);return}
+  const slide=HIANIM;HIANIM=false;i=new Image();i.id="nkHi";i.alt="";
+  i.onload=()=>{if(curHash()!=="admin"||$("#nkHi"))return;
+    i.style.cssText="position:absolute;right:0;height:min(170px,28vw);width:auto;z-index:40;pointer-events:none;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)"+(slide?";transform:translateX(105%);transition:transform .65s cubic-bezier(.2,.8,.2,1)":"");
+    document.body.appendChild(i);nkHiPlace(i);
+    if(slide)requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transform="translateX(0)"}))};
   i.src="img/staff-hi.webp?v=1"}
+addEventListener("hashchange",()=>{if(curHash()!=="admin")nkHiOff()});
+addEventListener("resize",()=>{const i=$("#nkHi");if(i)nkHiPlace(i)});
 async function login(u,p){const raw=await deriveKey(u,p);
-  const tx=await encText();const a=await decrypt(raw,tx);BASE=fp(tx);LS.del(DKEY);KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn();nkHi()}
+  const tx=await encText();const a=await decrypt(raw,tx);BASE=fp(tx);LS.del(DKEY);KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));HIANIM=true;onIn()}
 async function resume(){const s=LS.get(SKEY);if(!s)return;
   try{const o=JSON.parse(s);const raw=unb64(o.k);
     const tx=await encText();const a=await decrypt(raw,tx);
@@ -416,8 +424,8 @@ function farsiOn(){if(FA)return;FA=true;const de=document.documentElement;de.lan
 window.NKA={
   is:h=>h==="login"||h==="admin",
   page:h=>ADM?adminPage():loginPage(),
-  after:(h,key)=>{if(h==="login"||h==="admin")bind();if(FA)translate(document.body)}
+  after:(h,key)=>{if(h==="login"||h==="admin")bind();if(FA)translate(document.body);nkHi()}
 };
-const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
+const st=document.createElement("style");st.textContent=CSS+".nka>.cap{display:block}.nka>.cap,.nka>h1{padding-right:var(--nkhi,0px)}";document.head.appendChild(st);
 (async()=>{await loadOverrides();await resume();if(!ADM&&NKA.is(curHash()))route()})();
 })();
