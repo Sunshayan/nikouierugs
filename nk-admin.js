@@ -147,8 +147,15 @@ async function encText(){const t=LS.get(TKEY);   // with a key, read straight fr
   if(t){try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});if(r.ok)return (await r.text()).replace(/\s+$/,"")}catch(_){}}
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");return (await r.text()).replace(/\s+$/,"")}
 function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
+/* greeting after a fresh sign-in: slides in under the header from the top right, plays twice, slides out */
+function nkHi(){if($("#nkHi"))return;const i=new Image();i.id="nkHi";i.alt="";
+  i.onload=()=>{const hd=$("header.site"),top=hd?Math.max(0,Math.round(hd.getBoundingClientRect().bottom)):0;
+    i.style.cssText="position:fixed;right:0;top:"+top+"px;height:min(190px,30vw);width:auto;z-index:60;pointer-events:none;transform:translateX(105%);transition:transform .65s cubic-bezier(.2,.8,.2,1);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)";
+    document.body.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transform="translateX(0)"}));
+    setTimeout(()=>{i.style.transform="translateX(105%)";setTimeout(()=>i.remove(),800)},5000)};
+  i.src="img/staff-hi.webp?v=1"}
 async function login(u,p){const raw=await deriveKey(u,p);
-  const tx=await encText();const a=await decrypt(raw,tx);BASE=fp(tx);LS.del(DKEY);KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn()}
+  const tx=await encText();const a=await decrypt(raw,tx);BASE=fp(tx);LS.del(DKEY);KEY=raw;USER=u;setAdm(a);LS.set(SKEY,JSON.stringify({u,k:b64(raw)}));onIn();nkHi()}
 async function resume(){const s=LS.get(SKEY);if(!s)return;
   try{const o=JSON.parse(s);const raw=unb64(o.k);
     const tx=await encText();const a=await decrypt(raw,tx);
