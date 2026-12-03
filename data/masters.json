@@ -1,27 +1,55 @@
 {
-  "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master. 'note' is what the Nikouie family says about him (Dad's words, in English). Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
+  "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master (family details follow carpet-collector.com/the-seirafian-family/). 'note' is what the Nikouie family says about him (Dad's words, in English). 'photo' and 'caption' show a family photo on his page and on the index. Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
   "haj-agha-reza-seirafian": {
-    "bio": "Haj Agha Reza Seirafian (1881–1975) founded the Seirafian workshop. He was a private banker (sarraf) in Isfahan before he turned to carpets, and his sons carried the name on.",
+    "bio": "Haj Agha Reza Seirafian (1881–1974) founded the family workshop in Isfahan in 1940, after decades of producing and trading carpets alongside his work as a banker. His seven sons all followed him into it.",
     "note": ""
   },
-  "sadegh-seirafian": {
-    "bio": "Mohammad Sadegh Seirafian (1922–2005) was the third of the founder's seven sons, and one of the names most closely tied to the reputation of Seirafian carpets.",
-    "note": ""
-  },
-  "hossein-seirafian": {
-    "bio": "Hossein Seirafian was a son of the founder, Haj Agha Reza Seirafian.",
+  "mohammad-ali-seirafian": {
+    "bio": "Mohammad Ali Seirafian (d. 2011) was the eldest of the seven brothers. He kept to classical medallion designs and wove fewer carpets than his brothers, so his pieces are rare.",
     "note": ""
   },
   "mohammad-seirafian": {
-    "bio": "A carpet designed by Mohammad Seirafian was given by Iran to the United Nations in 2005 and is kept at its headquarters in New York.",
+    "bio": "Mohammad Seirafian (1922–2021) was the second son and the first of the brothers to join the workshop, in 1940. He worked for 81 years; the large carpet Iran gave to the United Nations is his.",
+    "note": "",
+    "photo": "img/seirafian-mohammad.webp",
+    "caption": "Mr. Nikouie (right) with Mohammad Seirafian, Isfahan."
+  },
+  "sadegh-seirafian": {
+    "bio": "Sadegh Seirafian (d. 2005), the third son, is thought to have made more carpets than anyone else in the family, across a wide range of designs. His is also the signature most often faked.",
     "note": ""
   },
-  "bagher-seirafian": {"bio": "", "note": ""},
-  "karim-seirafian": {"bio": "", "note": ""},
-  "hassan-seirafian": {"bio": "", "note": ""},
-  "ahmad-seirafian": {"bio": "", "note": ""},
-  "ali-seirafian": {"bio": "", "note": ""},
-  "mohammad-ali-seirafian": {"bio": "", "note": ""},
-  "farzad-seirafian": {"bio": "", "note": ""},
-  "hamid-seirafian": {"bio": "", "note": ""}
+  "ahmad-seirafian": {
+    "bio": "Ahmad Seirafian was the fourth son. He wove medallion, vase, pictorial and landscape designs, and made many carpets jointly with his brother Ali.",
+    "note": ""
+  },
+  "ali-seirafian": {
+    "bio": "Ali Seirafian (d. 2026), the fifth son, is best known for his hunting-scene carpets.",
+    "note": ""
+  },
+  "hossein-seirafian": {
+    "bio": "Hossein Seirafian (d. 1986) was the sixth son. He reworked the classic designs in his own way, hunting scenes and pictorials among them.",
+    "note": ""
+  },
+  "hassan-seirafian": {
+    "bio": "Hassan Seirafian is the youngest of the seven brothers. He has woven for more than fifty years and is known for medallions, figurative pictorials and hunting scenes.",
+    "note": "",
+    "photo": "img/seirafian-hassan.webp",
+    "caption": "Mr. Nikouie with Hassan Seirafian and one of his hunting carpets. His woven signature runs along the top edge."
+  },
+  "karim-seirafian": {
+    "bio": "Karim Seirafian belongs to the family's later generations.",
+    "note": ""
+  },
+  "farzad-seirafian": {
+    "bio": "Farzad Seirafian belongs to the family's later generations.",
+    "note": ""
+  },
+  "bagher-seirafian": {
+    "bio": "",
+    "note": ""
+  },
+  "hamid-seirafian": {
+    "bio": "",
+    "note": ""
+  }
 }
