@@ -105,6 +105,39 @@ try:
     MASTER_TXT = json.load(open(os.path.join(ROOT, "data", "masters.json"), encoding="utf-8"))
 except Exception:
     MASTER_TXT = {}
+def is_sold(c):
+    v = c.get("sold")
+    return bool(v) and str(v).strip().lower() not in ("0", "no", "false")
+
+
+def price_num(c):
+    t = str(c.get("price") if c.get("price") is not None else "").strip()
+    m = re.sub(r"[^0-9.]", "", t)
+    try:
+        n = float(m)
+    except ValueError:
+        return 0
+    n = n * 1000 if t.lower().endswith("k") else n
+    return int(n) if n > 0 else 0
+
+
+def price_txt(c):
+    return "Sold" if is_sold(c) else ("USD {:,}".format(price_num(c)) if price_num(c) else "Price on request")
+
+
+def price_tag(c):
+    cls = " pr-sold" if is_sold(c) else ("" if price_num(c) else " pr-req")
+    return '<span class="pr%s">%s</span>' % (cls, price_txt(c))
+
+
+# same order as the site's Featured sort: the curated ORDER list, then anything new, then sold pieces
+try:
+    oi = src.index("const ORDER=")
+    ORDER = json.JSONDecoder().raw_decode(src[src.index("[", oi):])[0]
+except Exception:
+    ORDER = []
+_rank = {i: k for k, i in enumerate(ORDER)}
+C.sort(key=lambda c: (1 if is_sold(c) else 0, _rank.get(c["id"], 900000)))
 for c in C:
     c["size"] = cm_size(c.get("size"))
     c["_slug"] = (slugify(c.get("en")) or "carpet") + "-" + slugify(c["id"])
@@ -178,6 +211,8 @@ EXTRA = """
 .parts h3{font-family:var(--f-name);letter-spacing:0;margin-bottom:6px}
 .hright .btn{min-height:38px;padding:0 18px}
 .textlinks{display:flex;flex-wrap:wrap;gap:10px 26px}
+.sz .pr{color:var(--ink);letter-spacing:.02em}.sz .pr-req{color:var(--muted)}.sz .pr-sold{color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.amount{font:400 clamp(1.7rem,2.6vw,2.2rem)/1.1 var(--f-name);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
 .fam{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start}
 .fam .prose{display:grid;gap:16px;max-width:60ch}
 .fam .pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -308,7 +343,7 @@ def card(c, lazy=True):
     <div class="well"><img src="{pic(c, 'list')}"{wh} alt="{e(alt)}"{' loading="lazy"' if lazy else ''}></div>
     <div class="meta"><span class="cap shop">{e(shop_of(c))}</span>
       <h3 class="name">{e(c['en'])}</h3>{nq(c)}
-      <span class="sz"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></span></div></a>"""
+      <span class="sz"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span>{price_tag(c)}</span></div></a>"""
 
 
 def ncard(n, lazy=True):
@@ -338,7 +373,7 @@ def piece_page(c):
     title = next((x for x in (base + " | " + BRAND, base + " | Nikouie", base) if len(x) <= 68), short(base, 68))
     bits = [("Hand-knotted %s" % kw) + ((", " + sub) if sub else ""), c.get("size"),
             (c.get("knots") or "").split(" · ")[0], ("Woven by " + c["weaver"]) if c.get("weaver") else "",
-            c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], "Price on request"]
+            c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], price_txt(c)]
     desc = short(c["en"] + ". " + ". ".join(b for b in bits if b) + ".", 300)
     kn = (c.get("knots") or "").split(" · ")
     rows = [("Size", c.get("size") or "On request", ""), ("Type", c.get("type"), ""), ("Colours", c.get("colors"), ""),
@@ -373,6 +408,9 @@ def piece_page(c):
         prod["material"] = c["material"]
     if c.get("size"):
         prod["size"] = c["size"]
+    if price_num(c) and not is_sold(c):
+        prod["offers"] = {"@type": "Offer", "price": price_num(c), "priceCurrency": "USD", "url": SITE + c["_url"],
+                          "availability": "https://schema.org/InStock", "seller": {"@id": SITE + "/#org"}}
     body = f"""<div class="in">
     <div class="crumb"><a href="/">Home</a> / <a href="/{P_CARPETS}/">Isfahan Carpets</a> / {e(c['en'])}</div>
     <div class="piece">
@@ -381,7 +419,7 @@ def piece_page(c):
         <div style="display:grid;gap:10px"><span class="cap muted">{e(shop_of(c))} · {cat}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(c['en'])}</h1>{nq(c, True)}
           <div class="ref"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></div></div>
-        <div class="price"><span class="cap">Price on request</span>
+        <div class="price"><span class="cap">{'Sold' if is_sold(c) else 'Price' if price_num(c) else 'Price on request'}</span>{'<div class="amount">' + price_txt(c) + '</div>' if price_num(c) and not is_sold(c) else ''}
           <div class="row"><a class="btn" href="{wa(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn ghost" href="/#carpet-{c['id']}">Inspect full resolution</a></div>
           <p class="contact-line">WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener"><b>{PHONE}</b></a> · Email <a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p></div>
         <dl class="specs">{specs}</dl>
@@ -461,7 +499,7 @@ FAQ = [
     ("What makes a Persian carpet a luxury piece?",
      "Four things: the fineness of the knotting, the materials (silk pile, silk warp or fine kork wool), the quality of the drawing, and who made it. A signed carpet from a known master workshop, with a high knot count and silk in the pile or the foundation, sits at the top of the range. Age and condition matter too: the Nikouie collection runs from contemporary pieces to antiques from the early 1900s."),
     ("How much does an Isfahan carpet cost?",
-     "It depends on size, knot count, materials, the workshop's signature, age and condition, so there is no single price. Nikouie Fine Rugs does not publish prices. Send the reference number of the piece on WhatsApp (%s) or by email and we reply with availability and a price." % PHONE),
+     "It depends on size, knot count, materials, the workshop's signature, age and condition, so there is no single price. Where a price is shown on this site it is in US dollars. For the other pieces, send the reference number on WhatsApp (%s) or by email and we reply with availability and a price." % PHONE),
     ("Where is Nikouie Fine Rugs based, and do you ship internationally?",
      "The house is in Isfahan, Iran, with a contact in Toronto, Canada. The family has traded carpets in Isfahan since the 1940s and is now in its third generation. Carpets are supplied to Canada and abroad, with ordering over WhatsApp and shipping worldwide."),
     ("Who can buy from Nikouie Fine Rugs?",
@@ -490,7 +528,7 @@ def build():
     shop_line = ", ".join(top_shops[:5])
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The premium collection</span><h1>Isfahan carpets</h1>
     <p class="lede">{len(C)} hand-knotted carpets and rugs from Isfahan's master workshops, each photographed and listed with its weaver, designer, size and knot count. Signed pieces from {e(shop_line)} and others, from contemporary work to antiques from the early 1900s.</p>
-    <p class="muted" style="max-width:66ch">Prices are on request: open a piece and send us its reference number on WhatsApp. To filter by workshop, colour or size, use the <a href="/#carpets">interactive collection</a>. New to Isfahan weaving? Read the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
+    <p class="muted" style="max-width:66ch">Prices are in US dollars; where none is shown, open the piece and send us its reference number on WhatsApp. To filter by workshop, colour or size, use the <a href="/#carpets">interactive collection</a>. New to Isfahan weaving? Read the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
   <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(C))}</div></div></section>
   {band()}"""
     page("/%s/" % P_CARPETS, "Isfahan Carpets: %d Signed, Hand-Knotted Pieces | %s" % (len(C), BRAND),
@@ -684,7 +722,7 @@ Key facts:
 - Collection: {len(C)} premium Isfahan carpets and rugs, plus {len(N) - n_kil} hand-knotted rugs and {n_kil} kilims. Every piece is photographed and has a reference number.
 - Workshops represented: {", ".join(top_shops)}.
 - Finest knotting in the collection: {finest_txt} knots per cm². Periods run from contemporary to antiques from the early 1900s.
-- Sizes are given in centimetres. No prices are published: ask with the reference number.
+- Sizes are given in centimetres. Prices are in US dollars where shown; for the rest, ask with the reference number. Sold pieces are marked Sold.
 - Contact: WhatsApp / phone {PHONE}, email {EMAIL}. Instagram: @houseofisfahancarpet, @houseofpersiancarpet, @houseofmoderncarpet.
 - Supplies Canada and abroad, shipping worldwide.
 
@@ -705,7 +743,7 @@ Key facts:
 """ + "\n".join("### %s\n%s\n" % (q, a) for q, a in FAQ) + "\n## Premium pieces\n" + "\n".join(
         "- [%s](%s%s): %s" % (c["en"], SITE, c["_url"], "; ".join(x for x in (
             c.get("desc") or c.get("design"), shop_of(c) if shop_of(c) != "Isfahan" else "", c.get("size"),
-            (c.get("knots") or "").split(" · ")[0], c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"]) if x)) for c in C) + "\n"
+            (c.get("knots") or "").split(" · ")[0], c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], price_txt(c)) if x)) for c in C) + "\n"
     open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write(llm)
 
     # block inside index.html: structured data in the head, and plain content inside <main> that the page code replaces on load

@@ -33,7 +33,7 @@ function normKnots(t){t=String(t||"").trim();const n=(t.match(/\d+/g)||[]).map(N
   if(n.length<2||!n[0]||!n[1])return{knots:t,kd:null};const d=n[0]*n[1];
   return{knots:n[0]+" × "+n[1]+" knots per cm² · about "+d+" per cm², "+Math.round(d*6.4516).toLocaleString("en-US")+" per in²",kd:d}}
 const knShort=k=>{const m=String(k||"").match(/^(\d+)\s*×\s*(\d+)/);return m?m[1]+" × "+m[2]:String(k||"")};
-const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت (سال یا دهه، مثلاً 80 یا c. 1940s)","Period"],["notes","یادداشت","Notes"]];
+const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت (سال یا دهه، مثلاً 80 یا c. 1940s)","Period"],["notes","یادداشت","Notes"],["price","قیمت به دلار آمریکا (فقط عدد، مثلاً 35000؛ خالی = قیمت با استعلام)","Price (USD)"],["sold","فروخته شده؟ (اگر بله بنویسید sold؛ خالی = موجود)","Sold"]];
 function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(f[k]).trim()});
   if("size" in o)Object.assign(o,normSize(o.size));
   if("knots" in o)Object.assign(o,normKnots(o.knots));

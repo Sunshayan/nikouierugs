@@ -27,6 +27,11 @@ Search engines and AI assistants cannot read `#hash` routes as pages, so `tools/
 - **All of these are generated. Do not edit them by hand**: change the script (or the data) and run `python3 tools/build_pages.py`. `.github/workflows/seo-pages.yml` runs it after every push to `main`, so staff-area edits reach the search pages on their own.
 - The home page title and description are in the `<head>` of `index.html`; per-route titles are set in `route()`.
 
+## Prices, sold pieces and order (3 Dec 2026)
+- A carpet can carry `price` (a number, US dollars) and `sold` (true). No price shows "Price on request"; a sold piece shows "Sold" with no price and always sits at the end of the list. Both can be typed in the staff area (Price, Sold fields in the edit form).
+- `const ORDER=[ids]` in `index.html` is the curated order behind the Featured sort (available pieces with colours and workshops mixed). A carpet missing from it lands after the listed ones and before the sold ones. The collection also sorts by price.
+- `tools/build_pages.py` follows the same order and writes the price into each carpet page and its structured data.
+
 ## Rules
 - Sizes in centimetres ("230 × 340 cm").
 - Ages shown as periods, never "N years old". Do not label anything 19th century unless it really is (126+ years).
