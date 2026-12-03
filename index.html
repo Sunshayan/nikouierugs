@@ -713,15 +713,15 @@ function startWeave(){
   app.querySelectorAll(".card .well,.stage").forEach(el=>weaveIO.observe(el));
 }
 function home(){
-  let feat=C.filter(c=>c.gal&&c.featured<99).sort((a,b)=>a.featured-b.featured).slice(0,6);
-  if(feat.length<6)feat=feat.concat(C.filter(c=>c.gal&&!feat.includes(c)).slice(0,6-feat.length));
+  let feat=C.filter(c=>c.gal&&c.featured<99&&!isSold(c)).sort((a,b)=>a.featured-b.featured).slice(0,6);
+  if(feat.length<6)feat=feat.concat(C.filter(c=>c.gal&&!isSold(c)&&!feat.includes(c)).slice(0,6-feat.length));
   const shops={};C.forEach(c=>{if(c.shop!=="Unrecorded")shops[c.shop]=(shops[c.shop]||0)+1});
   const top=Object.entries(shops).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const silk=C.filter(c=>/silk/i.test(c.material)).length;
   return `
-  <section class="hero"><picture><source media="(max-width:760px)" srcset="img/hero-studio-m.webp"><img src="img/hero-studio.webp" alt="Morvarid-e Shab, a hand-knotted Isfahan pictorial carpet, standing on a travertine plinth"></picture>
+  <section class="hero"><picture><source media="(max-width:760px)" srcset="img/hero-studio-m.webp?v=2"><img src="img/hero-studio.webp?v=2" alt="Spinning wheel, a hand-knotted Seirafian carpet from Isfahan, on a travertine plinth"></picture>
     <div class="veil"></div>
-    <a class="credit" href="#carpet-1036">Morvarid-e Shab · Khajeh</a>
+    <a class="credit" href="#carpet-1067">Spinning wheel · Seirafian</a>
     <div class="copy"><div class="in"><span class="nq" lang="fa">اصفهان، نصفِ جهان</span><h1>Isfahan carpets, from the source</h1>
       <a class="btn" href="#carpets">View the collection</a></div></div></section>
 
