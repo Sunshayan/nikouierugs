@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""Builds the search-engine pages for nikouierugs.com.
+
+The public site is one page (index.html) with #hash routes, which search engines and
+AI crawlers cannot read as separate pages. This script reads the same data the site uses
+(the C and N arrays in index.html plus data/overrides.json) and writes plain HTML pages
+with real addresses, so every carpet can be found on Google and quoted by AI assistants.
+
+Run from the repo root:  python3 tools/build_pages.py
+It is safe to run again and again: it rewrites only what it generated before.
+
+Writes: site.css, isfahan-carpets/, luxury-persian-carpets/, persian-kilims-rugs/,
+        isfahan-carpet-guide/, heritage/, trade/, sitemap.xml, robots.txt, llms.txt,
+        and the block between <!--SEO:START--> and <!--SEO:END--> in index.html.
+Rules kept: sizes in cm, ages as periods, no prices, Pile/Warp/Origin shown only when filled in by hand.
+"""
+import json, re, html, os, shutil, datetime, unicodedata
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://nikouierugs.com"
+BRAND = "Nikouie Fine Rugs"
+WA = "16479759643"
+PHONE = "+1 647 975 9643"
+EMAIL = "info@nikouierugs.com"
+IG = ["https://www.instagram.com/houseofisfahancarpet/", "https://www.instagram.com/houseofpersiancarpet/",
+      "https://www.instagram.com/houseofmoderncarpet/"]
+# Workshops the site itself names as Isfahan's master workshops.
+ISF_SHOPS = {"Seirafian", "Dardashti", "Haghighi", "Mahdiee", "Shahabpour"}
+P_CARPETS, P_LUX, P_KILIMS, P_GUIDE = "isfahan-carpets", "luxury-persian-carpets", "persian-kilims-rugs", "isfahan-carpet-guide"
+
+e = lambda t: html.escape(str(t if t is not None else ""), quote=True)
+src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+
+
+def js_array(tag):
+    i = src.index(tag)
+    return json.JSONDecoder().raw_decode(src[src.index("[", i):])[0]
+
+
+def cm_size(t):
+    t = str(t or "")
+    if re.search(r"\d\s*m\b", t) and "cm" not in t:
+        t = re.sub(r"\d+(?:[.,]\d+)?", lambda m: str(round(float(m.group(0).replace(",", ".")) * 100)), t)
+        t = re.sub(r"(\d)\s*m\b", r"\1 cm", t)
+    return t
+
+
+def age_label(a):
+    t = str(a or "").strip()
+    if not t:
+        return t
+    if re.match(r"(new|contemporary|نو|جدید)", t, re.I):
+        return "Contemporary"
+    if re.search(r"c\.\s*\d{4}s|century|era\b|antique|\b(1[5-9]\d\d|20\d\d)\b", t, re.I):
+        return t
+    m = re.search(r"\d+", t)
+    if not m:
+        return t
+    n = int(m.group(0))
+    if n <= 5:
+        return "Contemporary"
+    return ("Antique · " if n >= 100 else "") + "c. %ds" % ((2026 - n) // 10 * 10)
+
+
+def slugify(t):
+    t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+# ---------- data, with the staff-area overrides applied the same way the site does ----------
+C = js_array("const C=/*DATA*/")
+N = js_array("const N=/*NDATA*/")
+try:
+    OVR = json.load(open(os.path.join(ROOT, "data", "overrides.json"), encoding="utf-8"))
+except Exception:
+    OVR = {}
+by = {c["id"]: c for c in C}
+nby = {n["id"]: n for n in N}
+for i, ed in (OVR.get("edit") or {}).items():
+    t = by.get(i) or nby.get(i)
+    if t:
+        t.update(ed)
+for c in OVR.get("add") or []:
+    if not c or not c.get("id"):
+        continue
+    if c["id"] in by:
+        C[[x["id"] for x in C].index(c["id"])] = c
+    else:
+        C.append(c)
+    by[c["id"]] = c
+gone = set(OVR.get("remove") or [])
+C = [c for c in C if c["id"] not in gone]
+N = [n for n in N if n["id"] not in gone]
+for c in C:
+    c["size"] = cm_size(c.get("size"))
+    c["_slug"] = (slugify(c.get("en")) or "carpet") + "-" + slugify(c["id"])
+    c["_url"] = "/%s/%s/" % (P_CARPETS, c["_slug"])
+for n in N:
+    n["_slug"] = (slugify(n.get("en")) or "rug") + "-" + slugify(n["id"])
+    n["_url"] = "/%s/%s/" % (P_KILIMS, n["_slug"])
+
+
+def exists(p):
+    return os.path.exists(os.path.join(ROOT, p.lstrip("/")))
+
+
+def pic(x, k):
+    if x.get("gal"):
+        return "/" + x["gal"][0]["l" if k == "list" else "v"]
+    if x.get("lo") or not exists("img/%s-%s.webp" % (x["id"], k)):
+        return "/img/%s-list.webp" % x["id"]
+    return "/img/%s-%s.webp" % (x["id"], k)
+
+
+def shop_of(c):
+    return "Isfahan" if c.get("shop") in (None, "", "Unrecorded") else c["shop"]
+
+
+def is_isfahan(c):
+    return c.get("shop") in ISF_SHOPS or "isfahan" in (str(c.get("origin")) + str(c.get("type"))).lower()
+
+
+def kind_word(c):
+    return {"Rugs": "rug", "Carpets": "carpet", "Square": "square carpet", "Pictorials": "pictorial carpet"}.get(c.get("cat"), "carpet")
+
+
+def is_lux(c):
+    return bool(re.search("silk", c.get("material") or "", re.I)) or c.get("cat") == "Pictorials" or (c.get("kd") or 0) >= 144
+
+
+LUX = [c for c in C if is_lux(c)]
+
+# ---------- shared page shell, taken from index.html so the pages match the site ----------
+i0 = src.index("<style>", src.index("</head>"))
+CSS = src[i0 + 7:src.index("</style>", i0)]
+EXTRA = """
+/* additions for the plain HTML pages */
+.seo-top{padding-block:clamp(36px,5vw,64px) 0}
+.seo-top .lede{max-width:66ch}
+.faq{display:grid;gap:26px;max-width:74ch}
+.faq h3{font-family:var(--f-name);letter-spacing:0;font-size:1.3rem;margin-bottom:8px}
+.guide{display:grid;gap:clamp(40px,6vw,72px)}
+.guide .prose{max-width:70ch}
+.guide h2{margin-bottom:18px}
+.parts{display:grid;gap:22px;max-width:74ch;padding:0;margin:0;list-style:none}
+.parts h3{font-family:var(--f-name);letter-spacing:0;margin-bottom:6px}
+.hright .btn{min-height:38px;padding:0 18px}
+.textlinks{display:flex;flex-wrap:wrap;gap:10px 26px}
+"""
+open(os.path.join(ROOT, "site.css"), "w", encoding="utf-8").write(
+    "/* Generated by tools/build_pages.py from the styles in index.html. Do not edit by hand. */\n" + CSS + EXTRA)
+
+NAV = [("/%s/" % P_CARPETS, "Premium Carpets", "carpets"), ("/%s/" % P_KILIMS, "Persian Kilims &amp; Rugs", "kilims"),
+       ("/%s/" % P_GUIDE, "The Rug", "guide"), ("/heritage/", "Heritage", "heritage"), ("/trade/", "Trade", "trade"),
+       ("/#contact", "Contact", "contact")]
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Gilda+Display&family=Cormorant+Garamond:ital,wght@1,400&family=Jost:wght@300;400;500&family=Vazirmatn:wght@300;400&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap">')
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
+       "logo": SITE + "/img/logo-ink.png", "image": SITE + "/img/hero-studio.webp",
+       "description": "Family carpet house trading hand-knotted Isfahan carpets since the 1940s, now in its third generation. "
+                      "Supplies signed Persian carpets from Isfahan's master workshops to retailers, interior designers and private buyers worldwide.",
+       "email": EMAIL, "telephone": "+" + WA, "sameAs": IG,
+       "knowsAbout": ["Isfahan carpets", "Persian carpets", "Hand-knotted silk carpets", "Seirafian carpets", "Persian kilims"],
+       "areaServed": ["Canada", "Worldwide"],
+       "address": [{"@type": "PostalAddress", "addressLocality": "Isfahan", "addressCountry": "IR"},
+                   {"@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA"}],
+       "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": "+" + WA, "email": EMAIL,
+                        "availableLanguage": ["English", "Persian"]}}
+
+
+def ld(*objs):
+    return "".join('<script type="application/ld+json">%s</script>\n' % json.dumps(
+        dict({"@context": "https://schema.org"}, **o), ensure_ascii=False, separators=(",", ":")) for o in objs)
+
+
+def crumbs_ld(trail):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": k + 1, "name": n, "item": SITE + u} for k, (n, u) in enumerate(trail)]}
+
+
+def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(), og="website"):
+    url = SITE + path
+    nav = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if k == cur else "", t) for h, t, k in NAV)
+    out = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="/img/favicon.png">
+<meta property="og:site_name" content="{BRAND}"><meta property="og:type" content="{og}"><meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}{image}">
+<meta name="twitter:card" content="summary_large_image">
+{FONTS}
+<link rel="stylesheet" href="/site.css">
+{ld(*lds)}</head>
+<body>
+<header class="site" id="hdr">
+  <div class="in">
+    <div class="hrow">
+      <div class="hleft"><button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+      <a class="logo-h" href="/" aria-label="{BRAND}, home"><span class="row"><img class="mk" src="/img/mark-ink.png" alt="" width="197" height="260"><span style="display:grid;gap:5px;justify-items:center"><img class="wd" src="/img/word-ink.png" alt="Nikouie" width="720" height="111"><img class="tg" src="/img/tag-ink.png" alt="Fine Rugs" width="720" height="33"></span></span></a>
+      <div class="hright"><a class="btn ghost" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+    <nav class="main" id="nav" aria-label="Main">{nav}</nav>
+  </div>
+</header>
+<main>
+{body}
+</main>
+<footer>
+  <div class="in">
+    <div class="cols">
+      <div><a href="/" aria-label="{BRAND}, home"><img src="/img/logo-ink.png" alt="{BRAND}" width="495" height="520" style="width:132px;height:auto"></a>
+        <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
+      <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
+      <div><h4>House</h4><ul><li><a href="/heritage/">Heritage</a></li><li><a href="/trade/">Trade</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+      <div><h4>Reach us</h4><ul>
+        <li><a href="tel:+{WA}">Phone</a></li>
+        <li><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href="mailto:{EMAIL}">Email</a></li>
+        <li><a href="{IG[0]}" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+    </div>
+    <div class="small"><span>© {BRAND} · Isfahan, Iran · Toronto, Canada</span><span>Every piece hand-knotted. Photographs show the actual carpet.</span></div>
+  </div>
+</footer>
+<script>(function(){{var b=document.getElementById("menuBtn"),n=document.getElementById("nav");b.onclick=function(){{var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)}}}})();</script>
+</body>
+</html>
+"""
+    d = os.path.join(ROOT, path.strip("/"))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(out)
+    PAGES.append(path)
+
+
+PAGES = []
+
+
+def wa(text):
+    from urllib.parse import quote
+    return "https://wa.me/%s?text=%s" % (WA, quote(text))
+
+
+def band():
+    return f"""<section class="band"><div class="in">
+    <div style="display:grid;gap:14px;justify-items:center"><span class="cap muted">For retailers and designers</span><h2>Stocking Persian carpets?</h2>
+      <p class="muted lede">Tell us about your store and we'll send current availability and pricing on WhatsApp or email.</p></div>
+    <div class="actions" style="justify-content:center"><a class="btn" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp us</a><a class="btn ghost" href="/trade/">Trade enquiries</a></div>
+  </div></section>"""
+
+
+def nq(x, big=False):
+    if not x.get("nq"):
+        return ""
+    st = "font-size:1.6rem;text-align:right" if big else "text-align:right;font-size:.95rem;margin-top:-.15em"
+    return '<span class="nq" lang="fa" style="%s">%s</span>' % (st, e(x["nq"]))
+
+
+def card(c, lazy=True):
+    alt = "%s, hand-knotted %s%s, reference %s" % (c["en"], "Isfahan " if is_isfahan(c) else "", kind_word(c), c["ref"])
+    wh = "" if c.get("gal") else ' width="%s" height="%s"' % (c.get("w"), c.get("h"))
+    return f"""<a class="card" href="{c['_url']}">
+    <div class="well"><img src="{pic(c, 'list')}"{wh} alt="{e(alt)}"{' loading="lazy"' if lazy else ''}></div>
+    <div class="meta"><span class="cap shop">{e(shop_of(c))}</span>
+      <h3 class="name">{e(c['en'])}</h3>{nq(c)}
+      <span class="sz"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></span></div></a>"""
+
+
+def ncard(n, lazy=True):
+    lab = "Kilim · flatweave" if n["kind"] == "Kilim" else "Rug · hand-knotted"
+    alt = "%s, Persian %s, reference %s" % (n["en"], "kilim" if n["kind"] == "Kilim" else "hand-knotted rug", n["ref"])
+    return f"""<a class="card" href="{n['_url']}">
+    <div class="well"><img src="{pic(n, 'list')}" width="{n.get('w')}" height="{n.get('h')}" alt="{e(alt)}"{' loading="lazy"' if lazy else ''}></div>
+    <div class="meta"><span class="cap shop">{lab}</span>
+      <h3 class="name">{e(n['en'])}</h3>{nq(n)}</div></a>"""
+
+
+def short(t, n=158):
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) <= n:
+        return t
+    return t[:n - 1].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
+
+
+# ---------- one page per premium carpet ----------
+def piece_page(c):
+    isf = is_isfahan(c)
+    kw = ("Isfahan " if isf else "Persian ") + kind_word(c)
+    sub = c.get("desc") or c.get("design") or ""
+    title = short("%s: %s%s | %s" % (c["en"], kw.title(), (" by " + c["shop"]) if shop_of(c) != "Isfahan" else "", BRAND), 70)
+    bits = [("Hand-knotted %s" % kw) + ((", " + sub) if sub else ""), c.get("size"),
+            (c.get("knots") or "").split(" · ")[0], ("Woven by " + c["weaver"]) if c.get("weaver") else "",
+            c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], "Price on request"]
+    desc = short(c["en"] + ". " + ". ".join(b for b in bits if b) + ".", 300)
+    kn = (c.get("knots") or "").split(" · ")
+    rows = [("Size", c.get("size") or "On request", ""), ("Type", c.get("type"), ""), ("Colours", c.get("colors"), ""),
+            ("Design", c.get("design"), ""), ("Designer", c.get("designer"), ""), ("Weaver", c.get("weaver"), ""),
+            ("Knots", kn[0], " · ".join(kn[1:])), ("Materials", c.get("material"), ""), ("Pile", c.get("pile"), ""),
+            ("Warp", c.get("warp"), ""), ("Origin", c.get("origin"), ""), ("Period", age_label(c.get("age")), ""),
+            ("Condition", c.get("notes"), ""), ("Reference", c.get("ref"), "")]
+    specs = "".join("<dt>%s</dt><dd>%s%s</dd>" % (l, e(v), "<small>%s</small>" % e(s2) if s2 else "") for l, v, s2 in rows if v)
+    rel = [x for x in C if x["id"] != c["id"] and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"][:3]
+    more = rel or [x for x in C if x["id"] != c["id"] and x.get("cat") == c.get("cat")][:3]
+    msg = 'Hello, I\'m interested in "%s" (Ref. %s) from the Nikouie premium collection. Could you send availability and pricing?' % (c["en"], c["ref"])
+    story = "".join("<p>%s</p>" % e(p) for p in c.get("story") or [])
+    gal = [g["v"] for g in (c.get("gal") or [])[1:]] or [d for d in (c.get("details") or []) if d]
+    details = ""
+    if gal:
+        details = '<div class="details"><div class="head" style="margin:0"><span class="cap muted">Up close</span><h2>Details</h2></div><div class="dgrid">%s</div></div>' % "".join(
+            '<div class="dslot has"><img src="/%s" alt="%s, detail %d" loading="lazy"></div>' % (g, e(c["en"]), k + 1) for k, g in enumerate(gal[:4]))
+    wh = "" if c.get("gal") else ' width="%s" height="%s"' % (c.get("w"), c.get("h"))
+    cat = {"Rugs": "Rug", "Carpets": "Carpet", "Square": "Square carpet"}.get(c.get("cat"), "Pictorial")
+    props = [{"@type": "PropertyValue", "name": l, "value": v + ((" · " + s2) if s2 else "")} for l, v, s2 in rows
+             if v and l in ("Size", "Design", "Designer", "Weaver", "Knots", "Pile", "Warp", "Origin", "Period", "Colours")]
+    prod = {"@type": "Product", "@id": SITE + c["_url"] + "#product", "name": c["en"], "url": SITE + c["_url"],
+            "image": [SITE + pic(c, "view")], "description": short(" ".join(c.get("story") or []) or desc, 600),
+            "sku": c["ref"], "category": "Hand-knotted Persian carpets", "brand": {"@type": "Brand", "name": BRAND},
+            "additionalProperty": props}
+    if c.get("nq"):
+        prod["alternateName"] = c["nq"]
+    if c.get("material"):
+        prod["material"] = c["material"]
+    if c.get("size"):
+        prod["size"] = c["size"]
+    body = f"""<div class="in">
+    <div class="crumb"><a href="/">Home</a> / <a href="/{P_CARPETS}/">Isfahan Carpets</a> / {e(c['en'])}</div>
+    <div class="piece">
+      <div class="stage"><img src="{pic(c, 'view')}" alt="{e(c['en'])}, hand-knotted {e(kw)}, full view"{wh}></div>
+      <div class="info">
+        <div style="display:grid;gap:10px"><span class="cap muted">{e(shop_of(c))} · {cat}</span>
+          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(c['en'])}</h1>{nq(c, True)}
+          <div class="ref"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></div></div>
+        <div class="price"><span class="cap">Price on request</span>
+          <div class="row"><a class="btn" href="{wa(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn ghost" href="/#carpet-{c['id']}">Inspect full resolution</a></div>
+          <p class="contact-line">WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener"><b>{PHONE}</b></a> · Email <a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p></div>
+        <dl class="specs">{specs}</dl>
+      </div>
+    </div>
+    {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">The story</span><h2 class="name">' + e(c['en']) + '</h2>' + (('<span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">' + e(c['nq']) + '</span>') if c.get('nq') else '') + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(c['mean']) + '</em>') if c.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
+    {details}
+  </div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{'Same workshop' if rel else 'You may also like'}</span><h2>{'More from ' + e(c['shop']) if rel else 'More pieces'}</h2></div><a class="link" href="/{P_CARPETS}/">All Isfahan carpets</a></div>
+    <div class="grid">{''.join(card(x) for x in more)}</div></div></section>"""
+    page(c["_url"], title, short(desc, 160), body, "carpets", pic(c, "view"),
+         [prod, crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS), (c["en"], c["_url"])])], "product")
+
+
+def item_page(n):
+    kil = n["kind"] == "Kilim"
+    word = "kilim" if kil else "hand-knotted rug"
+    title = short("%s: Persian %s%s | %s" % (n["en"], "Kilim" if kil else "Rug", (", " + n["desc"]) if n.get("desc") else "", BRAND), 70)
+    desc = short("%s. Persian %s%s. Ref. %s. Size and price on request from %s." % (
+        n["en"], "flat-woven kilim" if kil else "hand-knotted rug", (": " + n["desc"].lower()) if n.get("desc") else "", n["ref"], BRAND), 160)
+    msg = "Hello, I'm interested in the %s Ref. %s from the Nikouie collection. Could you send the size, origin and price?" % ("kilim" if kil else "rug", n["ref"])
+    extra = "".join("<dt>%s</dt><dd>%s</dd>" % (l, e(n[k])) for l, k in (("Pile", "pile"), ("Warp", "warp"), ("Origin", "origin")) if n.get(k))
+    more = [x for x in N if x["kind"] == n["kind"] and x["id"] != n["id"]][:3]
+    story = "".join("<p>%s</p>" % e(p) for p in n.get("story") or [])
+    prod = {"@type": "Product", "@id": SITE + n["_url"] + "#product", "name": n["en"], "url": SITE + n["_url"],
+            "image": [SITE + pic(n, "view")], "description": short(" ".join(n.get("story") or []) or desc, 600), "sku": n["ref"],
+            "category": "Persian kilims" if kil else "Hand-knotted Persian rugs", "brand": {"@type": "Brand", "name": BRAND}}
+    if n.get("nq"):
+        prod["alternateName"] = n["nq"]
+    body = f"""<div class="in">
+    <div class="crumb"><a href="/">Home</a> / <a href="/{P_KILIMS}/">Persian Kilims &amp; Rugs</a> / {e(n['en'])}</div>
+    <div class="piece">
+      <div class="stage"><img src="{pic(n, 'view')}" alt="{e(n['en'])}, Persian {word}, full view" width="{n.get('w')}" height="{n.get('h')}"></div>
+      <div class="info">
+        <div style="display:grid;gap:10px"><span class="cap muted">{'Kilim · flatweave' if kil else 'Rug · hand-knotted'}</span>
+          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(n['en'])}</h1>{nq(n, True)}</div>
+        <div class="price"><span class="cap">Details and price on request</span>
+          <div class="row"><a class="btn" href="{wa(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn ghost" href="/#item-{n['id']}">Inspect full resolution</a></div>
+          <p class="contact-line">WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener"><b>{PHONE}</b></a> · Email <a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p></div>
+        <dl class="specs"><dt>Type</dt><dd>{'Kilim (flat-woven)' if kil else 'Rug (hand-knotted)'}</dd><dt>Size</dt><dd>On request</dd>{extra}<dt>Reference</dt><dd>{e(n['ref'])}</dd></dl>
+      </div></div>
+    {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">About this piece</span><h2 class="name">' + e(n['en']) + '</h2>' + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(n['mean']) + '</em>') if n.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
+  </div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{'Kilims' if kil else 'Rugs'}</span><h2>More from the collection</h2></div><a class="link" href="/{P_KILIMS}/">All kilims &amp; rugs</a></div>
+    <div class="grid">{''.join(ncard(x) for x in more)}</div></div></section>"""
+    page(n["_url"], title, desc, body, "kilims", pic(n, "view"),
+         [prod, crumbs_ld([("Home", "/"), ("Persian Kilims & Rugs", "/%s/" % P_KILIMS), (n["en"], n["_url"])])], "product")
+
+
+def list_ld(name, path, items):
+    return {"@type": "CollectionPage", "name": name, "url": SITE + path, "isPartOf": {"@id": SITE + "/#website"},
+            "about": {"@id": SITE + "/#org"},
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                {"@type": "ListItem", "position": k + 1, "url": SITE + x["_url"], "name": x["en"]} for k, x in enumerate(items)]}}
+
+
+# ---------- facts used in the copy, all counted from the data ----------
+shops = {}
+for c in C:
+    if shop_of(c) != "Isfahan":
+        shops[c["shop"]] = shops.get(c["shop"], 0) + 1
+top_shops = [s for s, _ in sorted(shops.items(), key=lambda kv: -kv[1])]
+kd_max = max((c.get("kd") or 0) for c in C)
+finest = next(c for c in C if (c.get("kd") or 0) == kd_max)
+finest_txt = (finest.get("knots") or "").split(" · ")[0].replace(" knots per cm²", "")
+n_kil = sum(1 for n in N if n["kind"] == "Kilim")
+
+FAQ = [
+    ("What is an Isfahan carpet?",
+     "An Isfahan carpet is a hand-knotted Persian carpet woven in Isfahan, in central Iran. The city is known for some of the finest drawing and highest knot counts in Persian weaving. A classic Isfahan design is a central medallion (toranj) with four matching corner pieces (lachak) on a field of curving vines and palmettes, framed by a wide main border. The pile is usually fine kork wool, often with silk, and the finest pieces are knotted onto a silk warp."),
+    ("How can you tell a genuine hand-knotted Isfahan carpet?",
+     "Turn it over and look at the back: you can count individual knots, and the design is as clear on the back as on the front. The fringe is not sewn on. It is the warp threads themselves coming out of each end. Many signed pieces carry a small woven cartouche in the border with the name of the workshop and sometimes the designer. The border vine should also turn each corner cleanly, which is one of the hardest things for a weaver to get right."),
+    ("What knot density does an Isfahan carpet have?",
+     "Knot density is counted on the back of the carpet, along one centimetre and then across. 8 × 8 knots per cm² (about 64 per cm², roughly 410 per square inch) is already fine work. The best Isfahan pieces reach 11 × 11 (about 121 per cm², about 780 per square inch) and beyond. The finest piece in the Nikouie collection is %s knots per cm²." % finest_txt),
+    ("Which Isfahan workshops and designers are the most sought after?",
+     "Signed pieces from the Seirafian family, the late master Hassan Dardashti, Haghighi, Mahdiee and Shahabpour are among the names collectors look for, along with drawings by designers such as Ahmad Archang, Mosavar-ol-Molk and Mirza Agha Emami. Every premium piece on this site is listed with its weaver, designer and knot count where they are recorded."),
+    ("What makes a Persian carpet a luxury piece?",
+     "Four things: the fineness of the knotting, the materials (silk pile, silk warp or fine kork wool), the quality of the drawing, and who made it. A signed carpet from a known master workshop, with a high knot count and silk in the pile or the foundation, sits at the top of the range. Age and condition matter too: the Nikouie collection runs from contemporary pieces to antiques from the early 1900s."),
+    ("How much does an Isfahan carpet cost?",
+     "It depends on size, knot count, materials, the workshop's signature, age and condition, so there is no single price. Nikouie Fine Rugs does not publish prices. Send the reference number of the piece on WhatsApp (%s) or by email and we reply with availability and a price." % PHONE),
+    ("Where is Nikouie Fine Rugs based, and do you ship internationally?",
+     "The house is in Isfahan, Iran, with a contact in Toronto, Canada. The family has traded carpets in Isfahan since the 1940s and is now in its third generation. Carpets are supplied to Canada and abroad, with ordering over WhatsApp and shipping worldwide."),
+    ("Who can buy from Nikouie Fine Rugs?",
+     "Rug retailers, importers and interior designers can ask for trade availability and pricing. Private buyers can enquire about any piece directly on WhatsApp or by email."),
+    ("What is the difference between a carpet, a rug and a kilim?",
+     "In the Persian trade a ghali is a room-size knotted carpet and a ghalicheh is a smaller knotted rug. Both have a pile made of knots tied onto the warp. A kilim is flat-woven, with no pile at all, which makes it thinner and lighter."),
+]
+
+
+def faq_html():
+    return '<div class="faq">%s</div>' % "".join("<div><h3>%s</h3><p>%s</p></div>" % (e(q), e(a)) for q, a in FAQ)
+
+
+def faq_ld():
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+
+
+def build():
+    # premium listing
+    for c in C:
+        piece_page(c)
+    for n in N:
+        item_page(n)
+    shop_line = ", ".join(top_shops[:5])
+    body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The premium collection</span><h1>Isfahan carpets</h1>
+    <p class="lede">{len(C)} hand-knotted carpets and rugs from Isfahan's master workshops, each photographed and listed with its weaver, designer, size and knot count. Signed pieces from {e(shop_line)} and others, from contemporary work to antiques from the early 1900s.</p>
+    <p class="muted" style="max-width:66ch">Prices are on request: open a piece and send us its reference number on WhatsApp. To filter by workshop, colour or size, use the <a href="/#carpets">interactive collection</a>. New to Isfahan weaving? Read the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(C))}</div></div></section>
+  {band()}"""
+    page("/%s/" % P_CARPETS, "Isfahan Carpets: %d Signed, Hand-Knotted Pieces | %s" % (len(C), BRAND),
+         short("%d hand-knotted Isfahan carpets from the city's master workshops: %s. Silk, kork wool and pictorial pieces with weaver, size and knot count. Prices on request." % (len(C), ", ".join(top_shops[:3])), 160),
+         body, "carpets", lds=[list_ld("Isfahan carpets", "/%s/" % P_CARPETS, C), crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS)])])
+
+    body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">Silk, pictorial and the finest knotting</span><h1>Luxury Persian carpets</h1>
+    <p class="lede">The top of the collection: {len(LUX)} Isfahan pieces woven with silk, knotted as finely as {e(finest_txt)} per cm², or made as pictorial tableaux. Each is signed work from a named workshop, photographed as it is.</p>
+    <p class="muted" style="max-width:66ch">What puts a Persian carpet in this group is the knotting, the materials, the drawing and the hand that made it. The <a href="/{P_GUIDE}/">guide</a> explains how to read each of them. See <a href="/{P_CARPETS}/">all {len(C)} Isfahan carpets</a>, or ask for a price on WhatsApp with the reference number.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(LUX))}</div></div></section>
+  {band()}"""
+    page("/%s/" % P_LUX, "Luxury Persian Carpets: Silk & Signed Isfahan Pieces | %s" % BRAND,
+         short("%d luxury Persian carpets from Isfahan: silk and silk-and-wool pieces, pictorial tableaux and the finest knot counts, signed by master workshops. Prices on request." % len(LUX), 160),
+         body, "carpets", lds=[list_ld("Luxury Persian carpets", "/%s/" % P_LUX, LUX), crumbs_ld([("Home", "/"), ("Luxury Persian Carpets", "/%s/" % P_LUX)])])
+
+    body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The collection</span><h1>Persian kilims &amp; rugs</h1>
+    <p class="lede">{len(N) - n_kil} hand-knotted rugs and {n_kil} flat-woven kilims for everyday floors, kept apart from the premium Isfahan pieces.</p>
+    <p class="muted" style="max-width:66ch">Size, origin and price on request: send us the reference number. Looking for signed Isfahan work? See the <a href="/{P_CARPETS}/">Isfahan carpets</a>.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(ncard(n, k > 5) for k, n in enumerate(N))}</div></div></section>
+  {band()}"""
+    page("/%s/" % P_KILIMS, "Persian Kilims & Hand-Knotted Rugs | %s" % BRAND,
+         short("%d Persian kilims and hand-knotted rugs: flat-woven kilims and knotted rugs for everyday floors. Size and price on request from %s." % (len(N), BRAND), 160),
+         body, "kilims", lds=[list_ld("Persian kilims and rugs", "/%s/" % P_KILIMS, N), crumbs_ld([("Home", "/"), ("Persian Kilims & Rugs", "/%s/" % P_KILIMS)])])
+
+    # guide (anatomy text comes from the site's own "The Rug" page)
+    parts = re.findall(r'\{id:"\w+",bb:.*?en:"(.*?)",fa:.*?\n\s*txt:"(.*?)",\n', src, re.S)
+    eg = [c for c in C if c.get("gal")][:3] or C[:3]
+    body = f"""<div class="in seo-top guide">
+    <div><div class="head"><span class="cap muted">A short guide</span><h1>Isfahan carpets: how to read one</h1></div>
+      <div class="prose"><p class="lede">{e(FAQ[0][1])}</p>
+      <p>This guide is written by {BRAND}, a family that has traded carpets in Isfahan since the 1940s. It covers the parts of a Persian carpet, how knot density is counted, the materials, and the workshops whose signatures collectors look for.</p></div></div>
+    <div><h2>The anatomy of a Persian carpet</h2>
+      <ul class="parts">{''.join('<li><h3>%s</h3><p>%s</p></li>' % (e(a), e(t)) for a, t in parts)}</ul>
+      <p style="margin-top:22px"><a class="link" href="/#anatomy">Open the interactive diagram</a></p></div>
+    <div><h2>Knots, materials and signatures</h2>
+      <div class="anat-note" style="margin-top:0">
+        <div><h4>Knots per cm²</h4><p>Count the knots along one centimetre of the back, then across. 8 × 8 is fine work; the best Isfahan pieces reach 11 × 11 and beyond.</p></div>
+        <div><h4>Warp &amp; pile</h4><p>The warp is the hidden thread the knots are tied onto, silk in the finest pieces. The pile is what you touch: kork wool, or silk.</p></div>
+        <div><h4>The signature</h4><p>Look for a small woven cartouche in the border: the name of the workshop, sometimes the designer. On this site it is listed with every piece.</p></div>
+      </div></div>
+    <div><h2>Questions people ask about Isfahan carpets</h2>{faq_html()}</div>
+  </div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">Now look closely</span><h2>See it on the real carpets</h2></div><a class="link" href="/{P_CARPETS}/">All Isfahan carpets</a></div>
+    <div class="grid">{''.join(card(c) for c in eg)}</div></div></section>
+  {band()}"""
+    art = {"@type": "Article", "headline": "Isfahan carpets: how to read one", "url": SITE + "/%s/" % P_GUIDE,
+           "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"}, "image": SITE + "/img/rug-full.webp",
+           "about": ["Isfahan carpet", "Persian carpet"], "inLanguage": "en"}
+    page("/%s/" % P_GUIDE, "Isfahan Carpet Guide: Knots, Materials, Workshops | %s" % BRAND,
+         "What an Isfahan carpet is, how to tell a genuine one, how knot density is counted, and which workshops matter. From a family trading in Isfahan since the 1940s.",
+         body, "guide", "/img/rug-full.webp", [art, faq_ld(), crumbs_ld([("Home", "/"), ("Isfahan Carpet Guide", "/%s/" % P_GUIDE)])], "article")
+
+    old = [by[i] for i in ("1056", "0999", "0997") if i in by and by[i] in C]
+    body = f"""<div class="in pagehead seo-top"><div class="two">
+    <div class="head" style="margin:0"><span class="cap muted">Heritage</span><h1>Three generations in the Isfahan carpet trade</h1></div>
+    <div class="prose"><p class="lede">Our family has traded carpets in Isfahan since the 1940s. The business is now in its third generation, and it still works the way it always has: we know the workshops personally, and we know what separates a good carpet from a great one.</p>
+    <p>Nearly everything we supply comes from Isfahan, a city known for some of the finest drawing and highest knot counts in Persian weaving. The pieces in this collection carry the names of the weavers and designers who made them: the Seirafian family, the late master Hassan Dardashti, Haghighi, Mahdiee and Shahabpour among them, with drawings by Ahmad Archang, Mosavar-ol-Molk and Mirza Agha Emami.</p>
+    <p>Our range runs from entry-level hand-knotted carpets to wool-and-silk and full-silk collector pieces, including pictorial silks. Today we supply rug retailers in Canada and abroad, with ordering over WhatsApp and shipping worldwide.</p>
+    <p class="textlinks"><a class="link" href="/{P_CARPETS}/">Isfahan carpets</a><a class="link" href="/{P_GUIDE}/">Isfahan carpet guide</a></p></div></div></div>
+  {'<section><div class="in"><div class="grid">' + ''.join(card(c) for c in old) + '</div><p class="muted" style="margin-top:20px;font-size:.9rem">Older pieces in the collection, from about 90 to 120 years old.</p></div></section>' if old else ''}
+  {band()}"""
+    page("/heritage/", "Our Heritage: Isfahan Carpet Traders Since the 1940s | %s" % BRAND,
+         "Nikouie Fine Rugs is a family carpet house from Isfahan, trading since the 1940s and now in its third generation, working directly with the city's master workshops.",
+         body, "heritage", lds=[{"@type": "AboutPage", "name": "Heritage", "url": SITE + "/heritage/", "about": {"@id": SITE + "/#org"}},
+                                crumbs_ld([("Home", "/"), ("Heritage", "/heritage/")])])
+
+    body = f"""<div class="in pagehead seo-top"><div class="two">
+    <div style="display:grid;gap:22px"><div class="head" style="margin:0"><span class="cap muted">Trade</span><h1>Wholesale Persian carpets for retailers and designers</h1></div>
+      <p class="lede">We supply hand-knotted Persian carpets, nearly all from Isfahan, to rug retailers and interior designers.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{wa('Hello, I run a store / design practice and would like trade availability and pricing.')}" target="_blank" rel="noopener">WhatsApp us</a><a class="btn ghost" href="/#trade">Trade enquiry form</a></div></div>
+    <div class="points" style="grid-template-columns:minmax(0,1fr);border-top:0;padding-top:0">
+        <div><h3>Direct from Isfahan</h3><p class="muted">Sourced from the city's master workshops, with weaver, designer and knot count recorded for each piece.</p></div>
+        <div><h3>The whole floor</h3><p class="muted">From entry-level hand-knotted to wool-and-silk, full-silk and pictorial pieces, plus a modern line and kilims.</p></div>
+        <div><h3>Simple ordering</h3><p class="muted">See available pieces and order over WhatsApp. We ship worldwide.</p></div></div>
+  </div></div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">What we supply</span><h2>From the premium collection</h2></div><a class="link" href="/{P_CARPETS}/">All {len(C)} Isfahan carpets</a></div>
+    <div class="grid">{''.join(card(c) for c in C[:3])}</div></div></section>"""
+    page("/trade/", "Wholesale Persian & Isfahan Carpets for Retailers | %s" % BRAND,
+         "Trade supply of hand-knotted Isfahan and Persian carpets for rug retailers, importers and interior designers. Direct from Isfahan's workshops, shipped worldwide.",
+         body, "trade", lds=[crumbs_ld([("Home", "/"), ("Trade", "/trade/")])])
+
+
+def clean():
+    for d in (P_CARPETS, P_LUX, P_KILIMS, P_GUIDE, "heritage", "trade"):
+        shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
+
+
+def extras():
+    today = datetime.date.today().isoformat()
+    urls = ["/"] + PAGES
+    pr = lambda u: "1.0" if u == "/" else "0.9" if u.count("/") == 2 else "0.7"
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        "<url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n" % (SITE, u, today, pr(u)) for u in sorted(set(urls), key=lambda u: (u.count("/"), u))) + "</urlset>\n"
+    # keep lastmod stable when nothing but the date would change
+    p = os.path.join(ROOT, "sitemap.xml")
+    strip = lambda t: re.sub(r"<lastmod>.*?</lastmod>", "", t)
+    if not (os.path.exists(p) and strip(open(p, encoding="utf-8").read()) == strip(sm)):
+        open(p, "w", encoding="utf-8").write(sm)
+    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write(
+        "# nikouierugs.com: open to search engines and to AI assistants.\nUser-agent: *\nAllow: /\n\n" + "".join(
+            "User-agent: %s\nAllow: /\n\n" % b for b in ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+                                                        "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "CCBot")) +
+        "Sitemap: %s/sitemap.xml\n" % SITE)
+    llm = f"""# {BRAND}
+
+> Family carpet house from Isfahan, Iran, trading hand-knotted Isfahan carpets since the 1940s (third generation). Supplies signed Persian carpets from Isfahan's master workshops to retailers, interior designers and private buyers, with a contact in Toronto, Canada. Prices are on request.
+
+Key facts:
+- Collection: {len(C)} premium Isfahan carpets and rugs, plus {len(N) - n_kil} hand-knotted rugs and {n_kil} kilims. Every piece is photographed and has a reference number.
+- Workshops represented: {", ".join(top_shops)}.
+- Finest knotting in the collection: {finest_txt} knots per cm². Periods run from contemporary to antiques from the early 1900s.
+- Sizes are given in centimetres. No prices are published: ask with the reference number.
+- Contact: WhatsApp / phone {PHONE}, email {EMAIL}. Instagram: @houseofisfahancarpet, @houseofpersiancarpet, @houseofmoderncarpet.
+- Supplies Canada and abroad, shipping worldwide.
+
+## Collections
+- [Isfahan carpets]({SITE}/{P_CARPETS}/): the full premium collection, one page per carpet with weaver, designer, size, knot count, materials and period.
+- [Luxury Persian carpets]({SITE}/{P_LUX}/): silk pieces, pictorial tableaux and the finest knot counts.
+- [Persian kilims & rugs]({SITE}/{P_KILIMS}/): everyday hand-knotted rugs and flat-woven kilims.
+
+## Guides
+- [Isfahan carpet guide]({SITE}/{P_GUIDE}/): what an Isfahan carpet is, how to tell a genuine one, knot density, materials, workshops, and common questions.
+- [Heritage]({SITE}/heritage/): the family and the workshops it works with.
+
+## Trade
+- [Trade]({SITE}/trade/): wholesale supply for rug retailers, importers and interior designers.
+
+## Questions and answers
+""" + "\n".join("### %s\n%s\n" % (q, a) for q, a in FAQ) + "\n## Premium pieces\n" + "\n".join(
+        "- [%s](%s%s): %s" % (c["en"], SITE, c["_url"], "; ".join(x for x in (
+            c.get("desc") or c.get("design"), shop_of(c) if shop_of(c) != "Isfahan" else "", c.get("size"),
+            (c.get("knots") or "").split(" · ")[0], c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"]) if x)) for c in C) + "\n"
+    open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write(llm)
+
+    # block inside index.html: structured data in the head, and plain content inside <main> that the page code replaces on load
+    web = {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "publisher": {"@id": SITE + "/#org"}, "inLanguage": "en"}
+    head = "<!--SEO:HEAD-->\n" + ld(ORG, web, faq_ld()) + "<!--/SEO:HEAD-->"
+    links = "".join('<li><a href="%s">%s</a>%s</li>' % (c["_url"], e(c["en"]), " · " + e(c["size"]) if c.get("size") else "") for c in C)
+    nlinks = "".join('<li><a href="%s">%s</a></li>' % (n["_url"], e(n["en"])) for n in N)
+    main = f"""<!--SEO:START--><div class="in seo-fallback" style="padding-block:48px">
+<h1>Isfahan carpets, from the source</h1>
+<p class="lede">{BRAND} is a family carpet house from Isfahan, trading since the 1940s. We supply hand-knotted Isfahan carpets and luxury Persian carpets from the city's master workshops, {e(", ".join(top_shops[:5]))} among them, to retailers, designers and private buyers. Prices on request.</p>
+<p><a href="/{P_CARPETS}/">Isfahan carpets</a> · <a href="/{P_LUX}/">Luxury Persian carpets</a> · <a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a> · <a href="/{P_GUIDE}/">Isfahan carpet guide</a> · <a href="/heritage/">Heritage</a> · <a href="/trade/">Trade</a></p>
+<p>WhatsApp <a href="https://wa.me/{WA}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<h2>Premium Isfahan carpets</h2><ul>{links}</ul>
+<h2>Persian kilims &amp; rugs</h2><ul>{nlinks}</ul>
+</div><!--SEO:END-->"""
+    s = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    s = re.sub(r"<!--SEO:HEAD-->.*?<!--/SEO:HEAD-->", lambda m: head, s, flags=re.S) if "<!--SEO:HEAD-->" in s else s
+    s = re.sub(r"<!--SEO:START-->.*?<!--SEO:END-->", lambda m: main, s, flags=re.S) if "<!--SEO:START-->" in s else s
+    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(s)
+
+
+if __name__ == "__main__":
+    clean()
+    build()
+    extras()
+    print("pages:", len(PAGES), "| premium:", len(C), "| luxury:", len(LUX), "| kilims & rugs:", len(N))

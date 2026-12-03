@@ -16,6 +16,14 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
 - `404.html`: sends any unknown path (including old Squarespace links like `/luxury-carpets`, `/about`) to the right `#` page.
 - `img/`: site photos and frieze cut-outs. `brand/`: logo colour variants not used on the site.
 
+## Search pages (SEO, added 2 Dec 2026)
+Search engines and AI assistants cannot read `#hash` routes as pages, so `tools/build_pages.py` writes plain HTML copies with real addresses from the same data (`C`, `N`, `data/overrides.json`):
+- `isfahan-carpets/` (all premium pieces) and `isfahan-carpets/<name>-<id>/` (one page per carpet), `luxury-persian-carpets/`, `persian-kilims-rugs/` (+ one page per piece), `isfahan-carpet-guide/` (guide + questions and answers), `heritage/`, `trade/`.
+- `site.css` (copy of the styles in `index.html`), `sitemap.xml`, `robots.txt`, `llms.txt` (summary for AI assistants).
+- In `index.html`: the blocks between `<!--SEO:HEAD-->` and `<!--SEO:START-->` markers (structured data, and plain content inside `<main>` that the page code replaces on load).
+- **All of these are generated. Do not edit them by hand**: change the script (or the data) and run `python3 tools/build_pages.py`. `.github/workflows/seo-pages.yml` runs it after every push to `main`, so staff-area edits reach the search pages on their own.
+- The home page title and description are in the `<head>` of `index.html`; per-route titles are set in `route()`.
+
 ## Rules
 - Sizes in centimetres ("230 × 340 cm").
 - Ages shown as periods, never "N years old". Do not label anything 19th century unless it really is (126+ years).
