@@ -290,7 +290,7 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
     <div class="cols">
       <div><a href="/" aria-label="{BRAND}, home"><img src="/img/logo-ink.png" alt="{BRAND}" width="495" height="520" style="width:132px;height:auto"></a>
         <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
-      <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_SEI}/">Seirafian carpets</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
+      <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_SEI}/">Seirafian carpets</a></li><li><a href="/masters/">The masters</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Persian kilims &amp; rugs</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
       <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="/trade/">Trade</a></li><li><a href="/#contact">Contact</a></li></ul></div>
       <div><h4>Reach us</h4><ul>
         <li><a href="tel:+{WA}">Phone</a></li>

@@ -524,7 +524,7 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
     <div class="cols">
       <div><a href="#home" aria-label="Nikouie Fine Rugs, home"><img src="img/logo-ink.png" alt="Nikouie Fine Rugs" width="495" height="520" style="width:132px;height:auto"></a>
         <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
-      <div><h4>Collection</h4><ul><li><a href="#carpets">Premium Carpets</a></li><li><a href="#collection">Persian Kilims &amp; Rugs</a></li><li><a href="/seirafian-carpets/">Seirafian carpets</a></li><li><a href="/isfahan-carpet-guide/">Isfahan carpet guide</a></li></ul></div>
+      <div><h4>Collection</h4><ul><li><a href="#carpets">Premium Carpets</a></li><li><a href="#collection">Persian Kilims &amp; Rugs</a></li><li><a href="/seirafian-carpets/">Seirafian carpets</a></li><li><a href="/masters/">The masters</a></li><li><a href="/isfahan-carpet-guide/">Isfahan carpet guide</a></li></ul></div>
       <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="#trade">Trade</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><h4>Reach us</h4><ul>
         <li><a href="tel:+16479759643">Phone</a></li>
@@ -750,7 +750,7 @@ function home(){
 
   <section class="makers"><div class="in">
     <div class="head"><span class="cap muted">Signed in Isfahan</span><h2>The workshops behind the collection</h2></div>
-    <ul>${top.map(([s,n])=>s==="Seirafian"?`<li><a class="mk-link" href="/seirafian-carpets/"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
+    <ul>${top.map(([s,n])=>MPAGE[s]?`<li><a class="mk-link" href="${MPAGE[s]}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
 
   <section class="spot"><div class="in spot-grid">
     <a class="spot-img" href="#carpets"><img src="img/spot-goldfish.webp" alt="A hand-knotted Isfahan carpet with goldfish swimming across a turquoise tiled field" loading="lazy"></a>
@@ -868,6 +868,7 @@ function kilims(){
       <div><a class="btn" href="${waLink("Hello, could you send the kilims you currently have available?")}" target="_blank" rel="noopener">Ask about kilims</a></div></div>
   </div></div>${band()}`;
 }
+const MPAGE={Seirafian:"/seirafian-carpets/",Hekmatnejad:"/masters/hekmatnejad/",Mahdiee:"/masters/mahdiee/",Shahabpour:"/masters/shahabpour/"};
 function family(home){
   return `${home?`<section style="padding-bottom:clamp(20px,3vw,36px)"><div class="in"><div class="famw" style="display:grid;gap:18px"><div class="head split" style="margin:0"><div style="display:grid;gap:12px"><span class="cap muted">Three generations in the Isfahan carpet trade</span><h2>Family</h2></div><a class="link" href="/heritage/">Our heritage</a></div>
     <p class="lede">Carpets have been our family's work in Isfahan for 80 years. Reza Nikouie began it, his son Mohammad carried it on, and Mohammad's sons Shayan and Nima work beside him today. Three generations on, we still know the workshops personally.</p></div></div></section>
