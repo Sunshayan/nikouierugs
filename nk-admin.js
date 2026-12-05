@@ -255,7 +255,7 @@ const CSS=`
 .nka-badge{display:inline-block;font-size:.72rem;font-weight:600;background:#fbefd4;color:#8a5a00;padding:2px 8px;border-radius:3px}
 .nka-badge.nk-ok{background:#e3efe6;color:#2e6b45}.nka-badge.pub{background:#e6e9f1;color:#2f3a63}
 .nka-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid rgba(0,0,0,.14);border-inline-start:4px solid #c8962d;border-radius:6px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.5)}
-.nka-row.done{border-inline-start-color:#2e6b45}.nka-row>img{width:150px;height:auto;max-height:230px;object-fit:contain;background:#fff}
+.nka-row.nka-done{border-inline-start-color:#2e6b45}.nka-row>img{width:150px;height:auto;max-height:230px;object-fit:contain;background:#fff}
 .nka-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:8px}.nka-top h3{margin:0;font-size:1.15rem}.nka-top code{font-size:.82rem;opacity:.7;direction:ltr}
 .nka-flags{background:#fbefd4;border-radius:4px;padding:8px 12px;margin:0 0 10px;list-style:none;display:grid;gap:4px;font-size:.9rem;direction:ltr;text-align:left}
 .nka-fa{background:rgba(0,0,0,.04);border-radius:4px;padding:8px 12px;margin:0 0 10px;line-height:1.9;font-size:.92rem;white-space:pre-line}.nka-fa.dad{margin:10px 0 0}.nka-fa.none{opacity:.55}
@@ -304,7 +304,7 @@ const SFNO="60685 60688 60722 60723 60729 60735 60737 60738 60740 60901 60902 60
 function pdfNo(id){let m;id=String(id||"");if((m=/^sf(\d\d)$/.exec(id))&&SFNO[+m[1]-1])return SFNO[+m[1]-1];if((m=/^sw(\d+)$/.exec(id)))return String(+m[1]);if(id==="snek6")return "Nekoei 6";if((m=/^s(\d{4}[a-z]?)$/.exec(id)))return m[1];return ""}
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
-  return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
+  return `<div class="nka-row${filled?" nka-done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
