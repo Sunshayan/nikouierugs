@@ -615,7 +615,6 @@ def build():
     {pfig(MASTER_TXT["mohammad-seirafian"] | {"src": MASTER_TXT["mohammad-seirafian"]["photo"]}, m_url("Mohammad Seirafian")) if (MASTER_TXT.get("mohammad-seirafian") or {}).get("photo") else ""}
     {"".join(pfig(PEOPLE[s]["photos"][0], "/%s/%s/" % (P_MAS, s)) for s in ("hekmatnejad", "mahdiee", "shahabpour") if s in PEOPLE)}
     {pfig(PEOPLE["mahdiee"]["photos"][1], "/%s/mahdiee/" % P_MAS) if "mahdiee" in PEOPLE else ""}
-    {pfig({"src": "img/masters-miri-zhuleh.webp", "alt": "Mohammad Nikouie seated with Razi Miri and Mr. Zhuleh", "caption": "Mohammad Nikouie (left) with Mr. Razi Miri and Mr. Zhuleh."})}
   </div></div></section>
   <section style="padding-block:clamp(28px,4vw,56px) clamp(40px,6vw,80px)"><div class="in"><div class="famw head" style="margin-bottom:clamp(20px,3vw,32px)"><span class="cap muted">History</span><h2>From the archive</h2>
     <p style="max-width:62ch">The designers and weavers who shaped the Isfahan carpet in the twentieth century. Their drawings and signatures are on pieces in our collection.</p></div>
