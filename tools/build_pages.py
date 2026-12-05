@@ -621,7 +621,7 @@ def build():
     {pfig({"src": "img/archive-seirafian-family.webp", "alt": "Haj Reza Seirafian seated among his seven sons", "caption": "Haj Reza Seirafian (seated) with his seven sons. From the right: Hassan, Ali, Ahmad, Mohammad Ali, Mohammad, Sadegh and Hossein."}, "/%s/" % P_SEI)}
     {"".join(pfig(ph, "/%s/%s/" % (P_MAS, s)) for s, i in (("mosavar-ol-molk", 0), ("mosavar-ol-molk", 1), ("hekmatnejad", 1), ("mirza-agha-emami", 0)) if s in PEOPLE for ph in [PEOPLE[s]["photos"][i]])}
   </div>
-  <p class="textlinks famw" style="margin-top:clamp(24px,3vw,36px)"><a class="link" href="/{P_MAS}/">All the masters</a><a class="link" href="/{P_SEI}/">The Seirafian family</a></p></div></section>"""
+  <p class="textlinks famw" style="margin-top:clamp(24px,3vw,36px)"><a class="link" href="/{P_SEI}/">The Seirafian family</a></p></div></section>"""
     page("/heritage/", "Heritage & History: Three Generations of Isfahan Carpet Traders | %s" % BRAND,
          "Nikouie Fine Rugs is a family carpet house from Isfahan, trading since the 1940s and now in its third generation, working directly with the city's master workshops.",
          body, "heritage", lds=[{"@type": "AboutPage", "name": "Heritage & History", "url": SITE + "/heritage/", "about": {"@id": SITE + "/#org"}},
