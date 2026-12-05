@@ -1,0 +1,113 @@
+{
+ "_readme": "Pages under /masters/. 'match' picks the carpets shown: field 'shop' or 'designer' and the values to match. 'bio' is a short public fact, 'note' is the family's own words. Each photo has src, caption and alt. After editing, the pages rebuild on their own.",
+ "hekmatnejad": {
+  "name": "Hassan Hekmatnejad",
+  "role": "Master weaver and designer · Isfahan",
+  "match": {
+   "field": "shop",
+   "values": [
+    "Hekmatnejad"
+   ]
+  },
+  "bio": "Hassan Hekmatnejad is an Isfahan master known for carpets woven to his own drawings. His medallion-and-corner (lachak-toranj) design is the one most closely tied to his name.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/masters-hekmatnejad.webp",
+    "caption": "Mohammad Nikouie (right) with Master Hekmatnejad.",
+    "alt": "Mohammad Nikouie standing beside Master Hekmatnejad"
+   },
+   {
+    "src": "img/archive-hekmatnejad.webp",
+    "caption": "Hassan Hekmatnejad at his desk. Behind him is his well-known medallion-and-corner (lachak-toranj) design.",
+    "alt": "Hassan Hekmatnejad drawing at his desk in front of a framed carpet design"
+   }
+  ]
+ },
+ "mahdiee": {
+  "name": "Mahdiee",
+  "role": "Workshop of Master Akbar Mahdiee · Isfahan",
+  "match": {
+   "field": "shop",
+   "values": [
+    "Mahdiee"
+   ]
+  },
+  "bio": "Master Akbar Mahdiee trained at Isfahan's school of fine arts and designs the carpets his workshop weaves. Mahdiee pieces are known for poetic and mythical scenes and for silk dyed a natural gold. His sons work in the house today.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/masters-akbar-mahdiee.webp",
+    "caption": "A young Mohammad Nikouie (right) with Master Akbar Mahdiee.",
+    "alt": "Mohammad Nikouie as a young man with Master Akbar Mahdiee in front of a pictorial carpet"
+   },
+   {
+    "src": "img/masters-mahdiee-family.webp",
+    "caption": "From the right: Ehsan Mahdiee, Masoud Mahdiee, Mohammad Nikouie and Amin Mahdiee.",
+    "alt": "Mohammad Nikouie with Ehsan, Masoud and Amin Mahdiee holding a pictorial Isfahan carpet"
+   }
+  ]
+ },
+ "shahabpour": {
+  "name": "Ahmad Shahabpour",
+  "role": "Master weaver · Isfahan",
+  "match": {
+   "field": "shop",
+   "values": [
+    "Shahabpour"
+   ]
+  },
+  "bio": "Ahmad Shahabpour is an Isfahan master weaver. His workshop's pieces in our collection are signed with his name.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/masters-ahmad-shahabpour.webp",
+    "caption": "Mohammad Nikouie (right) with Ahmad Shahabpour and one of his pictorial carpets.",
+    "alt": "Mohammad Nikouie and Ahmad Shahabpour standing either side of a pictorial bazaar-scene carpet"
+   }
+  ]
+ },
+ "mosavar-ol-molk": {
+  "name": "Haj Mosavar-ol-Molk",
+  "role": "Miniature painter and carpet designer · Isfahan",
+  "match": {
+   "field": "designer",
+   "values": [
+    "Haj Mosavar-ol-Molk"
+   ]
+  },
+  "bio": "Haj Mohammad Hossein Mosavar-ol-Molk was born in Isfahan in 1890 into a family of painters. He became one of the city's leading miniaturists, and his painting of Persepolis took a gold medal at the Brussels international exhibition of 1958. Isfahan's workshops wove many carpets to his drawings.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/archive-mosavar-ol-molk.webp",
+    "caption": "Haj Mosavar-ol-Molk, miniature painter and carpet designer.",
+    "alt": "Portrait of Haj Mosavar-ol-Molk"
+   },
+   {
+    "src": "img/archive-honarestan-isfahan.webp",
+    "caption": "Masters of the Isfahan School of Fine Arts (Honarestan). Haj Mosavar-ol-Molk is the one wearing the medal.",
+    "alt": "Group of masters seated at a long table at the Isfahan School of Fine Arts"
+   }
+  ]
+ },
+ "mirza-agha-emami": {
+  "name": "Mirza Agha Emami",
+  "role": "Painter and carpet designer · Isfahan",
+  "match": {
+   "field": "designer",
+   "values": [
+    "Mirza Agha Emami"
+   ]
+  },
+  "bio": "Mirza Agha Emami was an Isfahan painter in the Persian miniature tradition. His drawings were also woven as carpets, and pieces attributed to him are sought by collectors.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/archive-mirza-agha-emami.webp",
+    "caption": "Mirza Agha Emami at work, seated in front of an Isfahan carpet.",
+    "alt": "Mirza Agha Emami drawing, seated in front of a hanging Isfahan carpet"
+   }
+  ]
+ }
+}
