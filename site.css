@@ -488,4 +488,9 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
 .famfig img{width:100%;height:auto;display:block;background:var(--well,#e9e2d6)}
 .famfig figcaption{font-size:.84rem;line-height:1.5;color:var(--muted)}
 .mhead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,5vw,72px);align-items:start}
-@media(max-width:820px){.fam,.mhead{grid-template-columns:minmax(0,1fr)}}
+.mtop{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:start}
+.mtop .mpics{display:grid;gap:22px;align-items:start}
+.mtop .mpics.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.mtop .mpics:not(.duo) .tall{max-width:68%}
+@media(max-width:820px){.mtop .mpics:not(.duo) .tall{max-width:none}}
+@media(max-width:820px){.fam,.mhead,.mtop{grid-template-columns:minmax(0,1fr)}}
