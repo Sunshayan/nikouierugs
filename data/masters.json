@@ -1,1 +1,57 @@
-{"_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master. 'note' is what the Nikouie family says about him (Dad's words, in English). 'photo' and 'caption' show a family photo on his page and on the index. Leave a field empty to hide it. After editing, the search pages rebuild on their own.", "haj-reza-seirafian": {"bio": "Haj Reza Seirafian (1881–1974) founded the family workshop in Isfahan in 1940, after decades of producing and trading carpets alongside his work as a banker. His seven sons all followed him into it.", "note": "", "photo": "img/archive-seirafian-family.webp", "caption": "Haj Reza Seirafian (seated) with his seven sons. From the right: Hassan, Ali, Ahmad, Mohammad Ali, Mohammad, Sadegh and Hossein."}, "mohammad-ali-seirafian": {"bio": "Mohammad Ali Seirafian (d. 2011) was the eldest of the seven brothers. He kept to classical medallion designs and wove fewer carpets than his brothers, so his pieces are rare.", "note": ""}, "mohammad-seirafian": {"bio": "Mohammad Seirafian (1922–2021) was the second son and the first of the brothers to join the workshop, in 1940. He worked for 81 years; the large carpet Iran gave to the United Nations is his.", "note": "", "photo": "img/seirafian-mohammad.webp", "caption": "Mohammad Nikouie (right) with Mohammad Seirafian, Isfahan."}, "sadegh-seirafian": {"bio": "Sadegh Seirafian (d. 2005), the third son, is thought to have made more carpets than anyone else in the family, across a wide range of designs. His is also the signature most often faked.", "note": ""}, "ahmad-seirafian": {"bio": "Ahmad Seirafian was the fourth son. He wove medallion, vase, pictorial and landscape designs, and made many carpets jointly with his brother Ali.", "note": ""}, "ali-seirafian": {"bio": "Ali Seirafian (d. 2026), the fifth son, is best known for his hunting-scene carpets.", "note": "", "photo": "img/masters-ali-seirafian.webp", "caption": "Mohammad Nikouie (left) with Haj Ali Seirafian."}, "hossein-seirafian": {"bio": "Hossein Seirafian (d. 1986) was the sixth son. He reworked the classic designs in his own way, hunting scenes and pictorials among them.", "note": ""}, "hassan-seirafian": {"bio": "Hassan Seirafian is the youngest of the seven brothers. He has woven for more than fifty years and is known for medallions, figurative pictorials and hunting scenes.", "note": "", "photo": "img/seirafian-hassan.webp", "caption": "Mohammad Nikouie with Hassan Seirafian and one of his hunting carpets. His woven signature runs along the top edge."}, "karim-seirafian": {"bio": "Karim Seirafian belongs to the family's later generations.", "note": ""}, "farzad-seirafian": {"bio": "Farzad Seirafian belongs to the family's later generations.", "note": ""}, "bagher-seirafian": {"bio": "", "note": ""}, "hamid-seirafian": {"bio": "", "note": ""}}
+{
+ "_readme": "Text for the pages under /seirafian-carpets/. 'bio' is a short public fact about the master. 'note' is what the Nikouie family says about him (Dad's words, in English). 'photo' and 'caption' show a family photo on his page and on the index. Leave a field empty to hide it. After editing, the search pages rebuild on their own.",
+ "haj-reza-seirafian": {
+  "bio": "Haj Reza Seirafian (1881–1974) founded the family workshop in Isfahan in 1940, after decades of producing and trading carpets alongside his work as a banker. His seven sons all followed him into it.",
+  "note": "",
+  "photo": "img/archive-seirafian-family.webp",
+  "caption": "Haj Reza Seirafian (seated) with his seven sons. From the right: Hassan, Ali, Ahmad, Mohammad Ali, Mohammad, Sadegh and Hossein."
+ },
+ "mohammad-ali-seirafian": {
+  "bio": "Mohammad Ali Seirafian (d. 2011) was the eldest of the seven brothers. He kept to classical medallion designs and wove fewer carpets than his brothers, so his pieces are rare.",
+  "note": ""
+ },
+ "mohammad-seirafian": {
+  "bio": "Mohammad Seirafian (1922–2021) was the second son and the first of the brothers to join the workshop, in 1940. He worked for 81 years; the large carpet Iran gave to the United Nations is his.",
+  "note": "",
+  "photo": "img/seirafian-mohammad.webp",
+  "caption": "Mohammad Nikouie (right) with Mohammad Seirafian, Isfahan."
+ },
+ "sadegh-seirafian": {
+  "bio": "Sadegh Seirafian (d. 2005), the third son, is thought to have made more carpets than anyone else in the family, across a wide range of designs. His is also the signature most often faked.",
+  "note": ""
+ },
+ "ahmad-seirafian": {
+  "bio": "Ahmad Seirafian was the fourth son. He wove medallion, vase, pictorial and landscape designs, and made many carpets jointly with his brother Ali.",
+  "note": ""
+ },
+ "ali-seirafian": {
+  "bio": "Ali Seirafian (d. 2026), the fifth son, is best known for his hunting-scene carpets.",
+  "note": ""
+ },
+ "hossein-seirafian": {
+  "bio": "Hossein Seirafian (d. 1986) was the sixth son. He reworked the classic designs in his own way, hunting scenes and pictorials among them.",
+  "note": ""
+ },
+ "hassan-seirafian": {
+  "bio": "Hassan Seirafian is the youngest of the seven brothers. He has woven for more than fifty years and is known for medallions, figurative pictorials and hunting scenes.",
+  "note": "",
+  "photo": "img/seirafian-hassan.webp",
+  "caption": "Mohammad Nikouie with Hassan Seirafian and one of his hunting carpets. His woven signature runs along the top edge."
+ },
+ "karim-seirafian": {
+  "bio": "Karim Seirafian belongs to the family's later generations.",
+  "note": ""
+ },
+ "farzad-seirafian": {
+  "bio": "Farzad Seirafian belongs to the family's later generations.",
+  "note": ""
+ },
+ "bagher-seirafian": {
+  "bio": "",
+  "note": ""
+ },
+ "hamid-seirafian": {
+  "bio": "",
+  "note": ""
+ }
+}

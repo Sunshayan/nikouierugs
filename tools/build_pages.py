@@ -601,24 +601,23 @@ def build():
       <figure class="famfig"><img src="/img/family-mohammad-nima.webp" alt="Mohammad Nikouie and his son Nima Nikouie holding up a floral Isfahan carpet" width="1100" height="1467" loading="lazy"><figcaption>Mohammad Nikouie (left) with his son Nima.</figcaption></figure>
     </div>
   </div></div></section>
-  <section style="padding-block:0 clamp(28px,4vw,56px)"><div class="in"><div class="gal">
+  <section style="padding-block:0 clamp(28px,4vw,56px)"><div class="in"><div class="pgal">
     {pfig({"src": "img/family-mohammad-portrait.webp", "alt": "Mohammad Nikouie seated in front of hanging Persian carpets", "caption": "Mohammad Nikouie, who leads the house today."})}
     {pfig({"src": "img/family-mohammad-nima-2.webp", "alt": "Mohammad Nikouie and his son Nima Nikouie with a cypress-tree Isfahan carpet", "caption": "Mohammad Nikouie and Nima with a cypress-tree Isfahan carpet."})}
   </div></div></section>
   <section style="padding-block:clamp(28px,4vw,56px)"><div class="in"><div class="famw head" style="margin-bottom:clamp(20px,3vw,32px)"><span class="cap muted">The workshops</span><h2>With the masters</h2>
     <p style="max-width:62ch">The house buys in person, from weavers it has known for decades. These photographs show Mohammad Nikouie with some of them. Each one opens that master's page.</p></div>
-  <div class="gal">
+  <div class="pgal">
     {pfig({"src": "img/archive-seirafian-exhibition.webp", "alt": "Mohammad Nikouie with members of the Seirafian family at a carpet exhibition", "caption": "With the Seirafian family at a carpet exhibition. From the right: Mojtaba, Mehdi and Hassan Seirafian, Mohammad Nikouie, Haj Mohammad Seirafian, Haj Sadegh Seirafian and his son Mahmoud."}, "/%s/" % P_SEI)}
     {pfig(MASTER_TXT["hassan-seirafian"] | {"src": MASTER_TXT["hassan-seirafian"]["photo"]}, m_url("Hassan Seirafian")) if (MASTER_TXT.get("hassan-seirafian") or {}).get("photo") else ""}
     {pfig(MASTER_TXT["mohammad-seirafian"] | {"src": MASTER_TXT["mohammad-seirafian"]["photo"]}, m_url("Mohammad Seirafian")) if (MASTER_TXT.get("mohammad-seirafian") or {}).get("photo") else ""}
-    {pfig({"src": "img/masters-ali-seirafian.webp", "alt": "Mohammad Nikouie with Haj Ali Seirafian", "caption": "With Haj Ali Seirafian."}, "/%s/" % P_SEI)}
     {"".join(pfig(PEOPLE[s]["photos"][0], "/%s/%s/" % (P_MAS, s)) for s in ("hekmatnejad", "mahdiee", "shahabpour") if s in PEOPLE)}
     {pfig(PEOPLE["mahdiee"]["photos"][1], "/%s/mahdiee/" % P_MAS) if "mahdiee" in PEOPLE else ""}
     {pfig({"src": "img/masters-miri-zhuleh.webp", "alt": "Mohammad Nikouie seated with Razi Miri and Mr. Zhuleh", "caption": "Mohammad Nikouie (left) with Mr. Razi Miri and Mr. Zhuleh."})}
   </div></div></section>
   <section style="padding-block:clamp(28px,4vw,56px) clamp(40px,6vw,80px)"><div class="in"><div class="famw head" style="margin-bottom:clamp(20px,3vw,32px)"><span class="cap muted">History</span><h2>From the archive</h2>
     <p style="max-width:62ch">The designers and weavers who shaped the Isfahan carpet in the twentieth century. Their drawings and signatures are on pieces in our collection.</p></div>
-  <div class="gal">
+  <div class="pgal">
     {pfig({"src": "img/archive-seirafian-family.webp", "alt": "Haj Reza Seirafian seated among his seven sons", "caption": "Haj Reza Seirafian (seated) with his seven sons. From the right: Hassan, Ali, Ahmad, Mohammad Ali, Mohammad, Sadegh and Hossein."}, "/%s/" % P_SEI)}
     {"".join(pfig(ph, "/%s/%s/" % (P_MAS, s)) for s, i in (("mosavar-ol-molk", 0), ("mosavar-ol-molk", 1), ("hekmatnejad", 1), ("mirza-agha-emami", 0)) if s in PEOPLE for ph in [PEOPLE[s]["photos"][i]])}
   </div>
@@ -709,7 +708,7 @@ def people_pages():
     {'<p class="lede">' + e(lede) + '</p>' if lede else ''}
     {'<p style="max-width:66ch">' + e(v['bio']) + '</p>' if v.get('bio') else ''}
     {'<div style="max-width:66ch;display:grid;gap:8px"><span class="cap muted">From the Nikouie family</span><p>' + e(v['note']) + '</p></div>' if v.get('note') else ''}</div></div>
-  {'<section style="padding-block:clamp(28px,4vw,48px) 0"><div class="in"><div class="gal" style="margin-inline:0">' + pics + '</div></div></section>' if pics else ''}
+  {'<section style="padding-block:clamp(28px,4vw,48px) 0"><div class="in"><div class="pgal" style="margin-inline:0">' + pics + '</div></div></section>' if pics else ''}
   {'<section style="padding-top:clamp(40px,6vw,72px)"><div class="in"><div class="head"><span class="cap muted">In the collection</span><h2>Carpets ' + made + ' ' + e(name) + '</h2></div><div class="grid">' + ''.join(card(c, k > 5) for k, c in enumerate(cs)) + '</div></div></section>' if cs else ''}
   <section><div class="in"><div class="head"><span class="cap muted">Isfahan</span><h2>Other masters</h2></div><p class="textlinks">{others}</p></div></section>
   {band()}"""
@@ -791,13 +790,12 @@ def seirafian_pages():
     <div class="prose"><div class="head" style="margin:0"><span class="cap muted">The family</span><h2>Four generations of Seirafian</h2></div>
       <p>Haj Reza Seirafian opened the family workshop in Isfahan in 1940. He had produced and traded carpets for decades before that, alongside his work as a banker. He had seven sons, Mohammad Ali, Mohammad, Sadegh, Ahmad, Ali, Hossein and Hassan, and each of them went on to weave under his own signature. Two daughters, Fakhr Alzaman and Nahid, wove under the family name as well.</p>
       <p>The workshops are now in their fourth generation. Each master signed in his own way, which is how a Seirafian carpet is traced to one hand. On recent pieces Hassan, the youngest brother, adds his full name in a band along the top edge, as on the carpet in the photograph.</p>
-      <p>We know the family in person. The photographs show Mohammad Nikouie with Hassan Seirafian and with his brothers Mohammad and Ali, and Haj Reza with his seven sons.</p></div>
+      <p>We know the family in person. The photographs show Mohammad Nikouie with Hassan Seirafian and with his brother Mohammad, and Haj Reza with his seven sons.</p></div>
     <div class="pics">{''.join(figure(MASTER_TXT[k]) for k in ("hassan-seirafian", "mohammad-seirafian") if (MASTER_TXT.get(k) or {}).get("photo"))}</div>
   </div></div></section>
-  <section style="padding-block:clamp(28px,4vw,56px) 0"><div class="in"><div class="gal">
+  <section style="padding-block:clamp(28px,4vw,56px) 0"><div class="in"><div class="pgal">
     {pfig({"src": "img/archive-seirafian-family.webp", "alt": "Haj Reza Seirafian seated among his seven sons", "caption": "Haj Reza Seirafian (seated) with his seven sons. From the right: Hassan, Ali, Ahmad, Mohammad Ali, Mohammad, Sadegh and Hossein."})}
     {pfig({"src": "img/archive-seirafian-exhibition.webp", "alt": "Mohammad Nikouie with members of the Seirafian family at a carpet exhibition", "caption": "At a carpet exhibition. From the right: Mojtaba Seirafian, Mehdi Seirafian, Hassan Seirafian, Mohammad Nikouie, Haj Mohammad Seirafian, Haj Sadegh Seirafian and his son Mahmoud."})}
-    {pfig({"src": "img/masters-ali-seirafian.webp", "alt": "Mohammad Nikouie with Haj Ali Seirafian", "caption": "Mohammad Nikouie (left) with Haj Ali Seirafian."})}
   </div></div></section>
   <section style="padding-top:clamp(40px,6vw,80px)"><div class="in"><div class="head"><span class="cap muted">By master</span><h2>The masters in our collection</h2></div><div class="grid">{mcards}</div></div></section>
   {'<section><div class="in"><div class="head"><span class="cap muted">Workshop and joint pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
