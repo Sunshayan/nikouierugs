@@ -251,6 +251,7 @@ const CSS=`
 #nkMsg{background:#fbefd4;padding:10px 14px;border-radius:6px;margin-bottom:18px}
 .nka-one{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
 .nka-one a{display:grid;gap:6px;text-decoration:none;color:inherit;font-size:.9rem}.nka-one img{width:100%;height:210px;object-fit:contain;background:#fff}
+.nka-top h3.nka-no{font-size:1.5rem;font-weight:700;color:#0D593E;font-family:inherit;letter-spacing:.02em}
 .nka-badge{display:inline-block;font-size:.72rem;font-weight:600;background:#fbefd4;color:#8a5a00;padding:2px 8px;border-radius:3px}
 .nka-badge.nk-ok{background:#e3efe6;color:#2e6b45}.nka-badge.pub{background:#e6e9f1;color:#2f3a63}
 .nka-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid rgba(0,0,0,.14);border-inline-start:4px solid #c8962d;border-radius:6px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.5)}
@@ -297,10 +298,14 @@ function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}
 const PUBF=[["en","نام (انگلیسی) *","Name"],["nq","نام (فارسی)","Farsi name"],["mean","معنی نام (انگلیسی)","Name meaning"],["desc","توضیح کوتاه (انگلیسی)","Short description"]];
+/* The number printed under each photo in the Needs spec PDFs sent to Dad (he reads specs by this number).
+   s1234 -> 1234, s1088b -> 1088b, sw03 -> 3, snek6 -> Nekoei 6, sfNN -> the five digits of its studio file name. */
+const SFNO="60685 60688 60722 60723 60729 60735 60737 60738 60740 60901 60902 60903 60907 60909 60911 60918 60919 60922 60924 60928 60935 60936 60937 60943 60954 60955 60962 60963 60967 60968 60970 60971 60987 60643 60654 60657 60669 60671 60673 60773 60816 60821 60825 60827 60836 60839 60843 60844 60846 60850 60853".split(" ");
+function pdfNo(id){let m;id=String(id||"");if((m=/^sf(\d\d)$/.exec(id))&&SFNO[+m[1]-1])return SFNO[+m[1]-1];if((m=/^sw(\d+)$/.exec(id)))return String(+m[1]);if(id==="snek6")return "Nekoei 6";if((m=/^s(\d{4}[a-z]?)$/.exec(id)))return m[1];return ""}
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
   return `<div class="nka-row${filled?" done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
-  <div><div class="nka-top"><code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
+  <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
   <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
