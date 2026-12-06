@@ -23,7 +23,7 @@
       <a class="logo-h" href="/" aria-label="Nikouie Fine Rugs, home"><span class="row"><img class="mk" src="/img/mark-ink.png" alt="" width="197" height="260"><span style="display:grid;gap:5px;justify-items:center"><img class="wd" src="/img/word-ink.png" alt="Nikouie" width="720" height="111"><img class="tg" src="/img/tag-ink.png" alt="Fine Rugs" width="720" height="33"></span></span></a>
       <div class="hright"><a class="btn ghost" href="https://wa.me/16479759643" target="_blank" rel="noopener">WhatsApp</a></div>
     </div>
-    <nav class="main" id="nav" aria-label="Main"><a href="/isfahan-carpets/">Premium Carpets</a><a href="/persian-kilims-rugs/" aria-current="page">Persian Kilims &amp; Rugs</a><a href="/#anatomy">The Rug</a><a href="/heritage/">Heritage &amp; History</a><a href="/trade/">Trade</a><a href="/#contact">Contact</a></nav>
+    <nav class="main" id="nav" aria-label="Main"><a href="/#carpets">Premium Carpets</a><a href="/#collection" aria-current="page">Persian Kilims &amp; Rugs</a><a href="/#anatomy">The Rug</a><a href="/heritage/">Heritage &amp; History</a><a href="/trade/">Trade</a><a href="/#contact">Contact</a></nav>
   </div>
 </header>
 <main>
@@ -42,13 +42,13 @@
     <div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">About this piece</span><h2 class="name">Kahroba</h2><em style="font:italic 400 1.15rem 'Cormorant Garamond',Georgia,serif;color:var(--muted)">Amber</em></div><div class="text"><p>Grey and amber-yellow in bold steps, a kilim with the warmth of old honey.</p></div></div>
   </div>
   <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">Kilims</span><h2>More from the collection</h2></div><a class="link" href="/persian-kilims-rugs/">All kilims &amp; rugs</a></div>
-    <div class="grid"><a class="card" href="/persian-kilims-rugs/yaqut-n9911/">
+    <div class="grid"><a class="card" href="/persian-kilims-rugs/yaqut-n9911/" data-go="#item-n9911">
     <div class="well"><img src="/img/n9911-list.webp" width="608" height="760" alt="Yaqut, Persian kilim, reference 9911" loading="lazy"></div>
     <div class="meta"><span class="cap shop">Kilim · flatweave</span>
-      <h3 class="name">Yaqut</h3><span class="nq" lang="fa" style="text-align:right;font-size:.95rem;margin-top:-.15em">یاقوت</span></div></a><a class="card" href="/persian-kilims-rugs/abr-n9912/">
+      <h3 class="name">Yaqut</h3><span class="nq" lang="fa" style="text-align:right;font-size:.95rem;margin-top:-.15em">یاقوت</span></div></a><a class="card" href="/persian-kilims-rugs/abr-n9912/" data-go="#item-n9912">
     <div class="well"><img src="/img/n9912-list.webp" width="608" height="760" alt="Abr, Persian kilim, reference 9912" loading="lazy"></div>
     <div class="meta"><span class="cap shop">Kilim · flatweave</span>
-      <h3 class="name">Abr</h3><span class="nq" lang="fa" style="text-align:right;font-size:.95rem;margin-top:-.15em">ابر</span></div></a><a class="card" href="/persian-kilims-rugs/kouhestan-n9913/">
+      <h3 class="name">Abr</h3><span class="nq" lang="fa" style="text-align:right;font-size:.95rem;margin-top:-.15em">ابر</span></div></a><a class="card" href="/persian-kilims-rugs/kouhestan-n9913/" data-go="#item-n9913">
     <div class="well"><img src="/img/n9913-list.webp" width="608" height="760" alt="Kouhestan, Persian kilim, reference 9913" loading="lazy"></div>
     <div class="meta"><span class="cap shop">Kilim · flatweave</span>
       <h3 class="name">Kouhestan</h3><span class="nq" lang="fa" style="text-align:right;font-size:.95rem;margin-top:-.15em">کوهستان</span></div></a></div></div></section>
@@ -70,6 +70,18 @@
   </div>
 </footer>
 <script>(function(){var b=document.getElementById("menuBtn"),n=document.getElementById("nav");b.onclick=function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o)}})();</script>
+<script>/* carpet cards: arrows flip through the photos; a click opens the piece in the main site, where the full gallery is */
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest(".garr");
+  if(b){ev.preventDefault();ev.stopPropagation();
+    var w=b.closest(".well.gal"),g=JSON.parse(w.dataset.gal||"[]"),n=g.length;if(!n)return;
+    var i=((+w.dataset.i||0)+(b.classList.contains("r")?1:-1)+n)%n;w.dataset.i=i;
+    var im=w.querySelector("img");im.classList.add("swap");
+    var nx=new Image();nx.onload=function(){im.src=nx.src;requestAnimationFrame(function(){im.classList.remove("swap")})};nx.src=g[i];
+    [].forEach.call(w.querySelectorAll(".gdots i"),function(d,k){d.classList.toggle("on",k===i)});return}
+  var a=ev.target.closest("a[data-go]");
+  if(a&&!ev.defaultPrevented&&ev.button===0&&!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey&&!ev.altKey){ev.preventDefault();location.href="/"+a.dataset.go}
+},true);</script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
