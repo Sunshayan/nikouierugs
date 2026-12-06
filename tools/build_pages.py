@@ -613,6 +613,7 @@ def build():
   <div class="pgal">
     {pfig({"src": "img/archive-seirafian-exhibition.webp", "alt": "Mohammad Nikouie with members of the Seirafian family at a carpet exhibition", "caption": "With the Seirafian family at a carpet exhibition. From the right: Mojtaba, Mehdi and Hassan Seirafian, Mohammad Nikouie, Haj Mohammad Seirafian, Haj Sadegh Seirafian and his son Mahmoud."}, "/%s/" % P_SEI)}
     {pfig(MASTER_TXT["hassan-seirafian"] | {"src": MASTER_TXT["hassan-seirafian"]["photo"]}, m_url("Hassan Seirafian")) if (MASTER_TXT.get("hassan-seirafian") or {}).get("photo") else ""}
+    {pfig(photo2(MASTER_TXT["hassan-seirafian"]), m_url("Hassan Seirafian")) if (MASTER_TXT.get("hassan-seirafian") or {}).get("photo2") else ""}
     {pfig(MASTER_TXT["mohammad-seirafian"] | {"src": MASTER_TXT["mohammad-seirafian"]["photo"]}, m_url("Mohammad Seirafian")) if (MASTER_TXT.get("mohammad-seirafian") or {}).get("photo") else ""}
     {"".join(pfig(PEOPLE[s]["photos"][0], "/%s/%s/" % (P_MAS, s)) for s in ("hekmatnejad", "mahdiee", "shahabpour") if s in PEOPLE)}
     {pfig(PEOPLE["mahdiee"]["photos"][1], "/%s/mahdiee/" % P_MAS) if "mahdiee" in PEOPLE else ""}
@@ -655,6 +656,11 @@ def knot_range(cs):
 def names(xs):
     xs = list(xs)
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def photo2(txt):
+    """Optional second photograph of a Seirafian master (data/masters.json: photo2, caption2, alt2)."""
+    return {"src": txt["photo2"], "caption": txt.get("caption2") or "", "alt": txt.get("alt2") or txt.get("caption2") or ""}
 
 
 def figure(txt):
@@ -792,7 +798,7 @@ def seirafian_pages():
     {'<p style="max-width:66ch">' + e(txt['bio']) + '</p>' if txt.get('bio') else ''}
     {'<div style="max-width:66ch;display:grid;gap:8px"><span class="cap muted">From the Nikouie family</span><p>' + e(txt['note']) + '</p></div>' if txt.get('note') else ''}
     <p class="muted" style="max-width:66ch">Each piece is listed with its size, design, knot count and period. Prices are on request: send us the reference number on WhatsApp.</p></div>
-    {figure(txt) if txt.get('photo') else ''}</div></div>
+    {('<div style="display:grid;gap:22px">' + figure(txt) + pfig(photo2(txt)) + '</div>' if txt.get('photo2') else figure(txt)) if txt.get('photo') else ''}</div></div>
   <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(cs))}</div></div></section>
   <section><div class="in"><div class="head"><span class="cap muted">The family</span><h2>Other Seirafian masters</h2></div><p class="textlinks">{others}</p></div></section>
   {band()}"""
