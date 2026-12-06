@@ -591,7 +591,6 @@ def build():
     <div class="head" style="margin:0"><span class="cap muted">Heritage &amp; History</span><h1>Three generations in the Isfahan carpet trade</h1></div>
     <div class="prose"><p class="lede">Our family has traded carpets in Isfahan for 80 years. The business is now in its third generation, and it still works the way it always has: we know the workshops personally, and we know what separates a good carpet from a great one.</p>
     <p>Nearly everything we supply comes from Isfahan, a city known for some of the finest drawing and highest knot counts in Persian weaving. The pieces in this collection carry the names of the weavers and designers who made them: the Seirafian family, the late master Hassan Dardashti, Haghighi, Mahdiee and Shahabpour among them, with drawings by Ahmad Archang, Mosavar-ol-Molk and Mirza Agha Emami.</p>
-    <p>Our range runs from entry-level hand-knotted carpets to wool-and-silk and full-silk collector pieces, including pictorial silks. Today we supply rug retailers in Canada and abroad, with ordering over WhatsApp and shipping worldwide.</p>
     <p class="textlinks"><a class="link" href="/{P_GUIDE}/">Isfahan carpet guide</a></p></div></div></div>
   <section style="padding-block:clamp(28px,4vw,56px)"><div class="in"><div class="famrow">
     <figure class="famfig"><img src="/img/family-reza-mohammad.webp" alt="Reza Nikouie and his son Mohammad Nikouie standing among Isfahan carpets at an exhibition stand" width="1800" height="1270" loading="lazy"></figure>
@@ -600,7 +599,9 @@ def build():
   </div></div></section>
   <section style="padding-block:0 clamp(28px,4vw,56px)"><div class="in"><div class="fam famw">
     <div class="prose"><div class="head" style="margin:0"><span class="cap muted">Today</span><h2>The third generation</h2></div>
-      <p>Today Mohammad Nikouie leads the house alongside his sons, Shayan and Nima, the third generation of the family in the trade.</p></div>
+      <p>Today Mohammad Nikouie leads the house alongside his sons, Shayan and Nima, the third generation of the family in the trade.</p>
+      <p>Mohammad runs the business from Tehran. Shayan and Nima run it from Toronto, Canada.</p>
+      <p>Our range runs from entry-level hand-knotted carpets to wool-and-silk and full-silk collector pieces, including pictorial silks. Today we supply rug retailers in Canada and abroad, with ordering over WhatsApp and shipping worldwide.</p></div>
     <div class="pics">
       <figure class="famfig" style="grid-column:1/-1"><img src="/img/family-mohammad-portrait.webp" alt="Mohammad Nikouie seated in front of hanging Persian carpets" width="540" height="360" loading="lazy"><figcaption>Mohammad Nikouie, who leads the house today.</figcaption></figure>
       <figure class="famfig"><img src="/img/family-mohammad-shayan.webp" alt="Mohammad Nikouie and his son Shayan Nikouie seated in front of a hanging Isfahan medallion carpet" width="960" height="1280" loading="lazy"><figcaption>Mohammad Nikouie (right) with his son Shayan.</figcaption></figure>
