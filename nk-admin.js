@@ -100,13 +100,14 @@ function seedDad(){(ADM.pubcheck||[]).concat(ADM.check||[]).forEach(e=>{if(e.fa&
 function tidyDad(){Object.keys(DAD).forEach(id=>{const cur=String(DAD[id]||"");if(!/\s\|\s/.test(cur))return;
     DAD[id]=dsplit(cur).map((l,k)=>k||/^ویس/.test(l)?l:(V2FIRST.includes(id)?"ویس ۲: ":"ویس ۱: ")+l).join("\n")})}
 /* put the voice lines from an import first, in order, and keep any other line already there (typed by hand) */
-function mergeDad(id,lines){const cur=String(DAD[id]||""),known=lines.map(l=>dkey(l[1]));
-  const extra=dsplit(cur).filter(l=>{const k=dkey(dbody(l));return k&&!known.some(x=>x===k||(Math.min(x.length,k.length)>15&&(x.includes(k)||k.includes(x))))});
+function mergeDad(id,lines,rep){const cur=String(DAD[id]||""),known=lines.map(l=>dkey(l[1]));
+  const extra=dsplit(cur).filter(l=>{if(rep&&lines.some(n=>l.startsWith(n[0]+":")))return false;const k=dkey(dbody(l));return k&&!known.some(x=>x===k||(Math.min(x.length,k.length)>15&&(x.includes(k)||k.includes(x))))});
   DAD[id]=lines.map(l=>l[0]+": "+l[1]).concat(extra).join("\n")}
-/* data/dad-words.json is how new voice notes arrive: it is merged in at sign-in and deleted once saved */
+/* data/dad-words.json is how new voice notes arrive: it is merged in at sign-in and deleted once saved.
+   "replace":true in it drops older lines that carry the same voice label. */
 async function importDad(){try{const r=await fetch(DADFILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
     const j=await r.json();if(!j||j.v!==2||!j.items)return;DADIMP=true;
-    Object.entries(j.items).forEach(([id,lines])=>{if(Array.isArray(lines)&&lines.length)mergeDad(id,lines)})}catch(_){}}
+    Object.entries(j.items).forEach(([id,lines])=>{if(Array.isArray(lines)&&lines.length)mergeDad(id,lines,j.replace===true)})}catch(_){}}
 /* once per sign-in: load the words, bring over anything still kept the old way (inside admin.enc), tidy, take in a waiting import.
    Returns how many carpets' words now differ from the saved file. */
 async function syncDad(){DAD={};DAD0={};DADOK=false;
