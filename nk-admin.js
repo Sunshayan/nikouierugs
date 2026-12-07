@@ -131,20 +131,22 @@ async function importSpec(){try{const r=await fetch(SPECFILE+"?t="+Date.now(),{c
    At sign-in each item still in Needs spec becomes a carpet: "one" is published (it then shows under One picture),
    "check" goes to Needs check with its flags. An item whose carpet already left Needs spec is a correction: its spec fields
    (and flags, names, story) are written over the Needs check entry or the live carpet, and "to":"one" publishes a Needs check entry.
-   The file is deleted once admin.enc is saved. Pile, Warp and Origin are never set here. */
+   The file is deleted once admin.enc is saved. Origin is never set here; Pile and Warp only when Dad said them in a voice note,
+   and a correction never writes over a Pile or Warp that is already filled in. */
 const FILLFILE="data/spec-fill.json";let FILLIMP=false;
 async function importFill(){try{const r=await fetch(FILLFILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;
     const j=await r.json();if(!j||j.v!==1||!Array.isArray(j.items))return 0;FILLIMP=true;ADM.nospec=ADM.nospec||[];ADM.check=ADM.check||[];let n=0;
     for(const x of j.items){if(!x)continue;const e=ADM.nospec.find(y=>y.id===x.id);
       if(!e){ /* a correction to a carpet that already left Needs spec: it is in Needs check, or live */
-        const fx=Object.assign({},x.spec||{}),mt=x.meta||{};["pile","warp","origin"].forEach(k=>delete fx[k]);
-        const he=ADM.check.find(y=>y.id===x.id),pub=he?null:C.find(y=>y.id===x.id);
+        const fx=Object.assign({},x.spec||{}),mt=x.meta||{};delete fx.origin;
+        const he=ADM.check.find(y=>y.id===x.id),pub=he?null:C.find(y=>y.id===x.id),tg=he?he.c:pub;
+        ["pile","warp"].forEach(k=>{if(k in fx&&tg&&String(tg[k]||"").trim())delete fx[k]});   /* Dad's pile and warp only fill an empty box, never over what was typed */
         if(he){applySpec(he.c,fx);["en","nq","mean"].forEach(k=>{if(mt[k])he.c[k]=mt[k]});if(mt.story)he.c.story=[mt.story];if(Array.isArray(x.flags))he.flags=x.flags;
           if(x.to==="one"){he.c.notes=he.c.notes||"";OVR.add=(OVR.add||[]).filter(y=>y.id!==x.id);OVR.add.push(he.c);ADM.check=ADM.check.filter(y=>y!==he);applyOverrides({add:[he.c]})}
           n++}
         else if(pub&&(Object.keys(fx).length||mt.story)){const o=applySpec(pub,fx);if(mt.story){o.story=[mt.story];pub.story=o.story}OVR.edit[x.id]=Object.assign(OVR.edit[x.id]||{},o);n++}
         continue}
-      const vals=Object.assign({},x.spec||{},x.meta||{});["pile","warp","origin"].forEach(k=>delete vals[k]);if(!String(vals.en||"").trim())continue;
+      const vals=Object.assign({},x.spec||{},x.meta||{});delete vals.origin;if(!String(vals.en||"").trim())continue;
       const c=await specToCarpet(e,vals);if(pdfNo(e.id))c.ref=pdfNo(e.id);
       ADM.nospec=ADM.nospec.filter(y=>y!==e);
       if(x.to==="one"){if(!(OVR.add||[]).some(y=>y.id===c.id)){OVR.add=OVR.add||[];OVR.add.push(c);applyOverrides({add:[c]})}}   // already live: only leaves Needs spec
