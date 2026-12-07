@@ -136,7 +136,7 @@ async function importFill(){try{const r=await fetch(FILLFILE+"?t="+Date.now(),{c
       const vals=Object.assign({},x.spec||{},x.meta||{});["pile","warp","origin"].forEach(k=>delete vals[k]);if(!String(vals.en||"").trim())continue;
       const c=await specToCarpet(e,vals);if(pdfNo(e.id))c.ref=pdfNo(e.id);
       ADM.nospec=ADM.nospec.filter(y=>y!==e);
-      if(x.to==="one"){OVR.add=(OVR.add||[]).filter(y=>y.id!==c.id);OVR.add.push(c);applyOverrides({add:[c]})}
+      if(x.to==="one"){if(!(OVR.add||[]).some(y=>y.id===c.id)){OVR.add=OVR.add||[];OVR.add.push(c);applyOverrides({add:[c]})}}   // already live: only leaves Needs spec
       else{ADM.check.push({id:e.id,file:e.file,c,flags:Array.isArray(x.flags)?x.flags:[],fa:x.fa||e.fa||""});if(!C.some(y=>y.id===e.id))byId[e.id]=c}
       if(x.fa&&DADOK&&DAD[e.id]===undefined)DAD[e.id]=x.fa;
       n++}
@@ -331,7 +331,7 @@ const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نف
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
   return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(allTxt(o)+" "+norm(o.kind?"":dadOf(id)))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
-  <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
+  <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${!gone&&!o.kind&&!(o.gal&&o.gal.length)?`<span class="nka-badge">تک‌عکس · One picture</span>`:""}${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
   ${gone?`<button class="nka-btn nk-ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
   ${o.kind?"":(()=>{const t=dadOf(id);return t?`<div class="nka-fa dad" lang="fa"><b>صحبت بابا:</b> ${esc(t)}</div>`:`<div class="nka-fa dad none" lang="fa"><b>صحبت بابا:</b> ${/^s/.test(id)?"برای این فرش ویسی نیست؛ مشخصاتش مستقیم در پنل وارد شده است.":"هنوز چیزی ثبت نشده. از «ویرایش» اضافه کنید."}</div>`})()}
