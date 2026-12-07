@@ -72,7 +72,7 @@ async function loadOverrides(){
     if(tx===null){const r=await fetch("data/overrides.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;tx=await r.text()}
     OVRBASE=ovrFp(tx);const o=JSON.parse(tx);OVR={v:1,edit:o.edit||{},add:o.add||[],remove:o.remove||[]};
     const h=curHash(),was=app.innerHTML;
-    if(applyOverrides(OVR)&&(h==="carpets"||h.startsWith("carpet-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
+    if(applyOverrides(OVR)&&(h==="home"||h==="carpets"||h.startsWith("carpet-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
 
 /* ---------- session ---------- */
 /* one-time fix of hidden carpets: ages become periods ("c. 1940s"), saved on the next login with a key */
