@@ -61,9 +61,16 @@ function applyOverrides(o){let n=0;
   (o.remove||[]).forEach(id=>{if(dropId(id))n++});
   return n}
 const curHash=()=>(location.hash||"#home").slice(1);
+/* OVRBASE = fingerprint of the overrides.json this page is holding. A save is refused when the file on GitHub is no longer that one
+   (7 Dec 2026: a page left open since the night before signed in again and its save took 7 carpets and a day of edits off the site). */
+let OVRBASE="";
+const ovrApi=async t=>{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/overrides.json?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});return r.ok?await r.text():null};
+const ovrFp=t=>fp(String(t).replace(/\s+$/,""));
 async function loadOverrides(){
-  try{const r=await fetch("data/overrides.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
-    const o=await r.json();OVR={v:1,edit:o.edit||{},add:o.add||[],remove:o.remove||[]};
+  try{let tx=null;const tk=LS.get(TKEY);
+    if(tk){try{tx=await ovrApi(tk)}catch(_){}}   // a staff device reads GitHub itself; the public copy lags about a minute
+    if(tx===null){const r=await fetch("data/overrides.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;tx=await r.text()}
+    OVRBASE=ovrFp(tx);const o=JSON.parse(tx);OVR={v:1,edit:o.edit||{},add:o.add||[],remove:o.remove||[]};
     const h=curHash(),was=app.innerHTML;
     if(applyOverrides(OVR)&&(h==="carpets"||h.startsWith("carpet-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
 
@@ -197,10 +204,14 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
   try{const o=JSON.parse(s);const raw=unb64(o.k);
     const tx=await encText();const a=await decrypt(raw,tx);
     KEY=raw;USER=o.u;setAdm(a);BASE=fp(tx);
-    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.base!==BASE){LS.del(DKEY);MSG="تغییرات قدیمیِ ذخیره‌شده روی این دستگاه کنار گذاشته شد، چون سایت بعد از آن به‌روز شده است."}else if(j.adm&&j.ovr){setAdm(j.adm);DRAFTDAD=j.dad||null;OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
+    const d=LS.get(DKEY);if(d){try{const j=JSON.parse(d);if(j.base!==BASE||(j.obase||"")!==OVRBASE){LS.del(DKEY);MSG="تغییرات قدیمیِ ذخیره‌شده روی این دستگاه کنار گذاشته شد، چون سایت بعد از آن به‌روز شده است."}else if(j.adm&&j.ovr){setAdm(j.adm);DRAFTDAD=j.dad||null;OVR=j.ovr;OVR.remove=OVR.remove||[];Object.keys(GONE).forEach(id=>{if(!OVR.remove.includes(id))undropId(id)});applyOverrides(OVR);DIRTY=true}}catch(_){}}
     onIn()}catch(_){LS.del(SKEY)}}
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 async function onIn(){farsiOn();
+  { /* this page may be holding an old overrides.json (opened long ago, signed in again): load the page afresh before anything is saved */
+    const tk0=LS.get(TKEY);if(tk0&&OVRBASE){try{const oc=await ovrApi(tk0);
+      if(oc!==null&&ovrFp(oc)!==OVRBASE){if(!sessionStorage.getItem("nk_ovr_reload")){sessionStorage.setItem("nk_ovr_reload","1");location.reload();return}}
+      else sessionStorage.removeItem("nk_ovr_reload")}catch(_){}}}
   let dn=0;try{dn=await syncDad()}catch(_){}
   const sn=await importSpec();const fn=await importFill();
   const tk=LS.get(TKEY);
@@ -225,13 +236,15 @@ async function gh(path,token,body){
   if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
   if(!p.ok)throw new Error("save "+p.status)}
 async function publish(){
-  LS.set(DKEY,JSON.stringify({base:BASE,adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
+  LS.set(DKEY,JSON.stringify({base:BASE,obase:OVRBASE,adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
   const t=LS.get(TKEY);
   if(!t){MSG="روی همین دستگاه ذخیره شد. برای انتشار روی سایت، کلید GitHub را در بالای همین صفحه وارد کنید.";return false}
   try{MSG="در حال انتشار…";paintMsg();
     const cur=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});
     if(cur.ok&&fp((await cur.text()).replace(/\s+$/,""))!==BASE){LS.del(DKEY);DIRTY=false;MSG="کس دیگری در این فاصله ذخیره کرده است. صفحه را دوباره باز کنید (Reload) و آخرین تغییر را دوباره انجام دهید. چیزی روی سایت عوض نشد.";return false}
-    await gh("data/overrides.json",t,b64(utf8(JSON.stringify(OVR))));
+    const oc=await ovrApi(t);
+    if(oc!==null&&ovrFp(oc)!==OVRBASE){LS.del(DKEY);DIRTY=false;MSG="فهرست فرش‌های سایت بعد از باز شدن این صفحه عوض شده است. صفحه را دوباره باز کنید (Reload) و آخرین تغییر را دوباره انجام دهید. چیزی روی سایت عوض نشد.";return false}
+    const os=JSON.stringify(OVR);await gh("data/overrides.json",t,b64(utf8(os)));OVRBASE=ovrFp(os);
     if(DADOK&&Object.keys(dadDiff()).length)await saveDad(t);        // before admin.enc: the old copy inside it is only dropped once this is saved
     const enc=await encrypt(KEY,ADM);await gh("data/admin.enc",t,b64(utf8(enc)));BASE=fp(enc);
     if(DADIMP){DADIMP=false;try{await ghDel(DADFILE,t)}catch(_){}}
