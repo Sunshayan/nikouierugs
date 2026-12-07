@@ -125,6 +125,22 @@ async function importSpec(){try{const r=await fetch(SPECFILE+"?t="+Date.now(),{c
     const j=await r.json();if(!j||j.v!==1||!Array.isArray(j.items))return 0;SPECIMP=true;ADM.nospec=ADM.nospec||[];
     const have=new Set(ADM.nospec.concat(ADM.check||[],ADM.pubcheck||[]).map(e=>e.id).concat(C.map(c=>c.id),Object.keys(GONE)));let n=0;
     j.items.forEach(x=>{if(!x||!x.id||have.has(x.id))return;have.add(x.id);ADM.nospec.push({id:x.id,file:x.file||x.id,src:x.src||"",meta:{},spec:{}});n++});return n}catch(_){return 0}}
+/* data/spec-fill.json is how specs taken from Dad's voice notes reach the panel:
+   {"v":1,"items":[{"id":"s0652","to":"one"|"check","spec":{type,size,knots,…},"meta":{en,nq,mean},"fa":"Dad's words","flags":["…"]}]}.
+   At sign-in each item still in Needs spec becomes a carpet: "one" is published (it then shows under One picture),
+   "check" goes to Needs check with its flags. The file is deleted once admin.enc is saved. Pile, Warp and Origin are never set here. */
+const FILLFILE="data/spec-fill.json";let FILLIMP=false;
+async function importFill(){try{const r=await fetch(FILLFILE+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return 0;
+    const j=await r.json();if(!j||j.v!==1||!Array.isArray(j.items))return 0;FILLIMP=true;ADM.nospec=ADM.nospec||[];ADM.check=ADM.check||[];let n=0;
+    for(const x of j.items){const e=x&&ADM.nospec.find(y=>y.id===x.id);if(!e)continue;
+      const vals=Object.assign({},x.spec||{},x.meta||{});["pile","warp","origin"].forEach(k=>delete vals[k]);if(!String(vals.en||"").trim())continue;
+      const c=await specToCarpet(e,vals);if(pdfNo(e.id))c.ref=pdfNo(e.id);
+      ADM.nospec=ADM.nospec.filter(y=>y!==e);
+      if(x.to==="one"){OVR.add=(OVR.add||[]).filter(y=>y.id!==c.id);OVR.add.push(c);applyOverrides({add:[c]})}
+      else{ADM.check.push({id:e.id,file:e.file,c,flags:Array.isArray(x.flags)?x.flags:[],fa:x.fa||e.fa||""});if(!C.some(y=>y.id===e.id))byId[e.id]=c}
+      if(x.fa&&DADOK&&DAD[e.id]===undefined)DAD[e.id]=x.fa;
+      n++}
+    return n}catch(_){return 0}}
 async function ghGet(path,token){
   const g=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+"?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},cache:"no-store"});
   if(g.status===404)return{sha:undefined,text:null};if(g.status===401||g.status===403)throw new Error("auth");if(!g.ok)throw new Error("load "+g.status);
@@ -173,11 +189,12 @@ async function resume(){const s=LS.get(SKEY);if(!s)return;
 function logout(){LS.del(SKEY);location.hash="home";location.reload()}
 async function onIn(){farsiOn();
   let dn=0;try{dn=await syncDad()}catch(_){}
-  const sn=await importSpec();
+  const sn=await importSpec();const fn=await importFill();
   const tk=LS.get(TKEY);
-  if(MIG||dn||sn){MIG=0;DIRTY=true;if(tk)publish().then(ok=>{if(ok)MSG=sn?sn+" عکس تازه به «نیاز به مشخصات» اضافه و ذخیره شد.":"اطلاعات پنهان (از جمله صحبت‌های بابا) به‌روز و ذخیره شد.";if(curHash()==="admin")rerender()})}
+  if(MIG||dn||sn||fn){MIG=0;DIRTY=true;if(tk)publish().then(ok=>{if(ok)MSG=fn?fn+" فرش با مشخصاتِ ویس بابا از «نیاز به مشخصات» منتقل و ذخیره شد.":sn?sn+" عکس تازه به «نیاز به مشخصات» اضافه و ذخیره شد.":"اطلاعات پنهان (از جمله صحبت‌های بابا) به‌روز و ذخیره شد.";if(curHash()==="admin")rerender()})}
   else if(DADIMP&&tk){DADIMP=false;try{await ghDel(DADFILE,tk)}catch(_){}}
-  if(SPECIMP&&tk&&!(MIG||dn||sn)){SPECIMP=false;try{await ghDel(SPECFILE,tk,"Staff area: new photos taken into Needs spec")}catch(_){}}
+  if(FILLIMP&&tk&&!(MIG||dn||sn||fn)){FILLIMP=false;try{await ghDel(FILLFILE,tk,"Staff area: specs from Dad's voice note taken in")}catch(_){}}
+  if(SPECIMP&&tk&&!(MIG||dn||sn||fn)){SPECIMP=false;try{await ghDel(SPECFILE,tk,"Staff area: new photos taken into Needs spec")}catch(_){}}
   if(!DADOK)MSG="صحبت‌های بابا بارگذاری نشد. صفحه را دوباره باز کنید.";
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
@@ -206,6 +223,7 @@ async function publish(){
     const enc=await encrypt(KEY,ADM);await gh("data/admin.enc",t,b64(utf8(enc)));BASE=fp(enc);
     if(DADIMP){DADIMP=false;try{await ghDel(DADFILE,t)}catch(_){}}
     if(SPECIMP){SPECIMP=false;try{await ghDel(SPECFILE,t,"Staff area: new photos taken into Needs spec")}catch(_){}}
+    if(FILLIMP){FILLIMP=false;try{await ghDel(FILLFILE,t,"Staff area: specs from Dad's voice note taken in")}catch(_){}}
     LS.del(DKEY);DIRTY=false;MSG="منتشر شد. تا حدود یک دقیقهٔ دیگر روی سایت دیده می‌شود.";return true}
   catch(e){MSG=e.message==="auth"?"کلید GitHub پذیرفته نشد. کلید را دوباره وارد کنید. تغییرات روی این دستگاه نگه داشته شده است.":"انتشار انجام نشد ("+e.message+"). تغییرات روی این دستگاه نگه داشته شده؛ دوباره «انتشار» را بزنید.";return false}}
 function paintMsg(){const m=$("#nkMsg");if(m){m.textContent=MSG;m.hidden=!MSG}}
@@ -293,7 +311,7 @@ const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)"
 function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
-  <div><div class="nka-top"><h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
+  <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(c,e.id).replace('<div class="nka-act"></div>',`<div class="nka-act"><button class="nka-btn g" type="submit" data-a="save">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="${pub?"resolve":"approve"}">${pub?"ذخیره و بستن پرونده":"تأیید و انتشار روی سایت"}</button></div>`)}</div></div>`}

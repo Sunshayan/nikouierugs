@@ -1,0 +1,961 @@
+{
+ "v": 1,
+ "items": [
+  {
+   "id": "s0651",
+   "to": "check",
+   "spec": {
+    "type": "Zar-o-nim, one of a pair",
+    "size": "105 × 170 cm",
+    "knots": "9 × 9",
+    "colors": "Blue field, navy border",
+    "design": "Lachak-Toranj, band-eslimi",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Neelab",
+    "nq": "نیلاب",
+    "mean": "Indigo water",
+    "story": "Neelab is a hand-knotted zar-o-nim, 105 × 170 cm. The design is Lachak-Toranj, band-eslimi. It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: گل ابریشم، چله ابریشم",
+   "flags": [
+    "The number was not audible at the start of the voice note; taken as 0651 because 0652, its pair, comes right after"
+   ]
+  },
+  {
+   "id": "s0652",
+   "to": "one",
+   "spec": {
+    "type": "Zar-o-nim, one of a pair",
+    "size": "105 × 170 cm",
+    "knots": "9 × 9",
+    "colors": "Cream field, navy border",
+    "design": "Lachak-Toranj, band-eslimi",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Shir-o-Shekar",
+    "nq": "شیر و شکر",
+    "mean": "Milk and sugar",
+    "story": "Shir-o-Shekar is a hand-knotted zar-o-nim, 105 × 170 cm. The design is Lachak-Toranj, band-eslimi. It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: گل ابریشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s1088b",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 230 cm",
+    "design": "Kazak",
+    "weaver": "Akbar Mahdiee"
+   },
+   "meta": {
+    "en": "Qafqaz",
+    "nq": "قفقاز",
+    "mean": "The Caucasus",
+    "story": "Qafqaz is a hand-knotted rug (ghalicheh), 150 × 230 cm. The design is Kazak. It was woven by Akbar Mahdiee."
+   },
+   "fa": "ویس ۶ دسامبر: پرز کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s1095",
+   "to": "one",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "120 × 180 cm",
+    "colors": "Green field, navy border",
+    "designer": "Akbar Mahdiee",
+    "weaver": "Akbar Mahdiee"
+   },
+   "meta": {
+    "en": "Sabzineh",
+    "nq": "سبزینه",
+    "mean": "Greenery",
+    "story": "Sabzineh is a hand-knotted zar-o-nim, 120 × 180 cm. It was drawn and woven by Akbar Mahdiee."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s1430",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 235 cm",
+    "knots": "9 × 9",
+    "design": "Mehrabi"
+   },
+   "meta": {
+    "en": "Mehrab",
+    "nq": "محراب",
+    "mean": "Prayer niche",
+    "story": "Mehrab is a hand-knotted rug (ghalicheh), 155 × 235 cm. The design is Mehrabi. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": [
+    "Weaver not given"
+   ]
+  },
+  {
+   "id": "s1535",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320 cm",
+    "knots": "7 × 7",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Emrooz",
+    "nq": "امروز",
+    "mean": "Today",
+    "story": "Emrooz is a hand-knotted carpet, 220 × 320 cm. The design is Modern. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s1626",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 240 cm",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Nasim",
+    "nq": "نسیم",
+    "mean": "Breeze",
+    "story": "Nasim is a hand-knotted rug (ghalicheh), 150 × 240 cm. The design is Modern. It was woven by Forouzan."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s1677",
+   "to": "check",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320 cm",
+    "knots": "7 × 7",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Baran",
+    "nq": "باران",
+    "mean": "Rain",
+    "story": "Baran is a hand-knotted carpet, 220 × 320 cm. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله نخ",
+   "flags": [
+    "Design name unclear in the voice note (02:38); it sounds like «باوی»"
+   ]
+  },
+  {
+   "id": "s1685",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240 cm",
+    "knots": "7 × 7",
+    "colors": "Natural dyes",
+    "design": "Kazak",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Aras",
+    "nq": "ارس",
+    "mean": "The Aras river",
+    "story": "Aras is a hand-knotted rug (ghalicheh), 160 × 240 cm. The design is Kazak. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s2258",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 220 cm",
+    "knots": "7 × 7",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Saba",
+    "nq": "صبا",
+    "mean": "Morning breeze",
+    "story": "Saba is a hand-knotted rug (ghalicheh), 150 × 220 cm. The design is Modern. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s3221",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "100 × 150 cm",
+    "colors": "Natural dyes",
+    "design": "Modern"
+   },
+   "meta": {
+    "en": "Shabdar",
+    "nq": "شبدر",
+    "mean": "Clover",
+    "story": "Shabdar is a hand-knotted rug (ghalicheh), 100 × 150 cm. The design is Modern."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله نخ",
+   "flags": [
+    "Weaver and knots not given"
+   ]
+  },
+  {
+   "id": "s3230",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 350 cm",
+    "knots": "7 × 7",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Sayeh",
+    "nq": "سایه",
+    "mean": "Shade",
+    "story": "Sayeh is a hand-knotted carpet, 250 × 350 cm. The design is Modern. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: حدود ۲٫۵ در ۳٫۵ متر؛ پرز پشم یا ابریشم (نامشخص) و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s3260",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "110 × 180 cm",
+    "knots": "7 × 7",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Rood",
+    "nq": "رود",
+    "mean": "River",
+    "story": "Rood is a hand-knotted rug (ghalicheh), 110 × 180 cm. The design is Modern. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم یا ابریشم (نامشخص) و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s4114",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 180 cm",
+    "knots": "10 × 10",
+    "designer": "Mirzaei",
+    "weaver": "Mirzaei"
+   },
+   "meta": {
+    "en": "Negar",
+    "nq": "نگار",
+    "mean": "Painted beauty",
+    "story": "Negar is a hand-knotted rug (ghalicheh), 120 × 180 cm. It was drawn and woven by Mirzaei. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز کرک و ابریشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s4757",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "colors": "Green field, navy border",
+    "design": "All-over (Sarasar)",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Firouzeh",
+    "nq": "فیروزه",
+    "mean": "Turquoise",
+    "story": "Firouzeh is a hand-knotted rug (ghalicheh). The design is All-over (Sarasar). It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s4777",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "colors": "Navy field, red (laki) border",
+    "design": "Mehrabi",
+    "designer": "Ahmad Archang"
+   },
+   "meta": {
+    "en": "Ahoo",
+    "nq": "آهو",
+    "mean": "Gazelle",
+    "story": "Ahoo is a hand-knotted rug (ghalicheh). The design is Mehrabi. The design was drawn by Ahmad Archang."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و پشم، چله ابریشم",
+   "flags": [
+    "Size, knots and weaver not given"
+   ]
+  },
+  {
+   "id": "s4894",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "145 × 220 cm",
+    "knots": "9 × 9",
+    "colors": "Red (laki) field, blue border",
+    "design": "Lachak-Toranj, oval medallion",
+    "weaver": "Akhtarian"
+   },
+   "meta": {
+    "en": "Atash",
+    "nq": "آتش",
+    "mean": "Fire",
+    "story": "Atash is a hand-knotted rug (ghalicheh), 145 × 220 cm. The design is Lachak-Toranj, oval medallion. It was woven by Akhtarian. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s4911",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "200 × 250 cm",
+    "knots": "7 × 7",
+    "design": "Modern",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Mahtabi",
+    "nq": "مهتابی",
+    "mean": "Moonlit terrace",
+    "story": "Mahtabi is a hand-knotted carpet, 200 × 250 cm. The design is Modern. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s4925",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "140 × 220 cm",
+    "knots": "7 × 7",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Dasht",
+    "nq": "دشت",
+    "mean": "The plain",
+    "story": "Dasht is a hand-knotted rug (ghalicheh), 140 × 220 cm. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s5082",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 180 cm",
+    "knots": "9 × 9",
+    "design": "Qabi (panels)",
+    "weaver": "Akhtarian"
+   },
+   "meta": {
+    "en": "Qab",
+    "nq": "قاب",
+    "mean": "Frame",
+    "story": "Qab is a hand-knotted rug (ghalicheh), 120 × 180 cm. The design is Qabi (panels). It was woven by Akhtarian. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s5128",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "design": "All-over (Sarasar)",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Sarasar",
+    "nq": "سراسر",
+    "mean": "All over",
+    "story": "Sarasar is a hand-knotted rug (ghalicheh). The design is All-over (Sarasar). It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s5175",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320 cm",
+    "design": "Ashayeri (tribal)",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Yeylaq",
+    "nq": "ییلاق",
+    "mean": "Summer pasture",
+    "story": "Yeylaq is a hand-knotted carpet, 220 × 320 cm. The design is Ashayeri (tribal). It was woven by Forouzan."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله ابریشم (این‌طور شنیده شد؛ بقیهٔ فروزان‌ها نخ است)",
+   "flags": []
+  },
+  {
+   "id": "s5256b",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "260 × 330 cm",
+    "knots": "7 × 7",
+    "design": "Qabi (panels)",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Kheshti",
+    "nq": "خشتی",
+    "mean": "Tiled",
+    "story": "Kheshti is a hand-knotted carpet, 260 × 330 cm. The design is Qabi (panels). It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s5268",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 280 cm",
+    "knots": "7 × 7",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Kavir",
+    "nq": "کویر",
+    "mean": "The desert",
+    "story": "Kavir is a hand-knotted carpet, 250 × 280 cm. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و ابریشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s5273",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 180 cm",
+    "knots": "7 × 7",
+    "design": "Boteh jegheh",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Boteh",
+    "nq": "بته",
+    "mean": "Paisley",
+    "story": "Boteh is a hand-knotted rug (ghalicheh), 120 × 180 cm. The design is Boteh jegheh. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s5334",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "colors": "Green field, navy border",
+    "design": "Lachak-Toranj, band-eslimi",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Yashm",
+    "nq": "یشم",
+    "mean": "Jade",
+    "story": "Yashm is a hand-knotted rug (ghalicheh). The design is Lachak-Toranj, band-eslimi. It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، کرک و ابریشم، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s5446",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320 cm",
+    "knots": "7 × 7",
+    "design": "Qabi (panels)",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Chahar-Khaneh",
+    "nq": "چهارخانه",
+    "mean": "Chequered",
+    "story": "Chahar-Khaneh is a hand-knotted carpet, 220 × 320 cm. The design is Qabi (panels). It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s5463",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 320 cm",
+    "knots": "7 × 7",
+    "design": "Qabi (panels)",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Hojreh",
+    "nq": "حجره",
+    "mean": "Chamber",
+    "story": "Hojreh is a hand-knotted carpet, 250 × 320 cm. The design is Qabi (panels). It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و ابریشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s5634",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 180 cm",
+    "knots": "7 × 7",
+    "weaver": "Forouzan"
+   },
+   "meta": {
+    "en": "Sangfarsh",
+    "nq": "سنگفرش",
+    "mean": "Paving stones",
+    "story": "Sangfarsh is a hand-knotted rug (ghalicheh), 120 × 180 cm. It was woven by Forouzan. It carries 7 by 7 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و ابریشم، چله نخ",
+   "flags": []
+  },
+  {
+   "id": "s7438",
+   "to": "one",
+   "spec": {
+    "type": "Pardeh-i (curtain format)",
+    "size": "160 × 240 cm",
+    "colors": "Blue field, gold silk border",
+    "design": "Lachak-Toranj, oval medallion",
+    "weaver": "Akhtarian"
+   },
+   "meta": {
+    "en": "Pardeh-ye Zarrin",
+    "nq": "پردهٔ زرین",
+    "mean": "Golden curtain",
+    "story": "Pardeh-ye Zarrin is a hand-knotted pardeh-i (curtain format), 160 × 240 cm. The design is Lachak-Toranj, oval medallion. It was woven by Akhtarian."
+   },
+   "fa": "ویس ۶ دسامبر: پرده‌ای اصفهان؛ پرز ابریشم و کرک، چله نخ (نامطمئن)",
+   "flags": []
+  },
+  {
+   "id": "s7579",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 220 cm",
+    "design": "Lachak-Toranj",
+    "designer": "Ahmad Archang",
+    "weaver": "Davari"
+   },
+   "meta": {
+    "en": "Golgasht",
+    "nq": "گلگشت",
+    "mean": "A walk among flowers",
+    "story": "Golgasht is a hand-knotted rug (ghalicheh), 150 × 220 cm. The design is Lachak-Toranj. The design was drawn by Ahmad Archang. It was woven by Davari."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و پشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s7582",
+   "to": "one",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "105 × 175 cm",
+    "knots": "11 × 11",
+    "design": "Japani",
+    "designer": "Ahmad Archang",
+    "weaver": "Seirafian"
+   },
+   "meta": {
+    "en": "Shokoufeh-ye Gilas",
+    "nq": "شکوفهٔ گیلاس",
+    "mean": "Cherry blossom",
+    "story": "Shokoufeh-ye Gilas is a hand-knotted zar-o-nim, 105 × 175 cm. The design is Japani. The design was drawn by Ahmad Archang. It was woven by Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و ابریشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s8115",
+   "to": "one",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 170 cm",
+    "knots": "11 × 11",
+    "colors": "Blue field, beige border",
+    "design": "Shekargah (hunting ground)",
+    "designer": "Haj Mosavar-ol-Molk",
+    "weaver": "Seirafian"
+   },
+   "meta": {
+    "en": "Nakhjir",
+    "nq": "نخجیر",
+    "mean": "The hunt",
+    "story": "Nakhjir is a hand-knotted zar-o-nim, 110 × 170 cm. The design is Shekargah (hunting ground). The design was drawn by Haj Mosavar-ol-Molk. It was woven by Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s8185",
+   "to": "check",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "10 × 10",
+    "colors": "Natural dyes",
+    "design": "Scenery (landscape)",
+    "designer": "Mirzaei",
+    "weaver": "Mirzaei"
+   },
+   "meta": {
+    "en": "Manzareh",
+    "nq": "منظره",
+    "mean": "Landscape",
+    "story": "Manzareh is a hand-knotted zar-o-nim. The design is Scenery (landscape). It was drawn and woven by Mirzaei. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s8357",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "90 × 130 cm",
+    "knots": "10 × 10",
+    "designer": "Mirzaei",
+    "weaver": "Mirzaei"
+   },
+   "meta": {
+    "en": "Morgh-e Sahar",
+    "nq": "مرغ سحر",
+    "mean": "Bird of dawn",
+    "story": "Morgh-e Sahar is a hand-knotted rug (ghalicheh), 90 × 130 cm. It was drawn and woven by Mirzaei. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": [
+    "Design name unclear in the voice note (12:41); it sounds like «کومه»"
+   ]
+  },
+  {
+   "id": "s8492",
+   "to": "one",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 170 cm",
+    "knots": "11 × 11",
+    "colors": "Blue field, red (laki) border",
+    "design": "Lachak-Toranj, Shah Abbasi",
+    "designer": "Ahmad Archang",
+    "weaver": "Mahmoud Seirafian"
+   },
+   "meta": {
+    "en": "Abbasi",
+    "nq": "عباسی",
+    "mean": "Of Shah Abbas",
+    "story": "Abbasi is a hand-knotted zar-o-nim, 110 × 170 cm. The design is Lachak-Toranj, Shah Abbasi. The design was drawn by Ahmad Archang. It was woven by Mahmoud Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s8550",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "11 × 11",
+    "colors": "Green field",
+    "design": "Japani",
+    "weaver": "Seirafian"
+   },
+   "meta": {
+    "en": "Bagh-e Japoni",
+    "nq": "باغ ژاپنی",
+    "mean": "Japanese garden",
+    "story": "Bagh-e Japoni is a hand-knotted rug (ghalicheh). The design is Japani. It was woven by Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز کرک و ابریشم، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s8947",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "90 × 160 cm",
+    "knots": "9 × 9",
+    "design": "Plain field (kaf-sadeh)",
+    "designer": "Ahmad Archang",
+    "weaver": "Hassan Dardashti"
+   },
+   "meta": {
+    "en": "Sormeh",
+    "nq": "سرمه",
+    "mean": "Kohl blue",
+    "story": "Sormeh is a hand-knotted rug (ghalicheh), 90 × 160 cm. The design is Plain field (kaf-sadeh). The design was drawn by Ahmad Archang. It was woven by Hassan Dardashti. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز ابریشم و کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s8948",
+   "to": "check",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "11 × 11",
+    "colors": "Cream field, beige border",
+    "design": "Gereft-o-gir, Toranj",
+    "designer": "Haj Mosavar-ol-Molk",
+    "weaver": "Seirafian"
+   },
+   "meta": {
+    "en": "Gereft-o-Gir",
+    "nq": "گرفت‌وگیر",
+    "mean": "The chase",
+    "story": "Gereft-o-Gir is a hand-knotted zar-o-nim. The design is Gereft-o-gir, Toranj. The design was drawn by Haj Mosavar-ol-Molk. It was woven by Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم و کرک",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "s9111",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240 cm",
+    "knots": "9 × 9",
+    "design": "One-directional",
+    "designer": "Dadkhah",
+    "weaver": "Feizollah Haghighi"
+   },
+   "meta": {
+    "en": "Tamasha",
+    "nq": "تماشا",
+    "mean": "The view",
+    "story": "Tamasha is a hand-knotted rug (ghalicheh), 160 × 240 cm. The design is One-directional. The design was drawn by Dadkhah. It was woven by Feizollah Haghighi. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز کرک، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s9191",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240 cm",
+    "knots": "9 × 9",
+    "colors": "Blue field, red (laki) border",
+    "design": "Lachak-Toranj, band-eslimi, oval medallion",
+    "weaver": "Davari"
+   },
+   "meta": {
+    "en": "Nil",
+    "nq": "نیل",
+    "mean": "Indigo",
+    "story": "Nil is a hand-knotted rug (ghalicheh), 160 × 240 cm. The design is Lachak-Toranj, band-eslimi, oval medallion. It was woven by Davari. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز کرک و ابریشم، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s9466",
+   "to": "one",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240 cm",
+    "knots": "10 × 10",
+    "design": "Shah Abbasi, Toranj",
+    "weaver": "Radanipour"
+   },
+   "meta": {
+    "en": "Harir",
+    "nq": "حریر",
+    "mean": "Fine silk",
+    "story": "Harir is a hand-knotted rug (ghalicheh), 160 × 240 cm. The design is Shah Abbasi, Toranj. It was woven by Radanipour. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: ۹۰٪ ابریشم (زمینه و حاشیه ابریشم)، چله ابریشم",
+   "flags": []
+  },
+  {
+   "id": "s9472",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "10 × 10",
+    "colors": "Cream field, red (laki) border",
+    "design": "Lachak-Toranj, oval medallion",
+    "designer": "Ahmad Archang",
+    "weaver": "Ahmad Shahabpour"
+   },
+   "meta": {
+    "en": "Yas",
+    "nq": "یاس",
+    "mean": "Jasmine",
+    "story": "Yas is a hand-knotted rug (ghalicheh). The design is Lachak-Toranj, oval medallion. The design was drawn by Ahmad Archang. It was woven by Ahmad Shahabpour. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله ابریشم",
+   "flags": [
+    "Size not given"
+   ]
+  },
+  {
+   "id": "sf30",
+   "to": "check",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "10 × 10",
+    "colors": "100% natural dyes",
+    "designer": "Bayat",
+    "weaver": "Ahmad Shahabpour"
+   },
+   "meta": {
+    "en": "Banafsheh",
+    "nq": "بنفشه",
+    "mean": "Violet",
+    "story": "Banafsheh is a hand-knotted zar-o-nim. The design was drawn by Bayat. It was woven by Ahmad Shahabpour. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، چله ابریشم",
+   "flags": [
+    "Design unclear in the voice note (17:58); it sounds like «گل و بنفشه»",
+    "First size number cut off: ? × 160 cm"
+   ]
+  },
+  {
+   "id": "sf31",
+   "to": "check",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "design": "One-directional, Shah Abbasi",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Mina",
+    "nq": "مینا",
+    "mean": "Enamel",
+    "story": "Mina is a hand-knotted rug (ghalicheh). The design is One-directional, Shah Abbasi. It was woven by Habib. It carries 9 by 9 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: پرز پشم، کرک و ابریشم، چله ابریشم",
+   "flags": [
+    "Size cut off in the voice note (18:29): ? × 190 cm"
+   ]
+  },
+  {
+   "id": "sf33",
+   "to": "check",
+   "spec": {
+    "type": "Carpet",
+    "size": "400 × 600 cm",
+    "knots": "10 × 10",
+    "design": "Lachak-Toranj, Shah Abbasi and gol-farang",
+    "weaver": "Habib"
+   },
+   "meta": {
+    "en": "Shahneshin",
+    "nq": "شاه‌نشین",
+    "mean": "The grand alcove",
+    "story": "Shahneshin is a hand-knotted carpet, 400 × 600 cm. The design is Lachak-Toranj, Shah Abbasi and gol-farang. It was woven by Habib. It carries 10 by 10 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: دو تا داریم، یکی ۶ در ۴ و یکی ۳٫۵ در ۵؛ این مشخصات ۶ در ۴ است. پرز ابریشم و کرک، چله پشم (نامطمئن). نقاش را بعداً می‌گوید.",
+   "flags": [
+    "Dad said a number like 60985, which is not in the PDF; taken as 60987",
+    "There are two of this carpet: 6 × 4 m and 3.5 × 5 m. These specs are for the 6 × 4",
+    "Designer: Dad will say later"
+   ]
+  },
+  {
+   "id": "sf34",
+   "to": "one",
+   "spec": {
+    "type": "Carpet",
+    "size": "210 × 320 cm",
+    "design": "All-over",
+    "designer": "Ahmad Archang",
+    "weaver": "Unknown",
+    "age": "70",
+    "notes": "Perfect condition"
+   },
+   "meta": {
+    "en": "Dirineh",
+    "nq": "دیرینه",
+    "mean": "Of old",
+    "story": "Dirineh is a hand-knotted carpet, 210 × 320 cm. The design is All-over. The design was drawn by Ahmad Archang."
+   },
+   "fa": "ویس ۶ دسامبر: قدمت ۷۰ سال، کاندیشن پرفکت؛ پرز پشم",
+   "flags": []
+  },
+  {
+   "id": "sf35",
+   "to": "check",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 330 cm",
+    "knots": "11 × 11",
+    "colors": "Cochineal red field",
+    "design": "Lachak-Toranj",
+    "designer": "Ahmad Archang",
+    "weaver": "Ali Seirafian"
+   },
+   "meta": {
+    "en": "Qermez-Daneh",
+    "nq": "قرمزدانه",
+    "mean": "Cochineal",
+    "story": "Qermez-Daneh is a hand-knotted carpet, 220 × 330 cm. The design is Lachak-Toranj. The design was drawn by Ahmad Archang. It was woven by Ali Seirafian. It carries 11 by 11 knots in every square centimetre."
+   },
+   "fa": "ویس ۶ دسامبر: رنگ قرمزدانه",
+   "flags": [
+    "Length said as both 320 and 330 cm in the voice note (20:24)"
+   ]
+  }
+ ]
+}
