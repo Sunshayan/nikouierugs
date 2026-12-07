@@ -297,6 +297,7 @@ const CSS=`
 .nk-out{font-size:.8rem;font-weight:600;padding:5px 12px;border:1px solid currentColor;border-radius:4px;text-decoration:none;color:inherit;white-space:nowrap}
 .nka-srch{display:flex;gap:10px;align-items:center;margin:0 0 16px}.nka-srch input{font:16px inherit;flex:1 1 auto;min-width:0;padding:10px 12px;border:1px solid rgba(0,0,0,.3);border-radius:4px;background:#fff}
 .nka-srch span{font-size:.85rem;opacity:.7;white-space:nowrap}
+.nka-qx{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 16px}.nka-qx:empty{display:none}.nka-qx button{font:inherit;font-size:.9rem;padding:7px 12px;border:1px solid #0D593E;border-radius:4px;background:#fff;color:#0D593E;cursor:pointer}.nka-qx span{font-size:.9rem;opacity:.75}
 .nka-item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.5)}
 .nka-item>img{width:64px;height:86px;object-fit:contain;background:#fff}.nka-item .nka-top{margin:0;align-items:center}.nka-item .nka-top h3{font-size:1.02rem}
 .nka-item .sp{flex:1 1 auto}.nka-item .nka-edit{margin-top:10px}.nka-item.gone{opacity:.75;border-style:dashed}
@@ -344,7 +345,11 @@ const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نف
 /* search text: Farsi/Arabic digits become Latin, and every row also carries its photo number (the number in the PDFs sent to Dad), id and file name */
 const dig=t=>String(t||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const noTxt=(id,file)=>dig(norm([pdfNo(id),id,String(id||"").replace(/^s[fw]?/,""),file].join(" ")));
-const SRCH=()=>`<div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: شمارهٔ عکس، نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>`;
+const SRCH=()=>`<div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: شمارهٔ عکس، نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div><div id="nkQx" class="nka-qx"></div>`;
+/* the same search text for carpets on the other tabs, so a search can say where else a number is */
+const txtAll=o=>dig(allTxt(o)+" "+norm(o.kind?"":dadOf(o.id)))+" "+noTxt(o.id,"");
+const txtCheck=e=>dig(allTxt(e.c||{})+" "+norm(dadOf(e.id)))+" "+noTxt(e.id,e.file);
+const txtSpec=e=>dig(norm([e.src].concat(Object.values(e.meta||{}).map(v=>Array.isArray(v)?"":v),Object.values(e.spec||{}),[dadOf(e.id)]).join(" ")))+" "+noTxt(e.id,e.file);
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
   return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(dig(allTxt(o)+" "+norm(o.kind?"":dadOf(id)))+" "+noTxt(id,""))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
@@ -396,7 +401,11 @@ function bind(){
   const pb=$("#nkPub");if(pb)pb.onclick=async()=>{pb.disabled=true;await publish();rerender()};
   const qi=$("#nkQ");if(qi){const flt=()=>{Q=qi.value;const ts=dig(norm(Q)).split(/\s+/).filter(Boolean);let n=0,t=0;
       app.querySelectorAll("#nkAll .nka-item,.nka-row[data-txt],.nka-one>a[data-txt]").forEach(r=>{t++;const ok=ts.every(x=>(r.dataset.txt||"").includes(x));r.hidden=!ok;r.style.display=ok?"":"none";if(ok)n++});
-      $("#nkQn").textContent=n+" / "+t};qi.oninput=flt;flt()}
+      $("#nkQn").textContent=n+" / "+t;
+      const qx=$("#nkQx");if(qx){let h="";if(ts.length){const hit=x=>ts.every(y=>x.includes(y));
+        const g=[["all","همهٔ فرش‌ها",C.concat(typeof N!=="undefined"?N:[]).filter(o=>hit(txtAll(o))).length],["check","نیاز به بررسی",(ADM.check||[]).filter(e=>hit(txtCheck(e))).length],["spec","نیاز به مشخصات",(ADM.nospec||[]).filter(e=>hit(txtSpec(e))).length]].filter(x=>x[0]!==TAB&&x[2]);
+        h=g.map(x=>`<button type="button" data-go="${x[0]}">در «${x[1]}» هم هست: ${x[2]} ←</button>`).join("");if(!n&&!g.length)h="<span>در هیچ بخشی پیدا نشد.</span>"}
+        qx.innerHTML=h;qx.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{TAB=b.dataset.go;MSG="";rerender();scrollTo(0,0)})}};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
     if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
     box.hidden=!box.hidden});
