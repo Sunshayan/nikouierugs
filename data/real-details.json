@@ -1,5 +1,5 @@
 {
- "note": "Real detail photos sent by Shayan (5 Dec 2026). When the carpet is published, use these in its gallery in place of the Higgsfield detail shots.",
+ "note": "Real detail photos sent by Shayan (5 and 7 Dec 2026). When the carpet is published, use these in its gallery in place of the Higgsfield detail shots.",
  "items": {
   "sw05": [
    "img/sw05-real1.jpg",
@@ -7,6 +7,12 @@
   ],
   "sw06": [
    "img/sw06-real1.jpg"
+  ],
+  "s9950": [
+   "img/s9950-real1.jpg",
+   "img/s9950-real2.jpg",
+   "img/s9950-real3.jpg",
+   "img/s9950-real4.jpg"
   ]
  }
 }
