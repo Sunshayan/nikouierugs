@@ -311,7 +311,7 @@ function loginPage(){return `<div class="in"><form class="nkl" id="nkLogin"><div
 const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"]];
 function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
-  return `<div class="nka-row" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
+  return `<div class="nka-row" data-row="${esc(e.id)}" data-txt="${esc(dig(allTxt(c)+" "+norm(dadOf(e.id)))+" "+noTxt(e.id,e.file))}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
   ${e.flags&&e.flags.length?`<ul class="nka-flags">${e.flags.map(f=>`<li>? ${esc(f)}</li>`).join("")}</ul>`:""}
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
@@ -323,15 +323,19 @@ const SFNO="60685 60688 60722 60723 60729 60735 60737 60738 60740 60901 60902 60
 function pdfNo(id){let m;id=String(id||"");if((m=/^sf(\d\d)$/.exec(id))&&SFNO[+m[1]-1])return SFNO[+m[1]-1];if((m=/^sw(\d+)$/.exec(id)))return String(+m[1]);if(id==="snek6")return "Nekoei 6";if((m=/^s(\d{4}[a-z]?)$/.exec(id)))return m[1];return ""}
 function rowSpec(e){const filled=Object.values(e.spec||{}).some(Boolean),m=e.meta||{};
   const story=Array.isArray(m.story)?m.story.join("\n\n"):(m.story||"");
-  return `<div class="nka-row${filled?" nka-done":""}" data-row="${esc(e.id)}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
+  return `<div class="nka-row${filled?" nka-done":""}" data-row="${esc(e.id)}" data-txt="${esc(dig(norm([e.src].concat(Object.values(m).map(v=>Array.isArray(v)?"":v),Object.values(e.spec||{}),[dadOf(e.id)]).join(" ")))+" "+noTxt(e.id,e.file))}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<code>${esc(e.file)}</code><span class="nka-badge">${esc(e.src||"")}</span>${filled?'<span class="nka-badge nk-ok">مشخصات وارد شده</span>':""}</div>
   ${dadOf(e.id)?`<div class="nka-fa" lang="fa"><b>صحبت بابا:</b> ${esc(dadOf(e.id))}</div>`:""}
   ${formHTML(Object.assign({},e.spec||{},m),e.id,PUBF.concat(FIELDS)).replace('<div class="nka-act"></div>',`<label class="nka-wide">داستان فرش (انگلیسی، اختیاری؛ پاراگراف‌ها را با یک خط خالی جدا کنید) · Story<textarea name="story" rows="5">${esc(story)}</textarea></label>
   <div class="nka-act"><button class="nka-btn g" type="submit" data-a="spec">ذخیره</button><button class="nka-btn nk-ok" type="submit" data-a="specpub">انتشار روی سایت</button><span class="nka-hint">برای انتشار، نام انگلیسی لازم است. اگر داستان خالی بماند، یک متن کوتاه از روی مشخصات ساخته می‌شود.</span></div>`)}</div></div>`}
 const kindFa=o=>o.kind?(o.kind==="Kilim"?"گلیم":"قالیچه"):"فرش نفیس";
+/* search text: Farsi/Arabic digits become Latin, and every row also carries its photo number (the number in the PDFs sent to Dad), id and file name */
+const dig=t=>String(t||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const noTxt=(id,file)=>dig(norm([pdfNo(id),id,String(id||"").replace(/^s[fw]?/,""),file].join(" ")));
+const SRCH=()=>`<div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: شمارهٔ عکس، نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>`;
 const allTxt=o=>norm([o.en,o.nq,o.mean,o.desc,o.ref,o.id,o.kind,o.type,o.cat,o.colour,o.colors,o.design,o.designer,o.weaver,o.shop,o.material,o.size,kindFa(o)].join(" "));
 function rowAll(o,gone){const id=o.id;
-  return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(allTxt(o)+" "+norm(o.kind?"":dadOf(id)))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
+  return `<div class="nka-item${gone?" gone":""}" data-row="${esc(id)}" data-txt="${esc(dig(allTxt(o)+" "+norm(o.kind?"":dadOf(id)))+" "+noTxt(id,""))}"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt="" loading="lazy">
   <div><div class="nka-top"><h3>${esc(o.nq||"")} · ${esc(o.en)}</h3><code>${esc(o.ref||id)}</code><span class="nka-badge ${gone?"":"pub"}">${gone?"از سایت حذف شده":kindFa(o)}</span>${!gone&&!o.kind&&!(o.gal&&o.gal.length)?`<span class="nka-badge">تک‌عکس · One picture</span>`:""}${o.size?`<code>${esc(o.size)}</code>`:""}<span class="sp"></span>
   ${gone?`<button class="nka-btn nk-ok sm" type="button" data-back="${esc(id)}">برگرداندن به سایت</button>`
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
@@ -343,18 +347,18 @@ function adminPage(){if(!ADM)return loginPage();
   const tab=(k,fa,en,n)=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${TAB===k}"><span>${fa}<b>${n}</b></span><small>${en}</small></button>`;
   let body="";
   if(TAB==="all")body=`<p class="sub">همهٔ فرش‌های روی سایت. جست‌وجو کنید، «ویرایش» را بزنید تا مشخصات عوض شود، یا فرش را از سایت بردارید. فرش حذف‌شده پایین همین صفحه می‌ماند و می‌شود آن را برگرداند.</p>
-  <div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>
+  ${SRCH()}
   <div id="nkAll">${all.map(o=>rowAll(o,false)).join("")}</div>
   ${gone.length?`<h3 class="nka-h2">حذف‌شده از سایت (${gone.length})</h3><div id="nkGone">${gone.map(o=>rowAll(o,true)).join("")}</div>`:""}`;
   if(TAB==="live"){const addIds=(OVR.add||[]).map(x=>x.id).filter(id=>(byId[id]||nById[id])&&!GONE[id]).reverse(),aset=new Set(addIds);
     const nw=addIds.map(id=>byId[id]||nById[id]),pc=C.filter(c=>!aset.has(c.id)),kn=N.filter(n=>!aset.has(n.id));
     const sec=(t,arr)=>arr.length?`<h3 class="nka-h2">${t} (${arr.length})</h3>${arr.map(o=>rowAll(o,false)).join("")}`:"";
     body=`<p class="sub">فقط فرش‌هایی که همین حالا روی سایت دیده می‌شوند. بالای صفحه: فرش‌هایی که از همین پنل منتشر شده‌اند، جدیدترین اول.</p>
-  <div class="nka-srch"><input id="nkQ" type="search" placeholder="جست‌وجو: نام، کد، بافنده، نقشه، رنگ…" value="${esc(Q)}" autocomplete="off"><span id="nkQn"></span></div>
+  ${SRCH()}
   <div id="nkAll">${sec("تازه منتشرشده از پنل",nw)}${sec("فرش‌های نفیس",pc)}${sec("گلیم و قالیچه",kn)}</div>`}
-  if(TAB==="one")body=`<p class="sub">این فرش‌ها روی سایت فقط یک عکس دارند و هنوز عکس‌های استودیویی و جزئیات برایشان ساخته نشده است.</p><div class="nka-one">${one.map(c=>`<a href="#carpet-${c.id}"><img src="${img(c,"list")}" alt="" loading="lazy"><span><b>${esc(c.nq)}</b> · ${esc(c.en)}</span><span><code>${esc(c.ref)}</code> <span class="nka-badge">نیاز به توجه</span></span></a>`).join("")}</div>`;
-  if(TAB==="check")body=`<p class="sub">مشخصات این فرش‌ها باید با بابا چک شود. فرش‌هایی که هنوز روی سایت نیستند تا وقتی «تأیید و انتشار» نخورند فقط همین‌جا دیده می‌شوند.</p>${(ADM.check||[]).map(e=>rowCheck(e,false)).join("")}${(ADM.pubcheck||[]).map(e=>rowCheck(e,true)).join("")}`;
-  if(TAB==="spec")body=`<p class="sub">برای این عکس‌ها هنوز مشخصاتی ثبت نشده است. هر چه می‌دانید در خانه‌ها بنویسید و ذخیره کنید.</p>${ns.map(rowSpec).join("")}`;
+  if(TAB==="one")body=`<p class="sub">این فرش‌ها روی سایت فقط یک عکس دارند و هنوز عکس‌های استودیویی و جزئیات برایشان ساخته نشده است.</p>${SRCH()}<div class="nka-one">${one.map(c=>`<a href="#carpet-${c.id}" data-txt="${esc(dig(allTxt(c))+" "+noTxt(c.id,""))}"><img src="${img(c,"list")}" alt="" loading="lazy"><span><b>${esc(c.nq)}</b> · ${esc(c.en)}</span><span><code>${esc(c.ref)}</code> <span class="nka-badge">نیاز به توجه</span></span></a>`).join("")}</div>`;
+  if(TAB==="check")body=`<p class="sub">مشخصات این فرش‌ها باید با بابا چک شود. فرش‌هایی که هنوز روی سایت نیستند تا وقتی «تأیید و انتشار» نخورند فقط همین‌جا دیده می‌شوند.</p>${SRCH()}${(ADM.check||[]).map(e=>rowCheck(e,false)).join("")}${(ADM.pubcheck||[]).map(e=>rowCheck(e,true)).join("")}`;
+  if(TAB==="spec")body=`<p class="sub">برای این عکس‌ها هنوز مشخصاتی ثبت نشده است. هر چه می‌دانید در خانه‌ها بنویسید و ذخیره کنید.</p>${SRCH()}${ns.map(rowSpec).join("")}`;
   return `<div class="in nka"><span class="cap muted">${esc(USER)}</span><h1>پنل مدیریت</h1>
   <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn nk-ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
   <p id="nkMsg"${MSG?"":" hidden"}>${esc(MSG)}</p>
@@ -378,8 +382,8 @@ function bind(){
   const td=$("#nkTokDel");if(td)td.onclick=()=>{LS.del(TKEY);rerender()};
   const o2=$("#nkOut2");if(o2)o2.onclick=logout;
   const pb=$("#nkPub");if(pb)pb.onclick=async()=>{pb.disabled=true;await publish();rerender()};
-  const qi=$("#nkQ");if(qi){const flt=()=>{Q=qi.value;const ts=norm(Q).split(/\s+/).filter(Boolean);let n=0,t=0;
-      app.querySelectorAll("#nkAll .nka-item").forEach(r=>{t++;const ok=ts.every(x=>r.dataset.txt.includes(x));r.hidden=!ok;if(ok)n++});
+  const qi=$("#nkQ");if(qi){const flt=()=>{Q=qi.value;const ts=dig(norm(Q)).split(/\s+/).filter(Boolean);let n=0,t=0;
+      app.querySelectorAll("#nkAll .nka-item,.nka-row[data-txt],.nka-one>a[data-txt]").forEach(r=>{t++;const ok=ts.every(x=>(r.dataset.txt||"").includes(x));r.hidden=!ok;r.style.display=ok?"":"none";if(ok)n++});
       $("#nkQn").textContent=n+" / "+t};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
     if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
