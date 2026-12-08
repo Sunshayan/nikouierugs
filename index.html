@@ -555,6 +555,9 @@ const img=(c,k)=>c.lo?`img/${c.id}-list.webp`:`img/${c.id}-${k}.${k==="full"?"jp
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const cmSize=t=>{t=String(t||"");return /\d\s*m\b/.test(t)&&!/cm/.test(t)?t.replace(/\d+(?:[.,]\d+)?/g,x=>String(Math.round(parseFloat(x.replace(",","."))*100))).replace(/(\d)\s*m\b/g,"$1 cm"):t};
 C.forEach(c=>{c.size=cmSize(c.size)});
+/* Modern pieces (design or type says "Modern") live under Modern Rugs & Others, not Premium Carpets. */
+const isMod=c=>/modern/i.test((c.design||"")+" "+(c.type||""));
+const PC=()=>C.filter(c=>!isMod(c)),MC=()=>{const m=C.filter(isMod);return[...m.filter(c=>!isSold(c)),...m.filter(c=>isSold(c))]};
 const sizeLine=c=>c.size?esc(c.size):"Size on request";
 /* Prices are in US dollars. No price = "Price on request"; sold pieces say "Sold" and sit at the end of every list. */
 const isSold=c=>!!c.sold&&!/^(0|no|false)$/i.test(String(c.sold).trim());
@@ -579,13 +582,13 @@ function card(c){
       <button class="garr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button>
       <button class="garr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button>
       <div class="gdots">${g.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>
-    <div class="meta"><span class="cap shop">${esc(c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
+    <div class="meta"><span class="cap shop">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
       <h3 class="name">${esc(c.en)}</h3>${namesBlock(c)}
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
   }
   return `<a class="card" href="#carpet-${c.id}">
     <div class="well"><img src="${img(c,"list")}" width="${c.w}" height="${c.h}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy"></div>
-    <div class="meta"><span class="cap shop">${esc(c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
+    <div class="meta"><span class="cap shop">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
       <h3 class="name">${esc(c.en)}</h3>${namesBlock(c)}
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
 }
@@ -598,8 +601,9 @@ function ncard(n){
 
 }
 /* ---------- pages of 24 in the collections ---------- */
-const PER=18,PG={c:1,n:1,nt:"all"};
-function pageOf(list,k){const pages=Math.max(1,Math.ceil(list.length/PER));PG[k]=Math.min(Math.max(1,PG[k]),pages);return{pages,items:list.slice((PG[k]-1)*PER,PG[k]*PER)}}
+const PERS=[18,36,72,0],PG={c:1,n:1,nt:"all"};   /* 0 = all on one page */
+let PERC=18;try{const v=+localStorage.getItem("nk_per");if(PERS.includes(v)&&localStorage.getItem("nk_per")!==null)PERC=v}catch(_){}
+function pageOf(list,k){const PER=(k==="c"?PERC:18)||list.length||1;const pages=Math.max(1,Math.ceil(list.length/PER));PG[k]=Math.min(Math.max(1,PG[k]),pages);return{pages,items:list.slice((PG[k]-1)*PER,PG[k]*PER)}}
 function pager(k,pages){if(pages<2)return"";const cur=PG[k],nums=[];
   for(let i=1;i<=pages;i++)if(pages<=7||i===1||i===pages||Math.abs(i-cur)<=1)nums.push(i);else if(nums[nums.length-1]!=="…")nums.push("…");
   const b=(n,t,lab,dis)=>`<button type="button" data-pg="${k}:${n}"${dis?" disabled":""}${n===cur&&!lab?' aria-current="page"':""} aria-label="${lab||"Page "+n}">${t}</button>`;
@@ -611,14 +615,15 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-pg]");if(!
   if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+(tl?tl.offsetHeight:0)+24),behavior:"smooth"})});
 let NT="all";
 function collection2(){
-  const k=N.filter(n=>n.kind==="Kilim").length;
-  const tabs=[["all","All",N.length],["Rug","Rugs",N.length-k],["Kilim","Kilims",k]];
-  return `<div class="in pagehead fade"><div class="head" style="margin:0"><span class="cap muted">${NT==="Kilim"?"Persian kilims":NT==="Rug"?"Persian rugs":"The collection"}</span><h1>Modern Rugs &amp; Others</h1>
-    <p class="lede muted">Hand-knotted rugs and flat-woven kilims for everyday floors, kept apart from the premium Isfahan pieces. Size, origin and price on request: send us the reference number.</p></div></div>
+  const k=N.filter(n=>n.kind==="Kilim").length,M=MC();
+  if(NT==="Modern"&&!M.length)NT="all";
+  const tabs=[["all","All",N.length+M.length]].concat(M.length?[["Modern","Modern",M.length]]:[],[["Rug","Rugs",N.length-k],["Kilim","Kilims",k]]);
+  return `<div class="in pagehead fade"><div class="head" style="margin:0"><span class="cap muted">${NT==="Kilim"?"Persian kilims":NT==="Rug"?"Persian rugs":NT==="Modern"?"Modern rugs":"The collection"}</span><h1>Modern Rugs &amp; Others</h1>
+    <p class="lede muted">Modern hand-knotted rugs, alongside traditional rugs and flat-woven kilims for everyday floors, kept apart from the premium Isfahan pieces. Where no size or price is shown, send us the reference number.</p></div></div>
   <div class="tools"><div class="in" role="tablist" aria-label="Rugs or kilims">
     ${tabs.map(([v,t,n])=>`<button class="chip-tab" role="tab" aria-selected="${NT===v}" data-nt="${v}">${t} <span class="muted">${n}</span></button>`).join("")}
     <a class="link" href="#carpets" style="margin-left:auto">See the premium carpets</a></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in">${(()=>{if(PG.nt!==NT){PG.nt=NT;PG.n=1}const p=pageOf(N.filter(n=>NT==="all"||n.kind===NT),"n");return `<div class="grid">${p.items.map(ncard).join("")}</div>${pager("n",p.pages)}`})()}</div></section>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in">${(()=>{if(PG.nt!==NT){PG.nt=NT;PG.n=1}const p=pageOf((NT==="all"||NT==="Modern"?M:[]).concat(N.filter(n=>NT==="all"||n.kind===NT)),"n");return `<div class="grid">${p.items.map(x=>x.kind?ncard(x):card(x)).join("")}</div>${pager("n",p.pages)}`})()}</div></section>
   ${band()}`;
 }
 function item(n){
@@ -731,7 +736,7 @@ function startWeave(){
   weaveIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("woven");weaveIO.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px",threshold:.12});
   app.querySelectorAll(".card .well,.stage").forEach(el=>weaveIO.observe(el));
 }
-function home(){
+function home(){const C=PC();
   let feat=C.filter(c=>c.gal&&c.featured<99&&!isSold(c)).sort((a,b)=>a.featured-b.featured).slice(0,6);
   if(feat.length<6)feat=feat.concat(C.filter(c=>c.gal&&!isSold(c)&&!feat.includes(c)).slice(0,6-feat.length));
   const shops={};C.forEach(c=>{if(c.shop!=="Unrecorded")shops[c.shop]=(shops[c.shop]||0)+1});
@@ -781,7 +786,7 @@ const SIZEB=[["s","Up to 2 m²",0,2],["m","2–5 m²",2,5],["l","5–9 m²",5,9]
 function opts(key,label,values){
   return `<label for="f-${key}"><span>${label}</span><select id="f-${key}" data-k="${key}"><option value="">All ${label.toLowerCase()}</option>${values.map(([v,t])=>`<option value="${esc(v)}"${F[key]===v?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
 }
-function uniq(k){const m={};C.forEach(c=>m[c[k]]=(m[c[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([v,n])=>[v,`${v} (${n})`])}
+function uniq(k){const m={};PC().forEach(c=>m[c[k]]=(m[c[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([v,n])=>[v,`${v} (${n})`])}
 function collection(){
   return `<section class="vhead"><video class="vbg" muted loop playsinline preload="none" aria-hidden="true"></video><div class="vshade"></div>
     <div class="in pagehead fade"><div class="head" style="margin:0"><span class="cap muted">Collection</span><h1>Premium Carpets</h1>
@@ -789,12 +794,13 @@ function collection(){
   <div class="tools"><div class="in">
     ${opts("cat","Type",uniq("cat"))}${opts("colour","Colour",uniq("colour"))}${opts("shop","Workshop",uniq("shop"))}${opts("size","Size",SIZEB.map(b=>[b[0],b[1]]))}
     <label for="f-sort"><span>Sort</span><select id="f-sort" data-k="sort"><option value="featured">Featured</option><option value="plow">Price: low to high</option><option value="phigh">Price: high to low</option><option value="knots">Finest knot count</option><option value="large">Largest first</option><option value="small">Smallest first</option></select></label>
+    <label for="f-per"><span>Show</span><select id="f-per" aria-label="Carpets per page">${PERS.map(n=>`<option value="${n}"${n===PERC?" selected":""}>${n?n+" per page":"All on one page"}</option>`).join("")}</select></label>
     <button class="link clear" id="clear" hidden>Clear</button><span class="count" id="count"></span>
   </div></div>
   <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid" id="grid"></div><div id="pager"></div><p class="empty" id="empty" hidden>No pieces match these filters. <button class="link" id="clear2">Clear filters</button></p></div></section>
   ${band()}`;
 }
-function renderGrid(){
+function renderGrid(){const C=PC();
   let list=C.filter(c=>(!F.cat||c.cat===F.cat)&&(!F.colour||c.colour===F.colour)&&(!F.shop||c.shop===F.shop)&&(!F.size||(()=>{const b=SIZEB.find(x=>x[0]===F.size);return c.area!=null&&c.area>=b[2]&&c.area<b[3]})()));
   if(F.sort==="featured")list=[...list].sort((a,b)=>(RANK[a.id]??9e5)-(RANK[b.id]??9e5));
   if(F.sort==="plow")list=[...list].sort((a,b)=>(priceNum(a)||1e12)-(priceNum(b)||1e12));
@@ -815,19 +821,20 @@ function renderGrid(){
 function clearF(){F.cat=F.colour=F.shop=F.size="";PG.c=1;document.querySelectorAll(".tools select[data-k]").forEach(s=>{if(s.dataset.k!=="sort")s.value=""});renderGrid()}
 
 function piece(c){
+  const mod=isMod(c),C=mod?MC():PC();
   const rel=C.filter(x=>x.id!==c.id&&x.shop===c.shop&&c.shop!=="Unrecorded").slice(0,3);
   const more=rel.length?rel:C.filter(x=>x.id!==c.id&&x.cat===c.cat).slice(0,3);
   const row=(l,v,sub)=>v?`<dt>${l}</dt><dd>${esc(v)}${sub?`<small>${esc(sub)}</small>`:""}</dd>`:"";
   const kn=c.knots?c.knots.split(" · "):[];
-  const msg=`Hello, I'm interested in "${c.en}" (Ref. ${c.ref}) from the Nikouie premium collection. Could you send availability and trade pricing?`;
+  const msg=`Hello, I'm interested in "${c.en}" (Ref. ${c.ref}) from the Nikouie ${mod?"modern":"premium"} collection. Could you send availability and trade pricing?`;
   return `<div class="in fade">
-    <div class="crumb"><a href="#home">Home</a> / <a href="#carpets">Premium Carpets</a> / ${esc(c.en)}</div>
+    <div class="crumb"><a href="#home">Home</a> / <a href="#${mod?"collection":"carpets"}">${mod?"Modern Rugs &amp; Others":"Premium Carpets"}</a> / ${esc(c.en)}</div>
     <div class="piece">
       <div class="stage${c.gal?" gal":""}"><img id="mainimg" src="${c.gal?c.gal[0].v:img(c,"view")}" alt="${esc(c.en)}, full view"${c.gal?"":` width="${c.w}" height="${c.h}"`}>
         ${c.gal&&c.gal.length>1?`<button class="parr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button><button class="parr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button><div class="gdots">${c.gal.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div>`:""}
         <button class="inspect" id="inspect">Inspect full resolution</button></div>
       <div class="info">
-        <div style="display:grid;gap:10px"><span class="cap muted">${esc(c.shop==="Unrecorded"?"Isfahan":c.shop)} · ${esc(c.cat==="Rugs"?"Rug":c.cat==="Carpets"?"Carpet":c.cat==="Square"?"Square carpet":"Pictorial")}</span>
+        <div style="display:grid;gap:10px"><span class="cap muted">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)} · ${esc(c.cat==="Rugs"?"Rug":c.cat==="Carpets"?"Carpet":c.cat==="Square"?"Square carpet":"Pictorial")}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(c.en)}</h1>${namesBlock(c,1)}
           <div class="ref"><span>${sizeLine(c)}</span></div></div>
         <div class="price"><span class="cap">${isSold(c)?"Sold":priceNum(c)?"Price":"Price on request"}</span>${priceNum(c)&&!isSold(c)?`<div class="amount">${priceTxt(c)}</div>`:""}
@@ -992,7 +999,7 @@ function anatomy(){
       <div><h4>The signature</h4><p>Look for a small woven cartouche in the border: the name of the workshop, sometimes the designer. On this site it is listed with every piece.</p><p class="nq fa" lang="fa">در حاشیه به دنبال کتیبهٔ کوچکِ بافته‌شده بگردید: نامِ کارگاه و گاه نامِ طراح. در این سایت کنارِ هر فرش آمده است.</p></div>
     </div>
     <section><div class="in" style="padding-inline:0"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">Now look closely</span><h2>See it on the real carpets</h2></div><a class="link" href="#carpets">Premium Carpets</a></div>
-      <div class="grid">${C.filter(c=>c.gal).slice(0,3).map(card).join("")}</div></div></section>
+      <div class="grid">${PC().filter(c=>c.gal).slice(0,3).map(card).join("")}</div></div></section>
   </div>`;
 }
 function startAnatomy(){
@@ -1137,7 +1144,7 @@ function bindRequest(){
 let tradeRef="";let navDepth=-1;
 function route(){navDepth++;
   const h=(location.hash||"#home").slice(1);let html,key=h;
-  if(h.startsWith("carpet-")&&byId[h.slice(7)]){html=piece(byId[h.slice(7)]);key="carpets"}
+  if(h.startsWith("carpet-")&&byId[h.slice(7)]){html=piece(byId[h.slice(7)]);key=isMod(byId[h.slice(7)])?"collection":"carpets"}
   else if(h==="carpets")html=collection();
   else if(h==="collection"||h==="kilims"){NT=h==="kilims"?"Kilim":(NT==="Kilim"?"all":NT);html=collection2();key="collection"}
   else if(h.startsWith("item-")&&nById[h.slice(5)]){const n=nById[h.slice(5)];html=item(n);key="collection"}
@@ -1170,7 +1177,7 @@ function route(){navDepth++;
       if(c.saveData||/(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType||"")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
       v.addEventListener("playing",()=>v.closest(".vhead").classList.add("live"),{once:true});
       v.src="img/lux-bg.mp4";v.preload="auto";v.play().catch(()=>{})})();
-    app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{F[s.dataset.k]=s.value;PG.c=1;renderGrid()});
+    app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{if(s.id==="f-per"){PERC=+s.value;try{localStorage.setItem("nk_per",PERC)}catch(_){}}else F[s.dataset.k]=s.value;PG.c=1;renderGrid()});
     document.getElementById("clear").onclick=clearF;document.getElementById("clear2").onclick=clearF}
   if(c){app.querySelectorAll(".dslot.has").forEach(b=>b.onclick=()=>inspect(c,c.details[+b.dataset.d]));let gi=0;const go=()=>inspect(c,c.gal?c.gal[gi].f:undefined);document.getElementById("inspect").onclick=go;document.getElementById("mainimg").onclick=go;
     if(c.gal&&c.gal.length>1){const st=app.querySelector(".stage"),im=document.getElementById("mainimg"),n=c.gal.length;
@@ -1205,7 +1212,7 @@ const PAGES=[
   {t:"Trade",s:"For retailers and designers: enquiry form",h:"#trade",k:"trade wholesale retailers designers enquiry form price pricing"},
   {t:"Contact",s:"WhatsApp +1 647 975 9643 · info@nikouierugs.com",h:"#contact",k:"contact whatsapp email phone instagram toronto isfahan"}];
 const IDX=[
-  ...C.map(c=>({g:"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
+  ...C.map(c=>({g:isMod(c)?"Modern rugs":"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
      txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.material,c.age,c.notes,c.cat,c.colour,c.ref,c.size,c.story.join(" ")].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})),
   ...N.map(n=>({g:n.kind==="Kilim"?"Kilims":"Rugs",t:n.en,nq:n.nq,s:[n.mean,n.desc].join(" · "),h:"#item-"+n.id,th:img(n,"list"),
      txt:norm([n.en,n.nq,n.mean,n.desc,n.kind,n.ref,n.story.join(" ")].join(" ")),name:norm(n.en+" "+n.nq+" "+n.mean)})),
@@ -1244,7 +1251,7 @@ function setHH(){document.documentElement.style.setProperty("--hh",document.getE
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 </script>
-<script src="nk-admin.js?v=33"></script>
+<script src="nk-admin.js?v=34"></script>
 
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

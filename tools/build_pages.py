@@ -193,7 +193,11 @@ def is_lux(c):
     return bool(re.search("silk", c.get("material") or "", re.I)) or c.get("cat") == "Pictorials" or (c.get("kd") or 0) >= 144
 
 
-LUX = [c for c in C if is_lux(c)]
+# Modern pieces (design or type says "Modern") are listed under Modern Rugs & Others, not with the Isfahan carpets.
+is_mod = lambda c: "modern" in ((c.get("design") or "") + " " + (c.get("type") or "")).lower()
+MOD = [c for c in C if is_mod(c)]
+CP = [c for c in C if not is_mod(c)]
+LUX = [c for c in CP if is_lux(c)]
 
 # ---------- shared page shell, taken from index.html so the pages match the site ----------
 i0 = src.index("<style>", src.index("</head>"))
@@ -368,7 +372,7 @@ def card(c, lazy=True):
         well = f"""<div class="well"><img src="{pic(c, 'list')}"{wh} alt="{e(alt)}"{' loading="lazy"' if lazy else ''}></div>"""
     return f"""<a class="card" href="{c['_url']}" data-go="#carpet-{c['id']}">
     {well}
-    <div class="meta"><span class="cap shop">{e(shop_of(c))}</span>
+    <div class="meta"><span class="cap shop">{e("Modern" if is_mod(c) else shop_of(c))}</span>
       <h3 class="name">{e(c['en'])}</h3>{nq(c)}
       <span class="sz"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span>{price_tag(c)}</span></div></a>"""
 
@@ -412,8 +416,10 @@ def piece_page(c):
     val = lambda l, v: ('<a href="%s">%s</a>' % (m_url(mst), e(v))) if (l == "Weaver" and mst) else e(v)
     specs = "".join("<dt>%s</dt><dd>%s%s</dd>" % (l, val(l, v), "<small>%s</small>" % e(s2) if s2 else "") for l, v, s2 in rows if v)
     same = [x for x in MASTERS.get(mst, []) if x["id"] != c["id"]]
-    rel = (same + [x for x in C if x["id"] != c["id"] and x not in same and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"])[:3]
-    more = rel or [x for x in C if x["id"] != c["id"] and x.get("cat") == c.get("cat")][:3]
+    mod = is_mod(c)
+    pool = MOD if mod else CP
+    rel = (same + [x for x in pool if x["id"] != c["id"] and x not in same and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"])[:3]
+    more = rel or [x for x in pool if x["id"] != c["id"] and x.get("cat") == c.get("cat")][:3]
     msg = 'Hello, I\'m interested in "%s" (Ref. %s) from the Nikouie premium collection. Could you send availability and pricing?' % (c["en"], c["ref"])
     story = "".join("<p>%s</p>" % e(p) for p in c.get("story") or [])
     gal = [g["v"] for g in (c.get("gal") or [])[1:]] or [d for d in (c.get("details") or []) if d]
@@ -439,11 +445,11 @@ def piece_page(c):
         prod["offers"] = {"@type": "Offer", "price": price_num(c), "priceCurrency": "USD", "url": SITE + c["_url"],
                           "availability": "https://schema.org/InStock", "seller": {"@id": SITE + "/#org"}}
     body = f"""<div class="in">
-    <div class="crumb"><a href="/">Home</a> / <a href="/{P_CARPETS}/">Isfahan Carpets</a> / {e(c['en'])}</div>
+    <div class="crumb"><a href="/">Home</a> / <a href="/{P_KILIMS if mod else P_CARPETS}/">{'Modern Rugs &amp; Others' if mod else 'Isfahan Carpets'}</a> / {e(c['en'])}</div>
     <div class="piece">
       <div class="stage"><a href="/#carpet-{c['id']}" style="display:contents" title="Open the photo gallery"><img src="{pic(c, 'view')}" alt="{e(c['en'])}, hand-knotted {e(kw)}, full view"{wh}></a></div>
       <div class="info">
-        <div style="display:grid;gap:10px"><span class="cap muted">{e(shop_of(c))} · {cat}</span>
+        <div style="display:grid;gap:10px"><span class="cap muted">{e("Modern" if is_mod(c) else shop_of(c))} · {cat}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(c['en'])}</h1>{nq(c, True)}
           <div class="ref"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></div></div>
         <div class="price"><span class="cap">{'Sold' if is_sold(c) else 'Price' if price_num(c) else 'Price on request'}</span>{'<div class="amount">' + price_txt(c) + '</div>' if price_num(c) and not is_sold(c) else ''}
@@ -455,10 +461,10 @@ def piece_page(c):
     {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">The story</span><h2 class="name">' + e(c['en']) + '</h2>' + (('<span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">' + e(c['nq']) + '</span>') if c.get('nq') else '') + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(c['mean']) + '</em>') if c.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
     {details}
   </div>
-  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{('Same master' if same else 'Same workshop') if rel else 'You may also like'}</span><h2>{('More by ' + e(mst) if same else 'More from ' + e(c['shop'])) if rel else 'More pieces'}</h2></div><a class="link" href="{m_url(mst) if mst else '/' + P_CARPETS + '/'}">{'All pieces by ' + e(mst) if mst else 'All Isfahan carpets'}</a></div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{('Same master' if same else 'Same workshop') if rel else 'You may also like'}</span><h2>{('More by ' + e(mst) if same else 'More from ' + e(c['shop'])) if rel else 'More pieces'}</h2></div><a class="link" href="{m_url(mst) if mst else '/' + (P_KILIMS if mod else P_CARPETS) + '/'}">{'All pieces by ' + e(mst) if mst else ('All modern rugs' if mod else 'All Isfahan carpets')}</a></div>
     <div class="grid">{''.join(card(x) for x in more)}</div></div></section>"""
-    page(c["_url"], title, short(desc, 160), body, "carpets", pic(c, "view"),
-         [prod, crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS), (c["en"], c["_url"])])], "product")
+    page(c["_url"], title, short(desc, 160), body, "kilims" if mod else "carpets", pic(c, "view"),
+         [prod, crumbs_ld([("Home", "/"), ("Modern Rugs & Others", "/%s/" % P_KILIMS) if mod else ("Isfahan Carpets", "/%s/" % P_CARPETS), (c["en"], c["_url"])])], "product")
 
 
 def item_page(n):
@@ -555,13 +561,13 @@ def build():
     people_pages()
     shop_line = ", ".join(top_shops[:5])
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The premium collection</span><h1>Isfahan carpets</h1>
-    <p class="lede">{len(C)} hand-knotted carpets and rugs from Isfahan's master workshops, each photographed and listed with its weaver, designer, size and knot count. Signed pieces from {e(shop_line)} and others, from contemporary work to antiques from the early 1900s.</p>
+    <p class="lede">{len(CP)} hand-knotted carpets and rugs from Isfahan's master workshops, each photographed and listed with its weaver, designer, size and knot count. Signed pieces from {e(shop_line)} and others, from contemporary work to antiques from the early 1900s.</p>
     <p class="muted" style="max-width:66ch">Prices are in US dollars; where none is shown, open the piece and send us its reference number on WhatsApp. To filter by workshop, colour or size, use the <a href="/#carpets">interactive collection</a>. New to Isfahan weaving? Read the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(C))}</div></div></section>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(CP))}</div></div></section>
   {band()}"""
-    page("/%s/" % P_CARPETS, "Isfahan Carpets: %d Signed, Hand-Knotted Pieces | %s" % (len(C), BRAND),
-         short("%d hand-knotted Isfahan carpets from the city's master workshops: %s. Silk, kork wool and pictorial pieces with weaver, size and knot count. Prices on request." % (len(C), ", ".join(top_shops[:3])), 160),
-         body, "carpets", lds=[list_ld("Isfahan carpets", "/%s/" % P_CARPETS, C), crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS)])])
+    page("/%s/" % P_CARPETS, "Isfahan Carpets: %d Signed, Hand-Knotted Pieces | %s" % (len(CP), BRAND),
+         short("%d hand-knotted Isfahan carpets from the city's master workshops: %s. Silk, kork wool and pictorial pieces with weaver, size and knot count. Prices on request." % (len(CP), ", ".join(top_shops[:3])), 160),
+         body, "carpets", lds=[list_ld("Isfahan carpets", "/%s/" % P_CARPETS, CP), crumbs_ld([("Home", "/"), ("Isfahan Carpets", "/%s/" % P_CARPETS)])])
 
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">Silk, pictorial and the finest knotting</span><h1>Luxury Persian carpets</h1>
     <p class="lede">The top of the collection: {len(LUX)} Isfahan pieces woven with silk, knotted as finely as {e(finest_txt)} per cm², or made as pictorial tableaux. Each is signed work from a named workshop, photographed as it is.</p>
@@ -573,13 +579,13 @@ def build():
          body, "carpets", lds=[list_ld("Luxury Persian carpets", "/%s/" % P_LUX, LUX), crumbs_ld([("Home", "/"), ("Luxury Persian Carpets", "/%s/" % P_LUX)])])
 
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">The collection</span><h1>Modern rugs &amp; others</h1>
-    <p class="lede">{len(N) - n_kil} hand-knotted rugs and {n_kil} flat-woven kilims for everyday floors, kept apart from the premium Isfahan pieces.</p>
-    <p class="muted" style="max-width:66ch">Size, origin and price on request: send us the reference number. Looking for signed Isfahan work? See the <a href="/{P_CARPETS}/">Isfahan carpets</a>.</p></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(ncard(n, k > 5) for k, n in enumerate(N))}</div></div></section>
+    <p class="lede">{str(len(MOD)) + ' modern hand-knotted rugs, ' if MOD else ''}{len(N) - n_kil} traditional hand-knotted rugs and {n_kil} flat-woven kilims, kept apart from the premium Isfahan pieces.</p>
+    <p class="muted" style="max-width:66ch">Where no size or price is shown, send us the reference number. Looking for signed Isfahan work? See the <a href="/{P_CARPETS}/">Isfahan carpets</a>.</p></div></div>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(MOD))}{''.join(ncard(n, k + len(MOD) > 5) for k, n in enumerate(N))}</div></div></section>
   {band()}"""
     page("/%s/" % P_KILIMS, "Persian Kilims & Hand-Knotted Rugs | %s" % BRAND,
          short("%d Persian kilims and hand-knotted rugs: flat-woven kilims and knotted rugs for everyday floors. Size and price on request from %s." % (len(N), BRAND), 160),
-         body, "kilims", lds=[list_ld("Persian kilims and rugs", "/%s/" % P_KILIMS, N), crumbs_ld([("Home", "/"), ("Modern Rugs & Others", "/%s/" % P_KILIMS)])])
+         body, "kilims", lds=[list_ld("Modern rugs, Persian rugs and kilims", "/%s/" % P_KILIMS, MOD + N), crumbs_ld([("Home", "/"), ("Modern Rugs & Others", "/%s/" % P_KILIMS)])])
 
     # guide (anatomy text comes from the site's own "The Rug" page)
     parts = re.findall(r'\{id:"\w+",bb:.*?en:"(.*?)",fa:.*?\n\s*txt:"(.*?)",\n', src, re.S)
@@ -661,8 +667,8 @@ def build():
         <div><h3>The whole floor</h3><p class="muted">From entry-level hand-knotted to wool-and-silk, full-silk and pictorial pieces, plus a modern line and kilims.</p></div>
         <div><h3>Simple ordering</h3><p class="muted">See available pieces and order over WhatsApp. We ship worldwide.</p></div></div>
   </div></div>
-  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">What we supply</span><h2>From the premium collection</h2></div><a class="link" href="/{P_CARPETS}/">All {len(C)} Isfahan carpets</a></div>
-    <div class="grid">{''.join(card(c) for c in C[:3])}</div></div></section>"""
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">What we supply</span><h2>From the premium collection</h2></div><a class="link" href="/{P_CARPETS}/">All {len(CP)} Isfahan carpets</a></div>
+    <div class="grid">{''.join(card(c) for c in CP[:3])}</div></div></section>"""
     page("/trade/", "Wholesale Persian & Isfahan Carpets for Retailers | %s" % BRAND,
          "Trade supply of hand-knotted Isfahan and Persian carpets for rug retailers, importers and interior designers. Direct from Isfahan's workshops, shipped worldwide.",
          body, "trade", lds=[crumbs_ld([("Home", "/"), ("Trade", "/trade/")])])
@@ -887,7 +893,7 @@ def extras():
 > Family carpet house from Isfahan, Iran, trading hand-knotted Isfahan carpets since the 1940s (third generation). Supplies signed Persian carpets from Isfahan's master workshops to retailers, interior designers and private buyers, with a contact in Toronto, Canada. Prices are on request.
 
 Key facts:
-- Collection: {len(C)} premium Isfahan carpets and rugs, plus {len(N) - n_kil} hand-knotted rugs and {n_kil} kilims. Every piece is photographed and has a reference number.
+- Collection: {len(CP)} premium Isfahan carpets and rugs, plus {len(MOD)} modern rugs, {len(N) - n_kil} hand-knotted rugs and {n_kil} kilims. Every piece is photographed and has a reference number.
 - Workshops represented: {", ".join(top_shops)}.
 - Finest knotting in the collection: {finest_txt} knots per cm². Periods run from contemporary to antiques from the early 1900s.
 - Sizes are given in centimetres. Prices are in US dollars where shown; for the rest, ask with the reference number. Sold pieces are marked Sold.
