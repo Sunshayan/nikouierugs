@@ -922,10 +922,12 @@ function heritage(){
     <p class="muted" style="margin-top:20px;font-size:.9rem">Older pieces in the collection, from about 90 to 120 years old.</p></div></section>${band()}`;
 }
 function trade(pre){
-  return `<div class="in pagehead fade"><div class="two">
-    <div style="display:grid;gap:22px"><div class="head" style="margin:0"><span class="cap muted">Trade</span><h1>For retailers and designers</h1></div>
-      <p class="lede">We supply hand-knotted Persian carpets, nearly all from Isfahan, to rug retailers and interior designers.</p>
-      <div class="points" style="grid-template-columns:minmax(0,1fr)">
+  return `<div class="in pagehead fade"><div style="display:grid;gap:22px"><div class="head" style="margin:0"><span class="cap muted">Trade</span><h1>For retailers and designers</h1></div>
+      <p class="lede" style="max-width:60ch">We supply hand-knotted Persian carpets, nearly all from Isfahan, to rug retailers and interior designers.</p></div></div>
+  <section style="border-block:1px solid var(--line);padding-block:clamp(40px,5vw,72px)"><div class="in"><div class="cat"><a class="catcover" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener"><img src="/img/catalogue-one-cover.webp" alt="Cover of the Nikouie Fine Rugs catalogue, Catalogue One" width="640" height="828" loading="lazy"></a><div style="display:grid;gap:18px;justify-items:start"><span class="cap muted">Catalogue One</span><h2>The catalogue</h2><p class="lede muted" style="max-width:46ch">A first selection from the house: 46 Premium Carpets of Isfahan and five Modern pieces, each with its size, design, weaver and knot count.</p><a class="btn" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">View the catalogue</a><span class="muted" style="font-size:.8rem;letter-spacing:.08em">PDF · 46 pages · 17 MB</span></div></div></div></section>
+  <div class="in fade" style="padding-block:clamp(40px,6vw,80px)"><div class="two">
+    <div style="display:grid;gap:22px">
+      <div class="points" style="grid-template-columns:minmax(0,1fr);border-top:0;padding-top:0">
         <div><h3>Direct from Isfahan</h3><p class="muted">Sourced from the city's master workshops, with weaver, designer and knot count recorded for each piece.</p></div>
         <div><h3>The whole floor</h3><p class="muted">From entry-level hand-knotted to wool-and-silk, full-silk and pictorial pieces, plus a modern line and kilims.</p></div>
         <div><h3>Simple ordering</h3><p class="muted">See available pieces and order over WhatsApp. We ship worldwide.</p></div></div></div>
@@ -940,8 +942,7 @@ function trade(pre){
       <label class="full" for="t-msg">Message<textarea id="t-msg" name="msg">${pre?`I'd like availability and trade pricing for Ref. ${esc(pre)}.`:""}</textarea></label>
       <div class="full"><button class="btn" type="submit">Prepare my enquiry</button></div>
       <div class="sent" id="sent" hidden></div>
-    </form></div></div>
-  <section style="border-top:1px solid var(--line)"><div class="in"><div class="cat"><a class="catcover" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener"><img src="/img/catalogue-one-cover.webp" alt="Cover of the Nikouie Fine Rugs catalogue, Catalogue One" width="640" height="828" loading="lazy"></a><div style="display:grid;gap:18px;justify-items:start"><span class="cap muted">Catalogue One</span><h2>The catalogue</h2><p class="lede muted" style="max-width:46ch">A first selection from the house: 46 Premium Carpets of Isfahan and five Modern pieces, each with its size, design, weaver and knot count.</p><a class="btn" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">View the catalogue</a><span class="muted" style="font-size:.8rem;letter-spacing:.08em">PDF · 46 pages · 17 MB</span></div></div></div></section>`;
+    </form></div></div>`;
 }
 function contact(){
   return `<div class="in pagehead fade"><div class="two">
