@@ -532,7 +532,7 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
         <li><a href="mailto:info@nikouierugs.com">Email</a></li>
         <li><a href="https://www.instagram.com/houseofisfahancarpet/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
     </div>
-    <div class="small"><span>© Nikouie Fine Rugs · Isfahan, Iran · Toronto, Canada</span><span>Every piece hand-knotted. Photographs show the actual carpet.</span><span><a href="#login" id="nkStaff" style="opacity:.55">Staff</a></span></div>
+    <div class="small"><span>© Nikouie Fine Rugs · Isfahan, Iran · Toronto, Canada</span><span>Every piece hand-knotted. Photographs show the actual carpet.</span><span><a href="#" id="nkLite" style="opacity:.55"></a> · <a href="#login" id="nkStaff" style="opacity:.55">Staff</a></span></div>
   </div>
 </footer>
 
@@ -551,6 +551,20 @@ const ageLabel=a=>{const t=String(a||"").trim();if(!t)return t;
   if(/c\.\s*\d{4}s|century|era\b|antique|\b(1[5-9]\d\d|20\d\d)\b/i.test(t))return t;
   const m=t.match(/\d+/);if(!m)return t;const n=+m[0];if(n<=5)return"Contemporary";
   return(n>=100?"Antique · ":"")+"c. "+Math.floor((2026-n)/10)*10+"s"};
+/* Light photos, only for a weak connection. Everyone else gets the normal files, untouched.
+   LITE is on when: the visitor chose it (footer link, or ?photos=light / ?photos=full), the browser reports data-saver or a slow link,
+   the device clock is set to Iran, or this page itself took long to start arriving. Light copies live in img/s/ (tools/make_small.py). */
+const LITE=(()=>{let ls=null,ss=null;try{ls=localStorage;ss=sessionStorage}catch(_){}
+  try{const q=new URLSearchParams(location.search).get("photos");if(ls&&(q==="light"||q==="full"))ls.setItem("nk_lite",q==="light"?"1":"0");
+    const f=ls&&ls.getItem("nk_lite");if(f==="1")return true;if(f==="0")return false;if(ss&&ss.getItem("nk_slow")==="1")return true}catch(_){}
+  let slow=false;
+  try{const c=navigator.connection||{};slow=!!c.saveData||/(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType||"")||(c.downlink>0&&c.downlink<1)}catch(_){}
+  try{slow=slow||Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Tehran"}catch(_){}
+  try{const n=performance.getEntriesByType("navigation")[0];slow=slow||!!(n&&n.requestStart>0&&n.responseStart-n.requestStart>1500)}catch(_){}
+  try{if(slow&&ss)ss.setItem("nk_slow","1")}catch(_){}
+  return slow})();
+const sm=p=>LITE?String(p).replace(/^img\//,"img/s/"):p;
+const smFb=LITE?` onerror="this.onerror=null;this.src=this.src.replace('/img/s/','/img/')"`:"";   /* a new carpet may have no light copy yet */
 const img=(c,k)=>c.lo?`img/${c.id}-list.webp`:`img/${c.id}-${k}.${k==="full"?"jpg":"webp"}`;
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const cmSize=t=>{t=String(t||"");return /\d\s*m\b/.test(t)&&!/cm/.test(t)?t.replace(/\d+(?:[.,]\d+)?/g,x=>String(Math.round(parseFloat(x.replace(",","."))*100))).replace(/(\d)\s*m\b/g,"$1 cm"):t};
@@ -578,7 +592,7 @@ function card(c){
   if(c.gal&&c.gal.length){
     const g=c.gal;
     return `<a class="card" href="#carpet-${c.id}">
-    <div class="well gal" data-id="${c.id}" data-i="0"><img src="${g[0].l}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">
+    <div class="well gal" data-id="${c.id}" data-i="0"><img src="${sm(g[0].l)}"${smFb} alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">
       <button class="garr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button>
       <button class="garr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button>
       <div class="gdots">${g.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>
@@ -587,7 +601,7 @@ function card(c){
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
   }
   return `<a class="card" href="#carpet-${c.id}">
-    <div class="well"><img src="${img(c,"list")}" width="${c.w}" height="${c.h}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy"></div>
+    <div class="well"><img src="${sm(img(c,"list"))}"${smFb} width="${c.w}" height="${c.h}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy"></div>
     <div class="meta"><span class="cap shop">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
       <h3 class="name">${esc(c.en)}</h3>${namesBlock(c)}
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
@@ -595,7 +609,7 @@ function card(c){
 
 function ncard(n){
   return `<a class="card" href="#item-${n.id}">
-    <div class="well"><img src="${img(n,"list")}" width="${n.w}" height="${n.h}" alt="${esc(n.en)}, reference ${n.ref}" loading="lazy"></div>
+    <div class="well"><img src="${sm(img(n,"list"))}"${smFb} width="${n.w}" height="${n.h}" alt="${esc(n.en)}, reference ${n.ref}" loading="lazy"></div>
     <div class="meta"><span class="cap shop">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
       <h3 class="name">${esc(n.en)}</h3>${namesBlock(n)}</div></a>`;
 
@@ -632,7 +646,7 @@ function item(n){
   return `<div class="in fade">
     <div class="crumb"><a href="#home">Home</a> / <a href="#${n.kind==="Kilim"?"kilims":"collection"}">Modern Rugs &amp; Others</a> / ${esc(n.en)}</div>
     <div class="piece">
-      <div class="stage"><img id="mainimg" src="${img(n,"view")}" alt="${esc(n.en)}, full view" width="${n.w}" height="${n.h}"><button class="inspect" id="inspect">Inspect full resolution</button></div>
+      <div class="stage"><img id="mainimg" src="${img(n,LITE?"list":"view")}" alt="${esc(n.en)}, full view" width="${n.w}" height="${n.h}"><button class="inspect" id="inspect">Inspect full resolution</button></div>
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(n.en)}</h1>${namesBlock(n,1)}</div>
@@ -743,7 +757,7 @@ function home(){const C=PC();
   const top=Object.entries(shops).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const silk=C.filter(c=>/silk/i.test(c.material)).length;
   return `
-  <section class="hero"><picture><source media="(max-width:760px)" srcset="img/hero-fold-m.webp"><img src="img/hero-fold.webp" alt="Front and back of a hand-knotted Isfahan carpet, folded to show the knots"></picture>
+  <section class="hero"><picture><source media="(max-width:760px)" srcset="${sm("img/hero-fold-m.webp")}"><img src="${sm("img/hero-fold.webp")}" alt="Front and back of a hand-knotted Isfahan carpet, folded to show the knots"></picture>
     <div class="veil"></div>
     <div class="copy"><div class="in"><span class="nq" lang="fa">اصفهان، نصفِ جهان</span><h1>Isfahan carpets, from the source</h1>
       <a class="btn" href="#carpets">View the collection</a></div></div></section>
@@ -758,7 +772,7 @@ function home(){const C=PC();
     <ul>${top.map(([s,n])=>MPAGE[s]?`<li><a class="mk-link" href="${MPAGE[s]}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
 
   <section class="spot"><div class="in spot-grid">
-    <a class="spot-img" href="#carpets"><img src="img/spot-goldfish.webp" alt="A hand-knotted Isfahan carpet with goldfish swimming across a turquoise tiled field" loading="lazy"></a>
+    <a class="spot-img" href="#carpets"><img src="${sm("img/spot-goldfish.webp")}" alt="A hand-knotted Isfahan carpet with goldfish swimming across a turquoise tiled field" loading="lazy"></a>
     <div class="spot-copy"><span class="cap muted">The spotlight</span><h2>Premium Carpets</h2>
       <p class="lede">Signed pieces from Isfahan's master workshops: Seirafian, Dardashti, Haghighi, Mahdiee and Shahabpour. Silk-on-silk, pictorial tableaux and antique pieces dating back to the early 1900s, each with its weaver, designer and knot count recorded.</p>
       <dl class="spot-facts"><div><dt class="cap muted">Finest</dt><dd>14 × 14 knots per cm²</dd></div><div><dt class="cap muted">Oldest</dt><dd>About 120 years</dd></div><div><dt class="cap muted">Pieces</dt><dd>${C.length}, every one photographed</dd></div></dl>
@@ -766,7 +780,7 @@ function home(){const C=PC();
   </div></section>
   <section class="also"><div class="in also-row">
     <div style="display:grid;gap:6px"><span class="cap muted">Also available</span><h3>Modern rugs &amp; others</h3><p class="muted">Hand-knotted rugs and flat-woven kilims, kept in a separate collection.</p></div>
-    <div class="also-thumbs">${["n9911","n9925","n9940","n9947"].map(id=>`<a href="#item-${id}"><img src="${img(nById[id],"list")}" alt="${esc(nById[id].en)}" loading="lazy"></a>`).join("")}</div>
+    <div class="also-thumbs">${["n9911","n9925","n9940","n9947"].map(id=>`<a href="#item-${id}"><img src="${sm(img(nById[id],"list"))}"${smFb} alt="${esc(nById[id].en)}" loading="lazy"></a>`).join("")}</div>
     <a class="link" href="#collection">Modern rugs &amp; others</a>
   </div></section>
   ${family(true)}
@@ -830,7 +844,7 @@ function piece(c){
   return `<div class="in fade">
     <div class="crumb"><a href="#home">Home</a> / <a href="#${mod?"collection":"carpets"}">${mod?"Modern Rugs &amp; Others":"Premium Carpets"}</a> / ${esc(c.en)}</div>
     <div class="piece">
-      <div class="stage${c.gal?" gal":""}"><img id="mainimg" src="${c.gal?c.gal[0].v:img(c,"view")}" alt="${esc(c.en)}, full view"${c.gal?"":` width="${c.w}" height="${c.h}"`}>
+      <div class="stage${c.gal?" gal":""}"><img id="mainimg" src="${c.gal?c.gal[0][LITE?"l":"v"]:img(c,LITE?"list":"view")}" alt="${esc(c.en)}, full view"${c.gal?"":` width="${c.w}" height="${c.h}"`}>
         ${c.gal&&c.gal.length>1?`<button class="parr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button><button class="parr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button><div class="gdots">${c.gal.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div>`:""}
         <button class="inspect" id="inspect">Inspect full resolution</button></div>
       <div class="info">
@@ -1033,7 +1047,7 @@ app.addEventListener("click",e=>{
   const w=b.closest(".well.gal"),c=byId[w.dataset.id];if(!c||!c.gal)return;
   const n=c.gal.length;let i=(+w.dataset.i||0)+(b.classList.contains("r")?1:-1);i=(i+n)%n;w.dataset.i=i;
   const im=w.querySelector("img");im.classList.add("swap");
-  const nx=new Image();nx.onload=()=>{im.src=nx.src;requestAnimationFrame(()=>im.classList.remove("swap"))};nx.src=c.gal[i].l;
+  const nx=new Image();nx.onload=()=>{im.src=nx.src;requestAnimationFrame(()=>im.classList.remove("swap"))};nx.onerror=()=>{nx.onerror=null;nx.src=c.gal[i].l};nx.src=sm(c.gal[i].l);
   w.querySelectorAll(".gdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
 },true);
 app.addEventListener("keydown",e=>{
@@ -1174,14 +1188,14 @@ function route(){navDepth++;
   if(h==="carpets"){renderGrid();
     (function(){const v=app.querySelector(".vhead .vbg");if(!v)return;
       const c=navigator.connection||{};
-      if(c.saveData||/(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType||"")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      if(LITE||c.saveData||/(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType||"")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
       v.addEventListener("playing",()=>v.closest(".vhead").classList.add("live"),{once:true});
       v.src="img/lux-bg.mp4";v.preload="auto";v.play().catch(()=>{})})();
     app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{if(s.id==="f-per"){PERC=+s.value;try{localStorage.setItem("nk_per",PERC)}catch(_){}}else F[s.dataset.k]=s.value;PG.c=1;renderGrid()});
     document.getElementById("clear").onclick=clearF;document.getElementById("clear2").onclick=clearF}
   if(c){app.querySelectorAll(".dslot.has").forEach(b=>b.onclick=()=>inspect(c,c.details[+b.dataset.d]));let gi=0;const go=()=>inspect(c,c.gal?c.gal[gi].f:undefined);document.getElementById("inspect").onclick=go;document.getElementById("mainimg").onclick=go;
     if(c.gal&&c.gal.length>1){const st=app.querySelector(".stage"),im=document.getElementById("mainimg"),n=c.gal.length;
-      const step=d=>{gi=(gi+d+n)%n;const want=gi;im.classList.add("swap");const nx=new Image();nx.onload=()=>{if(want!==gi)return;im.src=nx.src;im.classList.remove("swap")};nx.src=c.gal[gi].v;
+      const step=d=>{gi=(gi+d+n)%n;const want=gi;im.classList.add("swap");const nx=new Image();nx.onload=()=>{if(want!==gi)return;im.src=nx.src;im.classList.remove("swap")};nx.src=c.gal[gi][LITE?"l":"v"];
         st.querySelectorAll(".gdots i").forEach((d2,k)=>d2.classList.toggle("on",k===gi))};
       st.querySelector(".parr.l").onclick=e=>{e.stopPropagation();step(-1)};st.querySelector(".parr.r").onclick=e=>{e.stopPropagation();step(1)};
       let tx=null,ty=0;st.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
@@ -1250,6 +1264,7 @@ function runSearch(q){
 function setHH(){document.documentElement.style.setProperty("--hh",document.getElementById("hdr").offsetHeight+"px")}
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
+{const a=document.getElementById("nkLite");if(a){a.textContent=LITE?"Light photos on · show full quality":"Slow connection? Use light photos";a.onclick=e=>{e.preventDefault();try{localStorage.setItem("nk_lite",LITE?"0":"1")}catch(_){}location.reload()}}}
 </script>
 <script src="nk-admin.js?v=34"></script>
 
