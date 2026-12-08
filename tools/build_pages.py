@@ -301,7 +301,7 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
       <div><a href="/" aria-label="{BRAND}, home"><img src="/img/logo-ink.png" alt="{BRAND}" width="495" height="520" style="width:132px;height:auto"></a>
         <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
       <div><h4>Collection</h4><ul><li><a href="/{P_CARPETS}/">Isfahan carpets</a></li><li><a href="/{P_SEI}/">Seirafian carpets</a></li><li><a href="/masters/">The masters</a></li><li><a href="/{P_LUX}/">Luxury Persian carpets</a></li><li><a href="/{P_KILIMS}/">Modern rugs &amp; others</a></li><li><a href="/{P_GUIDE}/">Isfahan carpet guide</a></li></ul></div>
-      <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="/trade/">Trade</a></li><li><a href="/#contact">Contact</a></li></ul></div>
+      <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="/trade/">Trade</a></li><li><a href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">Catalogue</a></li><li><a href="/#contact">Contact</a></li></ul></div>
       <div><h4>Reach us</h4><ul>
         <li><a href="tel:+{WA}">Phone</a></li>
         <li><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a></li>
@@ -668,7 +668,8 @@ def build():
         <div><h3>Simple ordering</h3><p class="muted">See available pieces and order over WhatsApp. We ship worldwide.</p></div></div>
   </div></div>
   <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">What we supply</span><h2>From the premium collection</h2></div><a class="link" href="/{P_CARPETS}/">All {len(CP)} Isfahan carpets</a></div>
-    <div class="grid">{''.join(card(c) for c in CP[:3])}</div></div></section>"""
+    <div class="grid">{''.join(card(c) for c in CP[:3])}</div></div></section>
+  <section style="border-top:1px solid var(--line)"><div class="in"><div class="cat"><a class="catcover" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener"><img src="/img/catalogue-one-cover.webp" alt="Cover of the Nikouie Fine Rugs catalogue, Catalogue One" width="640" height="828" loading="lazy"></a><div style="display:grid;gap:18px;justify-items:start"><span class="cap muted">Catalogue One</span><h2>The catalogue</h2><p class="lede muted" style="max-width:46ch">A first selection from the house: 46 Premium Carpets of Isfahan and five Modern pieces, each with its size, design, weaver and knot count.</p><a class="btn" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">View the catalogue</a><span class="muted" style="font-size:.8rem;letter-spacing:.08em">PDF · 46 pages · 17 MB</span></div></div></div></section>"""
     page("/trade/", "Wholesale Persian & Isfahan Carpets for Retailers | %s" % BRAND,
          "Trade supply of hand-knotted Isfahan and Persian carpets for rug retailers, importers and interior designers. Direct from Isfahan's workshops, shipped worldwide.",
          body, "trade", lds=[crumbs_ld([("Home", "/"), ("Trade", "/trade/")])])
@@ -913,6 +914,7 @@ Key facts:
 
 ## Trade
 - [Trade]({SITE}/trade/): wholesale supply for rug retailers, importers and interior designers.
+- [Catalogue One (PDF)]({SITE}/catalogue/nikouie-fine-rugs-catalogue-one.pdf): 46 Premium Isfahan carpets and five Modern pieces with size, design, weaver and knot count; 46 pages.
 
 ## Questions and answers
 """ + "\n".join("### %s\n%s\n" % (q, a) for q, a in FAQ) + "\n## Premium pieces\n" + "\n".join(
