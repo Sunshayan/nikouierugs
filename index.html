@@ -838,6 +838,19 @@ function renderGrid(){const C=PC();
 }
 function clearF(){F.cat=F.colour=F.shop=F.size="";PG.c=1;document.querySelectorAll(".tools select[data-k]").forEach(s=>{if(s.dataset.k!=="sort")s.value=""});renderGrid()}
 
+/* AR (augmented reality) "View in your room". Test: only the carpets listed here. id:[width cm, length cm] = the size the model in ar/<id>.glb and ar/<id>.usdz was built at (tools/make_ar.py). */
+const AR={"0403":[270,350]};
+function arOpen(c){
+  const note=document.getElementById("arnote"),ua=navigator.userAgent,base=location.origin+"/ar/"+c.id;
+  const say=h=>{if(note)note.innerHTML=h};
+  if(/Instagram|FBAN|FBAV|Line\//.test(ua)){say("<b>This does not work inside the Instagram or Facebook browser.</b> Tap the ··· menu, choose “Open in browser”, then tap View in your room again.");return}
+  const a=document.createElement("a");
+  if(a.relList&&a.relList.supports&&a.relList.supports("ar")){ /* iPhone and iPad: AR Quick Look, scaling locked to true size */
+    a.rel="ar";a.href=base+".usdz#allowsContentScaling=0";a.appendChild(document.createElement("img"));a.click();return}
+  if(/Android/i.test(ua)){ /* Android: Google Scene Viewer, fixed size */
+    location.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(base+".glb")+"&mode=ar_preferred&resizable=false&title="+encodeURIComponent(c.en)+"#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(location.origin+"/#carpet-"+c.id)+";end;";return}
+  say(`<span style="display:flex;gap:14px;align-items:center"><img src="ar/${c.id}-qr.png" alt="QR code for this page" width="96" height="96" style="flex:none;border:1px solid var(--line)"><span>This works on a phone or tablet. Point your phone camera at the code, open the page, then tap <b>View in your room</b>.</span></span>`);
+}
 function piece(c){
   const mod=isMod(c),C=mod?MC():PC();
   const rel=C.filter(x=>x.id!==c.id&&x.shop===c.shop&&c.shop!=="Unrecorded").slice(0,3);
@@ -856,7 +869,8 @@ function piece(c){
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(c.en)}</h1>${namesBlock(c,1)}
           <div class="ref"><span>${sizeLine(c)}</span></div></div>
         <div class="price"><span class="cap">${isSold(c)?"Sold":priceNum(c)?"Price":"Price on request"}</span>${priceNum(c)&&!isSold(c)?`<div class="amount">${priceTxt(c)}</div>`:""}
-          <div class="row">${selBtn("c",c.id)}<a class="btn ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
+          <div class="row">${selBtn("c",c.id)}<a class="btn ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a>${AR[c.id]&&!isSold(c)?`<button class="btn ghost" type="button" id="arbtn">View in your room</button>`:""}</div>
+          ${AR[c.id]&&!isSold(c)?`<p id="arnote" class="contact-line" style="margin:0">See this carpet on your own floor at its true size, through your phone camera.</p>`:""}
           <p class="goreq" data-goreq="${selId("c",c.id)}"${inSel("c",c.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
           <p class="contact-line">WhatsApp <a href="https://wa.me/16479759643" target="_blank" rel="noopener"><b>+1 647 975 9643</b></a> · Email <a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a></p></div>
         <dl class="specs">
@@ -1199,7 +1213,7 @@ function route(){navDepth++;
       v.src="img/lux-bg.mp4";v.preload="auto";v.play().catch(()=>{})})();
     app.querySelectorAll(".tools select").forEach(s=>s.onchange=()=>{if(s.id==="f-per"){PERC=+s.value;try{localStorage.setItem("nk_per",PERC)}catch(_){}}else F[s.dataset.k]=s.value;PG.c=1;renderGrid()});
     document.getElementById("clear").onclick=clearF;document.getElementById("clear2").onclick=clearF}
-  if(c){app.querySelectorAll(".dslot.has").forEach(b=>b.onclick=()=>inspect(c,c.details[+b.dataset.d]));let gi=0;const go=()=>inspect(c,c.gal?c.gal[gi].f:undefined);document.getElementById("inspect").onclick=go;document.getElementById("mainimg").onclick=go;
+  if(c){app.querySelectorAll(".dslot.has").forEach(b=>b.onclick=()=>inspect(c,c.details[+b.dataset.d]));let gi=0;const go=()=>inspect(c,c.gal?c.gal[gi].f:undefined);document.getElementById("inspect").onclick=go;document.getElementById("mainimg").onclick=go;{const ab=document.getElementById("arbtn");if(ab)ab.onclick=()=>arOpen(c)}
     if(c.gal&&c.gal.length>1){const st=app.querySelector(".stage"),im=document.getElementById("mainimg"),n=c.gal.length;
       const step=d=>{gi=(gi+d+n)%n;const want=gi;im.classList.add("swap");const nx=new Image();nx.onload=()=>{if(want!==gi)return;im.src=nx.src;im.classList.remove("swap")};nx.src=c.gal[gi][LITE?"l":"v"];
         st.querySelectorAll(".gdots i").forEach((d2,k)=>d2.classList.toggle("on",k===gi))};
