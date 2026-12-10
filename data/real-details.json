@@ -1,5 +1,5 @@
 {
- "note": "Real detail photos sent by Shayan (5 and 7 Dec 2026). When the carpet is published, use these in its gallery in place of the Higgsfield detail shots.",
+ "note": "Real detail photos sent by Shayan (5 and 7 Dec 2026). When the carpet is published, use these in its gallery in place of the Higgsfield detail shots. 10 Dec 2026: angle photos of s7001-s7041 (WhatsApp batch) added the same way.",
  "items": {
   "sw05": [
    "img/sw05-real1.jpg",
@@ -13,6 +13,74 @@
    "img/s9950-real2.jpg",
    "img/s9950-real3.jpg",
    "img/s9950-real4.jpg"
+  ],
+  "s7001": [
+   "img/s7001-real1.jpg"
+  ],
+  "s7032": [
+   "img/s7032-real1.jpg",
+   "img/s7032-real2.jpg",
+   "img/s7032-real3.jpg",
+   "img/s7032-real4.jpg",
+   "img/s7032-real5.jpg",
+   "img/s7032-real6.jpg",
+   "img/s7032-real7.jpg",
+   "img/s7032-real8.jpg",
+   "img/s7032-real9.jpg",
+   "img/s7032-real10.jpg",
+   "img/s7032-real11.jpg",
+   "img/s7032-real12.jpg"
+  ],
+  "s7033": [
+   "img/s7033-real1.jpg",
+   "img/s7033-real2.jpg"
+  ],
+  "s7037": [
+   "img/s7037-real1.jpg",
+   "img/s7037-real2.jpg",
+   "img/s7037-real3.jpg",
+   "img/s7037-real4.jpg",
+   "img/s7037-real5.jpg",
+   "img/s7037-real6.jpg",
+   "img/s7037-real7.jpg"
+  ],
+  "s7038": [
+   "img/s7038-real1.jpg",
+   "img/s7038-real2.jpg",
+   "img/s7038-real3.jpg",
+   "img/s7038-real4.jpg",
+   "img/s7038-real5.jpg",
+   "img/s7038-real6.jpg"
+  ],
+  "s7039": [
+   "img/s7039-real1.jpg",
+   "img/s7039-real2.jpg",
+   "img/s7039-real3.jpg",
+   "img/s7039-real4.jpg",
+   "img/s7039-real5.jpg",
+   "img/s7039-real6.jpg"
+  ],
+  "s7040": [
+   "img/s7040-real1.jpg",
+   "img/s7040-real2.jpg",
+   "img/s7040-real3.jpg",
+   "img/s7040-real4.jpg",
+   "img/s7040-real5.jpg",
+   "img/s7040-real6.jpg",
+   "img/s7040-real7.jpg",
+   "img/s7040-real8.jpg",
+   "img/s7040-real9.jpg",
+   "img/s7040-real10.jpg",
+   "img/s7040-real11.jpg"
+  ],
+  "s7041": [
+   "img/s7041-real1.jpg",
+   "img/s7041-real2.jpg",
+   "img/s7041-real3.jpg",
+   "img/s7041-real4.jpg",
+   "img/s7041-real5.jpg",
+   "img/s7041-real6.jpg",
+   "img/s7041-real7.jpg"
   ]
  }
 }
