@@ -162,7 +162,7 @@ def fetch_gsc(key_json):
 
 
 def main():
-    password = os.environ.get("STAFF_PASSWORD") or ""
+    password = (os.environ.get("STAFF_PASSWORD") or "").strip("\r\n")   # a stray Enter after the password is not part of it
     if not password:
         sys.exit("STAFF_PASSWORD is not set: nothing can be encrypted, so nothing was written.")
     key = derive_key(password)
@@ -180,7 +180,7 @@ def main():
     failed = 0
     for name, env, fn in (("cf", "CLOUDFLARE_API_TOKEN", lambda s: fetch_cloudflare(s, old.get("cf") or {})),
                           ("gsc", "GSC_SERVICE_ACCOUNT", fetch_gsc)):
-        secret = os.environ.get(env) or ""
+        secret = (os.environ.get(env) or "").strip()
         keep = {k: v for k, v in (old.get(name) or {}).items() if k not in ("err", "at")}
         if not secret:
             new[name] = dict(keep, err="not connected")
