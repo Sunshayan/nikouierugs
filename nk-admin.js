@@ -317,10 +317,10 @@ const CSS=`
 .nka-btn.sm{padding:5px 12px;font-size:.85rem}.nka-btn.rm{background:none;color:#9a2f22;border-color:#9a2f22}.nka-btn.rm.sure{background:#9a2f22;color:#fff}
 .nka-h2{margin:28px 0 10px;font-size:1.1rem}
 .nks-win{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.nks-win button{font:inherit;padding:7px 14px;border:1px solid #0D593E;border-radius:4px;background:#fff;color:#0D593E;cursor:pointer}.nks-win button[aria-pressed=true]{background:#0D593E;color:#fff}
-.nks .nka-h2{margin-top:34px;font-size:1.25rem}.nks .nka-h2 small{font-size:.75rem;font-weight:400;opacity:.6;margin-inline-start:8px;direction:ltr;display:inline-block}
+.nks .nka-h2{margin-top:34px;font-size:1.25rem}.nks .nka-h2 small{font-size:.75rem;font-weight:400;opacity:.6;margin-inline-start:8px}.nks,.nks .sub,.nks li,.nks p{text-align:left}
 .nks-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 18px}
 .nks-cards>div{border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:14px 16px;background:rgba(255,255,255,.6);display:grid;gap:2px}
-.nks-cards b{font-size:1.9rem;font-weight:600;color:#0D593E;line-height:1.3}.nks-cards span{font-size:.95rem}.nks-cards small{font-size:.72rem;opacity:.6;letter-spacing:.04em}
+.nks-cards b{font-size:1.9rem;font-weight:600;color:#0D593E;line-height:1.3}.nks-cards span{font-size:.95rem}
 .nks-bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid rgba(0,0,0,.2);padding-top:6px}
 .nks-bars i{flex:1 1 0;min-width:1px;background:#0D593E;border-radius:2px 2px 0 0;opacity:.85}.nks-bars i:hover{opacity:1}
 .nks-axis{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;opacity:.7;margin:4px 0 20px}
@@ -391,64 +391,63 @@ async function loadStats(){STATSST="load";
   try{const r=await fetch("data/stats.enc?t="+Date.now(),{cache:"no-store"});
     if(r.status===404){STATSST="none";return}
     if(!r.ok)throw 0;STATS=await decrypt(KEY,await r.text());STATSST="ok"}catch(_){STATSST="err"}}
-const fnum=n=>Number(n||0).toLocaleString("fa-IR");
-const fdec=n=>Number(n||0).toLocaleString("fa-IR",{maximumFractionDigits:1});
+const fnum=n=>Number(n||0).toLocaleString("en-US");
+const fdec=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:1});
 let RGN=null;
-const cname=c=>{c=String(c||"");if(!/^[A-Z]{2}$/.test(c))return c||"نامشخص";
-  try{RGN=RGN||new Intl.DisplayNames(["fa"],{type:"region"});return RGN.of(c)||c}catch(_){return c}};
-const DEVFA={desktop:"کامپیوتر",mobile:"موبایل",tablet:"تبلت"};
-const dname=d=>DEVFA[String(d||"").toLowerCase()]||d||"نامشخص";
+const cname=c=>{c=String(c||"");if(!/^[A-Z]{2}$/.test(c))return c||"Unknown";
+  try{RGN=RGN||new Intl.DisplayNames(["en"],{type:"region"});return RGN.of(c)||c}catch(_){return c}};
+const dname=d=>{d=String(d||"").toLowerCase();return d?d[0].toUpperCase()+d.slice(1):"Unknown"};
 const dayAdd=(d,n)=>{const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-const dayFa=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fa-IR",{month:"short",day:"numeric"});
+const dayFa=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{month:"short",day:"numeric"});
 function statDays(days,win){const ks=Object.keys(days||{}).sort();if(!ks.length||win==="all")return ks;
   const from=dayAdd(new Date().toISOString().slice(0,10),-(+win));return ks.filter(k=>k>from)}
 /* bars: one per day, tallest = busiest day */
 function statBars(ks,val,unit){if(!ks.length)return"";const mx=Math.max(1,...ks.map(val));
-  return `<div class="nks-bars" dir="ltr">${ks.map(k=>`<i style="height:${Math.max(2,Math.round(val(k)/mx*100))}%" title="${esc(dayFa(k))}: ${fnum(val(k))} ${unit}"></i>`).join("")}</div>
-  <div class="nks-axis" dir="ltr"><span>${esc(dayFa(ks[0]))}</span><span>بیشترین در یک روز: ${fnum(mx)}</span><span>${esc(dayFa(ks[ks.length-1]))}</span></div>`}
+  return `<div class="nks-bars">${ks.map(k=>`<i style="height:${Math.max(2,Math.round(val(k)/mx*100))}%" title="${esc(dayFa(k))}: ${fnum(val(k))} ${unit}"></i>`).join("")}</div>
+  <div class="nks-axis"><span>${esc(dayFa(ks[0]))}</span><span>Busiest day: ${fnum(mx)} ${unit}</span><span>${esc(dayFa(ks[ks.length-1]))}</span></div>`}
 function statTable(title,head,rows,empty){
-  return `<div class="nks-box"><h4>${title}</h4>${rows.length?`<table class="nks-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?"":' class="k"'}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="nks-none">${empty||"هنوز چیزی ثبت نشده."}</p>`}</div>`}
-const statErr=(o,what)=>!o||o.err==="not connected"?`<p class="nks-warn">${what} هنوز وصل نشده است.</p>`:o.err?`<p class="nks-warn">آخرین به‌روزرسانیِ ${what} انجام نشد؛ عددها مال دفعهٔ قبل است. <span dir="ltr">${esc(o.err)}</span></p>`:"";
-const ltr=t=>`<span dir="ltr">${esc(t)}</span>`;
-const pageLink=p=>`<a href="${esc(p)}" target="_blank" rel="noopener" dir="ltr">${esc(decodeURI(p).length>46?decodeURI(p).slice(0,45)+"…":decodeURI(p))}</a>`;
+  return `<div class="nks-box"><h4>${title}</h4>${rows.length?`<table class="nks-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?"":' class="k"'}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="nks-none">${empty||"Nothing recorded yet."}</p>`}</div>`}
+const statErr=(o,what)=>!o||o.err==="not connected"?`<p class="nks-warn">${what} is not connected yet.</p>`:o.err?`<p class="nks-warn">The last ${what} update failed, so these are the previous numbers. ${esc(o.err)}</p>`:"";
+const ltr=t=>`<span dir="auto">${esc(t)}</span>`;
+const pageLink=p=>`<a href="${esc(p)}" target="_blank" rel="noopener">${esc(decodeURI(p).length>46?decodeURI(p).slice(0,45)+"…":decodeURI(p))}</a>`;
 function statsCf(cf){const ks=statDays(cf&&cf.days,SWIN),days=(cf&&cf.days)||{};
   if(!ks.length)return"";
   const sum={c:{},p:{},r:{},d:{}};let v=0,n=0;
   ks.forEach(k=>{const d=days[k];v+=d.v||0;n+=d.n||0;
     Object.keys(sum).forEach(g=>Object.entries(d[g]||{}).forEach(([name,x])=>{const s=sum[g][name]=sum[g][name]||[0,0];s[0]+=x[0];s[1]+=x[1]}))});
   const top=(g,m)=>Object.entries(sum[g]).sort((a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0]).slice(0,m);
-  const H=["بازدید","صفحه"];
-  return `<div class="nks-cards"><div><b>${fnum(v)}</b><span>بازدید</span><small>Visits</small></div><div><b>${fnum(n)}</b><span>صفحهٔ دیده‌شده</span><small>Page views</small></div><div><b>${fnum(Object.keys(sum.c).length)}</b><span>کشور</span><small>Countries</small></div></div>
-  ${statBars(ks,k=>days[k].v||0,"بازدید")}
+  const H=["Visits","Page views"];
+  return `<div class="nks-cards"><div><b>${fnum(v)}</b><span>Visits</span></div><div><b>${fnum(n)}</b><span>Page views</span></div><div><b>${fnum(Object.keys(sum.c).length)}</b><span>Countries</span></div></div>
+  ${statBars(ks,k=>days[k].v||0,"visits")}
   <div class="nks-grid">
-  ${statTable("از کدام کشورها",["کشور"].concat(H),top("c",15).map(([k,x])=>[esc(cname(k)),fnum(x[0]),fnum(x[1])]))}
-  ${statTable("از کجا آمده‌اند",["منبع"].concat(H),top("r",12).map(([k,x])=>[k?ltr(k):"مستقیم (لینک، واتس‌اپ، تایپ آدرس)",fnum(x[0]),fnum(x[1])]))}
-  ${statTable("کدام صفحه‌ها را دیده‌اند",["صفحه"].concat(H),top("p",20).map(([k,x])=>[pageLink(k||"/"),fnum(x[0]),fnum(x[1])]))}
-  ${statTable("با چه دستگاهی",["دستگاه"].concat(H),top("d",5).map(([k,x])=>[esc(dname(k)),fnum(x[0]),fnum(x[1])]))}
+  ${statTable("Countries",["Country"].concat(H),top("c",15).map(([k,x])=>[esc(cname(k)),fnum(x[0]),fnum(x[1])]))}
+  ${statTable("Where they came from",["Source"].concat(H),top("r",12).map(([k,x])=>[k?ltr(k):"Direct (link, WhatsApp, typed address)",fnum(x[0]),fnum(x[1])]))}
+  ${statTable("Pages they opened",["Page"].concat(H),top("p",20).map(([k,x])=>[pageLink(k||"/"),fnum(x[0]),fnum(x[1])]))}
+  ${statTable("Devices",["Device"].concat(H),top("d",5).map(([k,x])=>[esc(dname(k)),fnum(x[0]),fnum(x[1])]))}
   </div>`}
 function statsGsc(g){const ks=statDays(g&&g.days,SWIN==="7"?"9":SWIN==="28"?"30":"all"),days=(g&&g.days)||{},w=((g&&g.win)||{})[SWIN]||{};
-  if(!ks.length&&!(w.q||[]).length)return g&&!g.err?`<p class="nks-none">گوگل هنوز برای این بازه عددی ندارد. عددهای گوگل دو سه روز دیرتر می‌رسد.</p>`:"";
+  if(!ks.length&&!(w.q||[]).length)return g&&!g.err?`<p class="nks-none">Google has no numbers for this period yet. Google's numbers arrive two or three days late.</p>`:"";
   let cl=0,im=0,ps=0;ks.forEach(k=>{const d=days[k];cl+=d[0];im+=d[1];ps+=d[2]*d[1]});
-  const H=["کلیک","نمایش","رتبه"],row=f=>r=>[f(r[0]),fnum(r[1]),fnum(r[2]),fdec(r[3])];
-  return `<div class="nks-cards"><div><b>${fnum(cl)}</b><span>کلیک</span><small>Clicks</small></div><div><b>${fnum(im)}</b><span>نمایش در گوگل</span><small>Impressions</small></div><div><b>${im?fdec(cl/im*100):"۰"}٪</b><span>نرخ کلیک</span><small>Click rate</small></div><div><b>${im?fdec(ps/im):"–"}</b><span>میانگین رتبه</span><small>Average position</small></div></div>
-  ${statBars(ks,k=>days[k][1]||0,"نمایش")}
+  const H=["Clicks","Shown","Position"],row=f=>r=>[f(r[0]),fnum(r[1]),fnum(r[2]),fdec(r[3])];
+  return `<div class="nks-cards"><div><b>${fnum(cl)}</b><span>Clicks</span></div><div><b>${fnum(im)}</b><span>Times shown on Google</span></div><div><b>${im?fdec(cl/im*100):"0"}%</b><span>Click rate</span></div><div><b>${im?fdec(ps/im):"–"}</b><span>Average position</span></div></div>
+  ${statBars(ks,k=>days[k][1]||0,"times shown")}
   <div class="nks-grid">
-  ${statTable("چه چیزی جست‌وجو کرده‌اند",["جست‌وجو"].concat(H),(w.q||[]).slice(0,40).map(row(ltr)),"گوگل هنوز جست‌وجویی نشان نمی‌دهد (جست‌وجوهای خیلی کم را پنهان می‌کند).")}
-  ${statTable("کدام صفحه‌ها در گوگل دیده شده",["صفحه"].concat(H),(w.p||[]).slice(0,25).map(row(pageLink)))}
-  ${statTable("جست‌وجو از کدام کشورها",["کشور"].concat(H),(w.c||[]).slice(0,15).map(row(c=>esc(cname(c)))))}
-  ${statTable("با چه دستگاهی",["دستگاه"].concat(H),(w.d||[]).map(row(c=>esc(dname(c)))))}
+  ${statTable("What people searched",["Search"].concat(H),(w.q||[]).slice(0,40).map(row(ltr)),"Google shows no searches yet (it hides very rare ones).")}
+  ${statTable("Pages shown on Google",["Page"].concat(H),(w.p||[]).slice(0,25).map(row(pageLink)))}
+  ${statTable("Search by country",["Country"].concat(H),(w.c||[]).slice(0,15).map(row(c=>esc(cname(c)))))}
+  ${statTable("Devices",["Device"].concat(H),(w.d||[]).map(row(c=>esc(dname(c)))))}
   </div>`}
-function statsPage(){
-  if(STATSST===""||STATSST==="load")return `<p class="sub">در حال بارگذاری آمار…</p>`;
-  if(STATSST==="none")return `<p class="sub">آمار هنوز آماده نشده است. بعد از وصل‌شدن Cloudflare و گوگل، هر ۲۴ ساعت یک بار همین‌جا به‌روز می‌شود.</p>`;
-  if(STATSST==="err"||!STATS)return `<p class="sub">آمار باز نشد. صفحه را دوباره باز کنید.</p>`;
-  const up=STATS.updated?new Date(STATS.updated).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"}):"";
+function statsPage(){const wrap=t=>`<div lang="en" dir="ltr" class="nks"><p class="sub">${t}</p></div>`;
+  if(STATSST===""||STATSST==="load")return wrap("Loading the numbers…");
+  if(STATSST==="none")return wrap("No numbers yet. Once Cloudflare and Google are connected, this page updates every 24 hours.");
+  if(STATSST==="err"||!STATS)return wrap("The numbers could not be opened. Reload the page.");
+  const up=STATS.updated?new Date(STATS.updated).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"";
   const wb=(k,t)=>`<button type="button" data-sw="${k}" aria-pressed="${SWIN===k}">${t}</button>`;
-  return `<div lang="fa" class="nks"><p class="sub">چند نفر به سایت آمده‌اند، از کجا، و چه چیزی در گوگل جست‌وجو کرده‌اند. هر ۲۴ ساعت یک بار به‌روز می‌شود.${up?" آخرین به‌روزرسانی: "+esc(up):""}</p>
-  <div class="nks-win">${wb("7","۷ روز گذشته")}${wb("28","۲۸ روز گذشته")}${wb("all","از اول")}</div>
-  <h3 class="nka-h2">بازدید سایت <small>Cloudflare</small></h3>${statErr(STATS.cf,"Cloudflare")}${statsCf(STATS.cf)}
-  <h3 class="nka-h2">جست‌وجو در گوگل <small>Google Search Console</small></h3>${statErr(STATS.gsc,"گوگل")}${statsGsc(STATS.gsc)}
-  <ul class="nks-notes"><li>شمارش بازدید از ${esc(dayFa(STATS.start||"2026-12-03"))} شروع شده؛ قبل از آن چیزی ثبت نشده است.</li><li>بازدیدهای خودمان (پنل مدیریت) هم شمرده می‌شود.</li><li>در سایت اصلی، باز کردن چند فرش پشت سر هم یک «صفحهٔ دیده‌شده» حساب می‌شود؛ صفحه‌های جدا (مثل ‎/isfahan-carpets/‎) تک‌تک شمرده می‌شوند.</li><li>عددهای گوگل دو سه روز دیرتر می‌رسد. «رتبه» یعنی جایگاه سایت در نتیجه‌های گوگل؛ هر چه کمتر، بهتر.</li></ul></div>`}
+  return `<div lang="en" dir="ltr" class="nks"><p class="sub">How many people visited the site, where from, and what they searched on Google. Updated every 24 hours.${up?" Last update: "+esc(up)+".":""}</p>
+  <div class="nks-win">${wb("7","Last 7 days")}${wb("28","Last 28 days")}${wb("all","Since the start")}</div>
+  <h3 class="nka-h2">Site visits <small>Cloudflare</small></h3>${statErr(STATS.cf,"Cloudflare")}${statsCf(STATS.cf)}
+  <h3 class="nka-h2">Google search <small>Google Search Console</small></h3>${statErr(STATS.gsc,"Google")}${statsGsc(STATS.gsc)}
+  <ul class="nks-notes"><li>Counting started on ${esc(dayFa(STATS.start||"2026-12-03"))} 2026. Nothing exists before that.</li><li>Our own visits (staff area) are counted too.</li><li>On the main site, opening several carpets in a row counts as one page view. The separate pages (such as /isfahan-carpets/) are counted one by one.</li><li>Google's numbers arrive two or three days late. Position is the site's place in Google's results: lower is better.</li></ul></div>`}
 function adminPage(){if(!ADM)return loginPage();
   const all=C.concat(N),gone=Object.values(GONE);
   const one=C.filter(c=>!(c.gal&&c.gal.length));const nc=(ADM.check||[]).length+(ADM.pubcheck||[]).filter(e=>byId[e.id]).length;const ns=(ADM.nospec||[]);
@@ -553,7 +552,7 @@ function tr(t){const k=t.trim();if(!k||k.length>90)return null;let r=D[k];
   if(!r)for(const [re,fn] of RX){const m=k.match(re);if(m){r=fn.apply(null,m);if(r===k)r=null;break}}
   return r?t.replace(k,r):null}
 function translate(root){if(!FA||!root)return;
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName)||p.closest(".nka-flags,:not(html)[lang=fa]")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName)||p.closest(".nka-flags,.nks,:not(html)[lang=fa]")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
   const L=[];while(w.nextNode())L.push(w.currentNode);
   L.forEach(n=>{const r=tr(n.nodeValue);if(r)n.nodeValue=r})}
 let FA=false,mo=null;
