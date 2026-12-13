@@ -316,6 +316,20 @@ const CSS=`
 .nka-item .sp{flex:1 1 auto}.nka-item .nka-edit{margin-top:10px}.nka-item.gone{opacity:.75;border-style:dashed}
 .nka-btn.sm{padding:5px 12px;font-size:.85rem}.nka-btn.rm{background:none;color:#9a2f22;border-color:#9a2f22}.nka-btn.rm.sure{background:#9a2f22;color:#fff}
 .nka-h2{margin:28px 0 10px;font-size:1.1rem}
+.nks-win{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.nks-win button{font:inherit;padding:7px 14px;border:1px solid #0D593E;border-radius:4px;background:#fff;color:#0D593E;cursor:pointer}.nks-win button[aria-pressed=true]{background:#0D593E;color:#fff}
+.nks .nka-h2{margin-top:34px;font-size:1.25rem}.nks .nka-h2 small{font-size:.75rem;font-weight:400;opacity:.6;margin-inline-start:8px;direction:ltr;display:inline-block}
+.nks-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 18px}
+.nks-cards>div{border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:14px 16px;background:rgba(255,255,255,.6);display:grid;gap:2px}
+.nks-cards b{font-size:1.9rem;font-weight:600;color:#0D593E;line-height:1.3}.nks-cards span{font-size:.95rem}.nks-cards small{font-size:.72rem;opacity:.6;letter-spacing:.04em}
+.nks-bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid rgba(0,0,0,.2);padding-top:6px}
+.nks-bars i{flex:1 1 0;min-width:1px;background:#0D593E;border-radius:2px 2px 0 0;opacity:.85}.nks-bars i:hover{opacity:1}
+.nks-axis{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;opacity:.7;margin:4px 0 20px}
+.nks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.nks-box{border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:12px 14px;background:rgba(255,255,255,.6);min-width:0;overflow-x:auto}.nks-box h4{margin:0 0 8px;font-size:1rem}
+.nks-t{width:100%;border-collapse:collapse;font-size:.9rem}.nks-t th{font-weight:600;font-size:.76rem;opacity:.65;text-align:start;padding:4px 6px;border-bottom:1px solid rgba(0,0,0,.14);white-space:nowrap}
+.nks-t td{padding:6px;border-bottom:1px solid rgba(0,0,0,.07);white-space:nowrap}.nks-t td.k{white-space:normal;word-break:break-word;width:99%}.nks-t tr:last-child td{border-bottom:0}.nks-t a{color:#0D593E}
+.nks-none{opacity:.65;margin:6px 0;font-size:.9rem}.nks-warn{background:#fbefd4;padding:10px 14px;border-radius:6px;margin:8px 0 14px;font-size:.92rem}
+.nks-notes{margin:28px 0 0;padding-inline-start:20px;font-size:.85rem;opacity:.75;line-height:1.9}
 .nkl{max-width:420px;margin:0 auto;padding:clamp(40px,8vw,96px) 0;display:grid;gap:14px}.nkl label{display:grid;gap:4px;font-size:.85rem}
 .nkl input{font:16px inherit;padding:10px 12px;border:1px solid rgba(0,0,0,.3);border-radius:4px;background:#fff}.nkl .err{color:#9a2f22;margin:0}
 @media(max-width:560px){.nka-row{grid-template-columns:96px minmax(0,1fr);gap:12px}.nka-row>img{width:96px}}
@@ -371,6 +385,70 @@ function rowAll(o,gone){const id=o.id;
     :`<a class="link" href="${o.kind?"#item-":"#carpet-"}${esc(id)}">صفحهٔ فرش</a><button class="nka-btn g sm" type="button" data-edit="${esc(id)}">ویرایش</button><button class="nka-btn rm sm" type="button" data-rm="${esc(id)}">حذف از سایت</button>`}</div>
   ${o.kind?"":(()=>{const t=dadOf(id);return t?`<div class="nka-fa dad" lang="fa"><b>صحبت بابا:</b> ${esc(t)}</div>`:`<div class="nka-fa dad none" lang="fa"><b>صحبت بابا:</b> ${/^s/.test(id)?"برای این فرش ویسی نیست؛ مشخصاتش مستقیم در پنل وارد شده است.":"هنوز چیزی ثبت نشده. از «ویرایش» اضافه کنید."}</div>`})()}
   <div class="nka-edit" hidden></div></div></div>`}
+/* ---------- visitor stats (data/stats.enc, written once a day by tools/fetch_stats.py) ---------- */
+let STATS=null,STATSST="",SWIN="28";   // STATSST: "" not asked yet, "load", "ok", "none" (no file yet), "err"
+async function loadStats(){STATSST="load";
+  try{const r=await fetch("data/stats.enc?t="+Date.now(),{cache:"no-store"});
+    if(r.status===404){STATSST="none";return}
+    if(!r.ok)throw 0;STATS=await decrypt(KEY,await r.text());STATSST="ok"}catch(_){STATSST="err"}}
+const fnum=n=>Number(n||0).toLocaleString("fa-IR");
+const fdec=n=>Number(n||0).toLocaleString("fa-IR",{maximumFractionDigits:1});
+let RGN=null;
+const cname=c=>{c=String(c||"");if(!/^[A-Z]{2}$/.test(c))return c||"نامشخص";
+  try{RGN=RGN||new Intl.DisplayNames(["fa"],{type:"region"});return RGN.of(c)||c}catch(_){return c}};
+const DEVFA={desktop:"کامپیوتر",mobile:"موبایل",tablet:"تبلت"};
+const dname=d=>DEVFA[String(d||"").toLowerCase()]||d||"نامشخص";
+const dayAdd=(d,n)=>{const t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const dayFa=d=>new Date(d+"T12:00:00Z").toLocaleDateString("fa-IR",{month:"short",day:"numeric"});
+function statDays(days,win){const ks=Object.keys(days||{}).sort();if(!ks.length||win==="all")return ks;
+  const from=dayAdd(new Date().toISOString().slice(0,10),-(+win));return ks.filter(k=>k>from)}
+/* bars: one per day, tallest = busiest day */
+function statBars(ks,val,unit){if(!ks.length)return"";const mx=Math.max(1,...ks.map(val));
+  return `<div class="nks-bars" dir="ltr">${ks.map(k=>`<i style="height:${Math.max(2,Math.round(val(k)/mx*100))}%" title="${esc(dayFa(k))}: ${fnum(val(k))} ${unit}"></i>`).join("")}</div>
+  <div class="nks-axis" dir="ltr"><span>${esc(dayFa(ks[0]))}</span><span>بیشترین در یک روز: ${fnum(mx)}</span><span>${esc(dayFa(ks[ks.length-1]))}</span></div>`}
+function statTable(title,head,rows,empty){
+  return `<div class="nks-box"><h4>${title}</h4>${rows.length?`<table class="nks-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?"":' class="k"'}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="nks-none">${empty||"هنوز چیزی ثبت نشده."}</p>`}</div>`}
+const statErr=(o,what)=>!o||o.err==="not connected"?`<p class="nks-warn">${what} هنوز وصل نشده است.</p>`:o.err?`<p class="nks-warn">آخرین به‌روزرسانیِ ${what} انجام نشد؛ عددها مال دفعهٔ قبل است. <span dir="ltr">${esc(o.err)}</span></p>`:"";
+const ltr=t=>`<span dir="ltr">${esc(t)}</span>`;
+const pageLink=p=>`<a href="${esc(p)}" target="_blank" rel="noopener" dir="ltr">${esc(decodeURI(p).length>46?decodeURI(p).slice(0,45)+"…":decodeURI(p))}</a>`;
+function statsCf(cf){const ks=statDays(cf&&cf.days,SWIN),days=(cf&&cf.days)||{};
+  if(!ks.length)return"";
+  const sum={c:{},p:{},r:{},d:{}};let v=0,n=0;
+  ks.forEach(k=>{const d=days[k];v+=d.v||0;n+=d.n||0;
+    Object.keys(sum).forEach(g=>Object.entries(d[g]||{}).forEach(([name,x])=>{const s=sum[g][name]=sum[g][name]||[0,0];s[0]+=x[0];s[1]+=x[1]}))});
+  const top=(g,m)=>Object.entries(sum[g]).sort((a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0]).slice(0,m);
+  const H=["بازدید","صفحه"];
+  return `<div class="nks-cards"><div><b>${fnum(v)}</b><span>بازدید</span><small>Visits</small></div><div><b>${fnum(n)}</b><span>صفحهٔ دیده‌شده</span><small>Page views</small></div><div><b>${fnum(Object.keys(sum.c).length)}</b><span>کشور</span><small>Countries</small></div></div>
+  ${statBars(ks,k=>days[k].v||0,"بازدید")}
+  <div class="nks-grid">
+  ${statTable("از کدام کشورها",["کشور"].concat(H),top("c",15).map(([k,x])=>[esc(cname(k)),fnum(x[0]),fnum(x[1])]))}
+  ${statTable("از کجا آمده‌اند",["منبع"].concat(H),top("r",12).map(([k,x])=>[k?ltr(k):"مستقیم (لینک، واتس‌اپ، تایپ آدرس)",fnum(x[0]),fnum(x[1])]))}
+  ${statTable("کدام صفحه‌ها را دیده‌اند",["صفحه"].concat(H),top("p",20).map(([k,x])=>[pageLink(k||"/"),fnum(x[0]),fnum(x[1])]))}
+  ${statTable("با چه دستگاهی",["دستگاه"].concat(H),top("d",5).map(([k,x])=>[esc(dname(k)),fnum(x[0]),fnum(x[1])]))}
+  </div>`}
+function statsGsc(g){const ks=statDays(g&&g.days,SWIN==="7"?"9":SWIN==="28"?"30":"all"),days=(g&&g.days)||{},w=((g&&g.win)||{})[SWIN]||{};
+  if(!ks.length&&!(w.q||[]).length)return g&&!g.err?`<p class="nks-none">گوگل هنوز برای این بازه عددی ندارد. عددهای گوگل دو سه روز دیرتر می‌رسد.</p>`:"";
+  let cl=0,im=0,ps=0;ks.forEach(k=>{const d=days[k];cl+=d[0];im+=d[1];ps+=d[2]*d[1]});
+  const H=["کلیک","نمایش","رتبه"],row=f=>r=>[f(r[0]),fnum(r[1]),fnum(r[2]),fdec(r[3])];
+  return `<div class="nks-cards"><div><b>${fnum(cl)}</b><span>کلیک</span><small>Clicks</small></div><div><b>${fnum(im)}</b><span>نمایش در گوگل</span><small>Impressions</small></div><div><b>${im?fdec(cl/im*100):"۰"}٪</b><span>نرخ کلیک</span><small>Click rate</small></div><div><b>${im?fdec(ps/im):"–"}</b><span>میانگین رتبه</span><small>Average position</small></div></div>
+  ${statBars(ks,k=>days[k][1]||0,"نمایش")}
+  <div class="nks-grid">
+  ${statTable("چه چیزی جست‌وجو کرده‌اند",["جست‌وجو"].concat(H),(w.q||[]).slice(0,40).map(row(ltr)),"گوگل هنوز جست‌وجویی نشان نمی‌دهد (جست‌وجوهای خیلی کم را پنهان می‌کند).")}
+  ${statTable("کدام صفحه‌ها در گوگل دیده شده",["صفحه"].concat(H),(w.p||[]).slice(0,25).map(row(pageLink)))}
+  ${statTable("جست‌وجو از کدام کشورها",["کشور"].concat(H),(w.c||[]).slice(0,15).map(row(c=>esc(cname(c)))))}
+  ${statTable("با چه دستگاهی",["دستگاه"].concat(H),(w.d||[]).map(row(c=>esc(dname(c)))))}
+  </div>`}
+function statsPage(){
+  if(STATSST===""||STATSST==="load")return `<p class="sub">در حال بارگذاری آمار…</p>`;
+  if(STATSST==="none")return `<p class="sub">آمار هنوز آماده نشده است. بعد از وصل‌شدن Cloudflare و گوگل، هر ۲۴ ساعت یک بار همین‌جا به‌روز می‌شود.</p>`;
+  if(STATSST==="err"||!STATS)return `<p class="sub">آمار باز نشد. صفحه را دوباره باز کنید.</p>`;
+  const up=STATS.updated?new Date(STATS.updated).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"}):"";
+  const wb=(k,t)=>`<button type="button" data-sw="${k}" aria-pressed="${SWIN===k}">${t}</button>`;
+  return `<div lang="fa" class="nks"><p class="sub">چند نفر به سایت آمده‌اند، از کجا، و چه چیزی در گوگل جست‌وجو کرده‌اند. هر ۲۴ ساعت یک بار به‌روز می‌شود.${up?" آخرین به‌روزرسانی: "+esc(up):""}</p>
+  <div class="nks-win">${wb("7","۷ روز گذشته")}${wb("28","۲۸ روز گذشته")}${wb("all","از اول")}</div>
+  <h3 class="nka-h2">بازدید سایت <small>Cloudflare</small></h3>${statErr(STATS.cf,"Cloudflare")}${statsCf(STATS.cf)}
+  <h3 class="nka-h2">جست‌وجو در گوگل <small>Google Search Console</small></h3>${statErr(STATS.gsc,"گوگل")}${statsGsc(STATS.gsc)}
+  <ul class="nks-notes"><li>شمارش بازدید از ${esc(dayFa(STATS.start||"2026-12-03"))} شروع شده؛ قبل از آن چیزی ثبت نشده است.</li><li>بازدیدهای خودمان (پنل مدیریت) هم شمرده می‌شود.</li><li>در سایت اصلی، باز کردن چند فرش پشت سر هم یک «صفحهٔ دیده‌شده» حساب می‌شود؛ صفحه‌های جدا (مثل ‎/isfahan-carpets/‎) تک‌تک شمرده می‌شوند.</li><li>عددهای گوگل دو سه روز دیرتر می‌رسد. «رتبه» یعنی جایگاه سایت در نتیجه‌های گوگل؛ هر چه کمتر، بهتر.</li></ul></div>`}
 function adminPage(){if(!ADM)return loginPage();
   const all=C.concat(N),gone=Object.values(GONE);
   const one=C.filter(c=>!(c.gal&&c.gal.length));const nc=(ADM.check||[]).length+(ADM.pubcheck||[]).filter(e=>byId[e.id]).length;const ns=(ADM.nospec||[]);
@@ -388,11 +466,12 @@ function adminPage(){if(!ADM)return loginPage();
   <div id="nkAll">${sec("تازه منتشرشده از پنل",nw)}${sec("فرش‌های نفیس",pc)}${sec("گلیم و قالیچه",kn)}</div>`}
   if(TAB==="one")body=`<p class="sub">این فرش‌ها روی سایت فقط یک عکس دارند و هنوز عکس‌های استودیویی و جزئیات برایشان ساخته نشده است.</p>${SRCH()}<div class="nka-one">${one.map(c=>`<a href="#carpet-${c.id}" data-txt="${esc(dig(allTxt(c))+" "+noTxt(c.id,""))}"><img src="${img(c,"list")}" alt="" loading="lazy"><span><b>${esc(c.nq)}</b> · ${esc(c.en)}</span><span><code>${esc(c.ref)}</code> <span class="nka-badge">نیاز به توجه</span></span></a>`).join("")}</div>`;
   if(TAB==="check")body=`<p class="sub">مشخصات این فرش‌ها باید با بابا چک شود. فرش‌هایی که هنوز روی سایت نیستند تا وقتی «تأیید و انتشار» نخورند فقط همین‌جا دیده می‌شوند.</p>${SRCH()}${(ADM.check||[]).map(e=>rowCheck(e,false)).join("")}${(ADM.pubcheck||[]).map(e=>rowCheck(e,true)).join("")}`;
+  if(TAB==="stats")body=statsPage();
   if(TAB==="spec")body=`<p class="sub">برای این عکس‌ها هنوز مشخصاتی ثبت نشده است. هر چه می‌دانید در خانه‌ها بنویسید و ذخیره کنید.</p>${SRCH()}${ns.map(rowSpec).join("")}`;
   return `<div class="in nka"><span class="cap muted">${esc(USER)}</span><h1>پنل مدیریت</h1>
   <div class="nka-bar"><span>${LS.get(TKEY)?"کلید GitHub روی این دستگاه ذخیره است.":"کلید GitHub (برای انتشار تغییرات):"}</span>${LS.get(TKEY)?'<button class="nka-btn g" type="button" id="nkTokDel">حذف کلید</button>':'<input id="nkTok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="nka-btn" type="button" id="nkTokSet">ذخیرهٔ کلید</button>'}${DIRTY?'<button class="nka-btn nk-ok" type="button" id="nkPub">انتشار تغییرات منتشرنشده</button>':""}<button class="nka-btn g" type="button" id="nkOut2">خروج</button></div>
   <p id="nkMsg"${MSG?"":" hidden"}>${esc(MSG)}</p>
-  <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("live","روی سایت","Live now",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}</div>${body}</div>`}
+  <div class="nka-tabs" role="tablist">${tab("all","همهٔ فرش‌ها","All carpets",all.length)}${tab("live","روی سایت","Live now",all.length)}${tab("one","تک‌عکس","One picture",one.length)}${tab("check","نیاز به بررسی","Needs check",nc)}${tab("spec","نیاز به مشخصات","Needs spec",ns.length)}${tab("stats","آمار بازدید","Visitors","")}</div>${body}</div>`}
 /* rebuild the panel but keep every open edit box open, with whatever was typed in it
    (skip = the form just saved: it stays open but shows the saved values) */
 const qid=s=>String(s).replace(/["\\]/g,"\\$&");
@@ -408,6 +487,8 @@ function bind(){
   const lf=$("#nkLogin");if(lf)lf.onsubmit=async e=>{e.preventDefault();const d=new FormData(lf),b=$("button",lf);b.disabled=true;$("#nkErr").hidden=true;
     try{await login(String(d.get("u")).trim(),String(d.get("p")))}catch(_){$("#nkErr").hidden=false;b.disabled=false}};
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;MSG="";rerender();scrollTo(0,0)});
+  app.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{SWIN=b.dataset.sw;rerender()});
+  if(TAB==="stats"&&STATSST==="")loadStats().then(()=>{if(TAB==="stats"&&curHash()==="admin")rerender()});
   const ts=$("#nkTokSet");if(ts)ts.onclick=()=>{const v=$("#nkTok").value.trim();if(v){LS.set(TKEY,v);MSG="کلید ذخیره شد.";rerender()}};
   const td=$("#nkTokDel");if(td)td.onclick=()=>{LS.del(TKEY);rerender()};
   const o2=$("#nkOut2");if(o2)o2.onclick=logout;

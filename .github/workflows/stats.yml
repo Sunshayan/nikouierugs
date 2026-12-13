@@ -1,0 +1,51 @@
+# Once a day: collects visitor numbers from Cloudflare Web Analytics and Google Search Console
+# (tools/fetch_stats.py) and saves them, encrypted with the staff-area key, as data/stats.enc.
+# The staff area shows them in the "آمار بازدید" (Visitors) tab.
+# Secrets needed (Settings → Secrets and variables → Actions):
+#   STAFF_PASSWORD, CLOUDFLARE_API_TOKEN, GSC_SERVICE_ACCOUNT
+name: Daily visitor stats
+on:
+  schedule:
+    - cron: "40 5 * * *"   # 05:40 UTC = 00:40 Toronto, 09:10 Tehran
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stats
+  cancel-in-progress: false
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests cryptography google-auth pycountry
+      - name: Collect
+        id: collect
+        continue-on-error: true
+        env:
+          STAFF_PASSWORD: ${{ secrets.STAFF_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+        run: python3 tools/fetch_stats.py
+      - name: Commit
+        run: |
+          git config user.name "nikouierugs-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/stats.enc 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to save"; else
+            git commit -m "Daily visitor stats"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep 5
+            done
+          fi
+      - name: Report a failed source
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
