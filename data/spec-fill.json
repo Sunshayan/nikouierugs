@@ -1,0 +1,1605 @@
+{
+ "v": 1,
+ "items": [
+  {
+   "id": "s7001",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "9 × 9",
+    "colors": "Cream field",
+    "design": "Lachak-toranj, Shah Abbasi",
+    "weaver": "Taghizadeh",
+    "pile": "Silk field (kaf-abrisham)"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Rokhsar",
+    "nq": "رخسار",
+    "mean": "Countenance"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفت دو سفر یک. زرانوه اسراحان، کرم، طف زمین ابریشم، نو در رو، لچک ترنج شاه عباسی، دو آقای تقیزاده.",
+   "flags": [
+    "Size not said",
+    "Weaver heard as \"Taghizadeh\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7002",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "9 × 9",
+    "colors": "Gold field, red (laki) border",
+    "design": "Lachak-toranj, Shah Abbasi",
+    "pile": "Silk field (kaf-abrisham)"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Zarrineh",
+    "nq": "زرینه",
+    "mean": "The golden one"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفت دو سفر دو. زرانوه اسراحان، تلائی، هاشیه داکشت، لچک ترنج شاه عباسی، باستی کفش ابرشن در موح بافت نائم",
+   "flags": [
+    "Size not said",
+    "Weaver unclear in the recording (sounds like \"Nael\" or \"unknown\")",
+    "Border colour word unclear; red taken from the photo"
+   ]
+  },
+  {
+   "id": "s7003",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 180",
+    "knots": "9 × 9",
+    "weaver": "Davari",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Golbahar",
+    "nq": "گلبهار",
+    "mean": "Spring blossom"
+   },
+   "fa": "ویس ۱۳ دسامبر: دو سفر سه زرانیم اسفحان یه متر و هفت سانتیمه یه متر و ده سانتیمه ارزش یه متر و هشتات سانتیمه طولش بافت دابری نو غرزش پشم شراش ابرشن"
+  },
+  {
+   "id": "s7004",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "105 × 170",
+    "knots": "9 × 9",
+    "colors": "Blue-green field",
+    "weaver": "Faghfouri",
+    "pile": "80% silk, 20% wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Abgoon",
+    "nq": "آبگون",
+    "mean": "Water-coloured"
+   },
+   "fa": "ویس ۱۳ دسامبر: دو سفر چار زرانیم اسفحان یک و پنج در یک و هفتاد وفت فخفوری رنگ زمینش ابرشم سبز آبی کرده بازی در واقع میشه چلاش ابرشمه پرزش هشتاد درصد ابرشمه و بقیهش روله نوخ در نوخ",
+   "flags": [
+    "Weaver heard as \"Faghfouri\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7005",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "107 × 170",
+    "knots": "10 × 10",
+    "pile": "Wool",
+    "warp": "Silk",
+    "age": "c. 1950s"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Sepehr",
+    "nq": "سپهر",
+    "mean": "The heavens"
+   },
+   "fa": "ویس ۱۳ دسامبر: زرانیم اسبهان یک و هفت در یک و هفتان پایلش پشمه چلاش ابرشمه نخشه گردی بهش بافت قدود 70 سال پیش پاملا سال 10 در 10",
+   "flags": [
+    "Weaver not said",
+    "Design word unclear in the recording",
+    "Dad: woven about 70 years ago"
+   ]
+  },
+  {
+   "id": "s7006",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "10 × 10",
+    "design": "One-directional",
+    "designer": "Ahmad Archang",
+    "warp": "Silk",
+    "age": "c. 1990s"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Golbon",
+    "nq": "گلبن",
+    "mean": "Rose bush"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماله 7 دو سفر 5 شیش زرانی اسفاق یک طرف ارچنگ چل امروشم پرزش پایلش یک طرف هست ده در دهه بافت 35 سال پیش",
+   "flags": [
+    "Size not said",
+    "Weaver not said",
+    "Pile word not clear",
+    "Dad: woven 35 years ago"
+   ]
+  },
+  {
+   "id": "s7007",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 175",
+    "design": "Tribal scene (Ilyati)",
+    "weaver": "Meysami",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Paykoobi",
+    "nq": "پایکوبی",
+    "mean": "The dance"
+   },
+   "fa": "ویس ۱۳ دسامبر: زرانی اسفاق زرانیم اسفهان میسامی نقش ایلیات سایزش یک و دردر یک و هفتاد و پنجه کائلش بوله چلش عبرشمه",
+   "flags": [
+    "Weaver heard as \"Meysami\": confirm the name",
+    "Width not clear in the recording (taken as 110)"
+   ]
+  },
+  {
+   "id": "s7008",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 190",
+    "knots": "11 × 11",
+    "colors": "Blue field, red (laki) border",
+    "design": "Lachak-toranj, Dahan-Ezhdari (dragon-mouth)",
+    "designer": "Ahmad Karbasiyoun",
+    "weaver": "Mahmoud and Mohammad Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Shabestan",
+    "nq": "شبستان",
+    "mean": "Night hall"
+   },
+   "fa": "ویس ۱۳ دسامبر: یک و بیس در یک و نوود بی ها شلاکی یازده در یازده گفته محمود و محمد ازاسی رفیان نقش احمد کرباسی درسیون درچک تورنج دن اجدلی یازده در یازده چلش عبر شمه پایده شم گوله"
+  },
+  {
+   "id": "s7009",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "105 × 170",
+    "knots": "11 × 11",
+    "design": "Landscape (Manzareh)",
+    "weaver": "Zojaji",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Kouhsar",
+    "nq": "کوهسار",
+    "mean": "Mountain land"
+   },
+   "fa": "ویس ۱۳ دسامبر: هفت دو صفت نون یک و پنج در یک و هفتان نخشه منظر سینری یازده در یازده بافته آقای زوجا جی چلش عبر شمه پایده شم پرزشم پوله و عبرشم"
+  },
+  {
+   "id": "s7010",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 170",
+    "knots": "9 × 9",
+    "design": "Banquet scene (Bazmi)",
+    "designer": "Rashtian",
+    "weaver": "Unknown",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Bazm",
+    "nq": "بزم",
+    "mean": "The feast"
+   },
+   "fa": "ویس ۱۳ دسامبر: بزمی یک و ده در یک و هفتاد بافند نامشخص پایلش ریشش عبری بافندش مشخص نخشش مال رشدیانه نو در نو هم هست"
+  },
+  {
+   "id": "s7011",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "90 × 130",
+    "knots": "9 × 9",
+    "design": "Lachak-toranj, oval medallion",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Shabtab",
+    "nq": "شب‌تاب",
+    "mean": "Night glow"
+   },
+   "fa": "ویس ۱۳ دسامبر: یازده بافده اسمه نائن یه مترو سی طولش نبد عرضش چلش عبرشم نخشش نچک ترنج ترنج بیزیه نخ در نوحه فونه و سیداد دوزه",
+   "flags": [
+    "Weaver unclear in the recording (sounds like \"Nael\")",
+    "Size 90 × 130 looks too wide for the photo: check"
+   ]
+  },
+  {
+   "id": "s7012",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "105 × 165",
+    "knots": "9 × 9",
+    "design": "Qabi (panels), landscape",
+    "weaver": "Asghar Rasouli and Rasoul Abbasi",
+    "pile": "Silk & wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Panjereh",
+    "nq": "پنجره",
+    "mean": "Window"
+   },
+   "fa": "ویس ۱۳ دسامبر: نرانیم اسمه ها بافته از قل رسولی و رسول عقص نخشه قابی منظره یه متر و پنجه در یه متر و شست و پنجه نخ در نوحه پایلش عبرشمه و بود و ریشش هم عبرشمه",
+   "flags": [
+    "Weaver names heard as \"Asghar Rasouli and Rasoul Abbasi\": confirm"
+   ]
+  },
+  {
+   "id": "s7013",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "85 × 140",
+    "knots": "9 × 9",
+    "design": "Gol-farang",
+    "weaver": "Ali Mahani",
+    "pile": "Silk & fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Golchin",
+    "nq": "گلچین",
+    "mean": "Chosen flowers"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سینزده بافته علیه ماهانی سایزش هشتاد و پنجه در یک و چل پایلش عبرشمه و کوک گیشش عبرشمه نقشه گل فرنگه نوه در نوه هم تزادگرش",
+   "flags": [
+    "Weaver heard as \"Ali Mahani\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7014",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "120 × 180",
+    "knots": "9 × 9",
+    "designer": "Moayedi",
+    "weaver": "Moayedi",
+    "pile": "Silk & fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Zangar",
+    "nq": "زنگار",
+    "mean": "Verdigris"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد چارده یک و بیس در یک و هشتاد بافته آقای معیدیه نقشش هم خوده آقای ما اینگردی کشیده پرزش عبرشمه و کرک ریشش عبرشمه نوه در نوه هم هست"
+  },
+  {
+   "id": "s7015",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 235",
+    "design": "Band-eslimi",
+    "designer": "Alvandi",
+    "weaver": "Hossein Davari",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Bustan",
+    "nq": "بوستان",
+    "mean": "Orchard garden"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد پونزده قالیچه یه شلاکی بنده اسری نقشه الوندی نقاشش الوندی بده بافندش حسین داوری یک و پنج و پنج در دو و سی و پنج پایلش مول و سیرکه مول و سیرکه، ریشش هم عبرشمه"
+  },
+  {
+   "id": "s7016",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "colors": "Navy field, cream border",
+    "design": "Jungle (Jangali)",
+    "weaver": "Kheiri",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Bisheh",
+    "nq": "بیشه",
+    "mean": "The grove"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد شونزده نقش جنگلی معروف به اسقر قومی سرمی هاشی کرم بافت اسفهان خیری ریش عبرشم زمینش چیزش هم پایرش هم عبرشم و سیرک نقش کامله، بسیار نقشه زیباییه نخ در نو هم هستش",
+   "flags": [
+    "Size not said",
+    "The name the design is \"known as\" is unclear in the recording",
+    "Pile heard as \"silk and silk\": taken as not clear"
+   ]
+  },
+  {
+   "id": "s7017",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 230",
+    "design": "Qabi (panels)",
+    "designer": "Rasoul Elhami",
+    "weaver": "Kheiri",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Shabakeh",
+    "nq": "شبکه",
+    "mean": "Lattice"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد هیفده قلیچه اسبهان یک و پنجا پنج در دو و سی نقشه قابی وافد آقای خیری اینم بیششم بیشمه پوزشم بول و سیلکه نبخاششم آقای رسول انهامیه"
+  },
+  {
+   "id": "s7018",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 220",
+    "knots": "9 × 9",
+    "colors": "Cream field",
+    "design": "Gol-o-Bolbol (flower & nightingale)",
+    "weaver": "Kheiri",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Chakavak",
+    "nq": "چکاوک",
+    "mean": "Skylark"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد هیچده نقشه گل و بل بل کرما شکره وافد خیری یک و پنجا دی بیست و بیست پرزش فوله ریشش عبرشم نوه در نوه"
+  },
+  {
+   "id": "s7019",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "9 × 9",
+    "design": "One-directional",
+    "designer": "Hossein Elhami",
+    "weaver": "Kheiri",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Goldan",
+    "nq": "گلدان",
+    "mean": "The vase"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد نوزده نقش یه طرفه نقاشش اسقره نقاشش آقای حسین الهامی بافندش خیری چل عبرشم پرزش فول و سینکه نوه در نوه",
+   "flags": [
+    "Size not said"
+   ]
+  },
+  {
+   "id": "s7020",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 230",
+    "knots": "9 × 9",
+    "colors": "Navy field, blue border",
+    "design": "Jungle (Jangali)",
+    "weaver": "Abbas Mansouri",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Morghzar",
+    "nq": "مرغزار",
+    "mean": "Meadow of birds"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد بیست بافند من عباس منصوری نقش جنگگدی سرمه هاشی آبی خایلش بول و سیرکه چهلشم عبر شمه نو در نو هم هستش یک و پنجات دویست و سی",
+   "flags": [
+    "Weaver heard as \"Abbas Mansouri\": a new name on the site, confirm"
+   ]
+  },
+  {
+   "id": "s7021",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 230",
+    "colors": "Cream field, gold border",
+    "design": "One-directional, Mehrabi",
+    "designer": "Ahmad Archang",
+    "weaver": "Davari",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Taq",
+    "nq": "طاق",
+    "mean": "The arch"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد بیست یک مالی چه؟ بافت داوری یک طرف نقش ارچنگ زمین کرمه هاشی تلایی نقش مهرابیه که ارچنگ پشیده یکا پنجا در دو و سی چلش عبرشمه پایلشم بول و سف کن"
+  },
+  {
+   "id": "s7022",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "150 × 220",
+    "knots": "9 × 9",
+    "colors": "Cream field, cream border",
+    "design": "Gol-farang, bouquets (Dasteh-goli)",
+    "weaver": "Kheiri",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Dasteh-Gol",
+    "nq": "دسته‌گل",
+    "mean": "Bouquet"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماری هفتاد بیست و دو نقش گل فرنگه دست گلی بافت خیلی کرم ها شکرم بیش عبرشم یکا پنجا دیویست و بیست نوخ در نوم"
+  },
+  {
+   "id": "s7023",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240",
+    "colors": "Green field, cream border",
+    "design": "Qabi (panels)",
+    "weaver": "Arab",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Sabzeh-Zar",
+    "nq": "سبزه‌زار",
+    "mean": "Green meadow"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماری هفتاد بیست و سی یکا شست دو و چل بافنده عرم نقش قابی سبز فشی کرم پایلش بوله ریشش هم عبرشم هست",
+   "flags": [
+    "Weaver heard as \"Arab\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7024",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "135 × 210",
+    "knots": "9 × 9",
+    "design": "Moharramat (stripes)",
+    "weaver": "Shafieioun",
+    "pile": "Wool & silk",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Moharramat",
+    "nq": "محرمات",
+    "mean": "Stripes"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره یه هفت آرد 24 نقش محرمات محرمات ستونی محرمات بافده شفیون نه در نه یک و سی یک و سی و پنج در دو و ده پایدش مول و سیلکه و چلهش هم عبریشمه",
+   "flags": [
+    "Weaver heard as \"Shafieioun\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7025",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "145 × 220",
+    "knots": "9 × 9",
+    "design": "Bouquets (Dasteh-goli)",
+    "pile": "Silk & wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Golbooteh",
+    "nq": "گل‌بوته",
+    "mean": "Flower sprig"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد بیس و پنج قالچه اصباحان یک و چله پنج در دو و بیس نقش دستگولی چله مشه بیش چله عبریشم پرزشیم سیلک و موله نه در نو هم هست",
+   "flags": [
+    "Weaver not said",
+    "Colour words unclear (something \"… beige\")"
+   ]
+  },
+  {
+   "id": "s7026",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240",
+    "knots": "9 × 9",
+    "design": "Toranj (medallion)",
+    "designer": "Mirzaei",
+    "weaver": "Saeed Davari"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Shabgard",
+    "nq": "شبگرد",
+    "mean": "Night wanderer"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد بیس و شیش قالچه یک و شهست نقشه ترنجه ترنجه سنگوی آبی هاشی تلایی هاشی بیج نخ در نوه نقششا میرزایی کشی پندشم سعید داودی",
+   "flags": [
+    "Colours heard as \"blue, gold border, beige border\" but the photo shows a navy field: check",
+    "Medallion type word unclear"
+   ]
+  },
+  {
+   "id": "s7027",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "knots": "8 × 8",
+    "design": "Shekargah (hunting ground)",
+    "weaver": "Rezaei",
+    "pile": "Wool & fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Shekarban",
+    "nq": "شکاربان",
+    "mean": "The huntsman"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره یه هفتاد، بیسا هفت. سایز یک و سی در دو. بافت رزایی، نقشه شکارگاه، پرزش، پشمه، کرک، چلهش، ابریشمه، هشت در هشتم تدادگرش.",
+   "flags": [
+    "Weaver heard as \"Rezaei\": confirm the name"
+   ]
+  },
+  {
+   "id": "s7028",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "knots": "8 × 8",
+    "design": "One-directional, band-eslimi",
+    "weaver": "Davari",
+    "pile": "Fuzz & silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Sarvestan",
+    "nq": "سروستان",
+    "mean": "Cypress grove"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره یه هفتاد، بیسا هشت. بافت داوری، یک و سی در دو. نقشه یه طرفه یه بند اسلیم. هشت در هشت. کرک و عبرشم"
+  },
+  {
+   "id": "s7029",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "knots": "10 × 10",
+    "colors": "Silver field, gold border",
+    "design": "Plain field (Kaf-sadeh)",
+    "weaver": "Hassan Dardashti",
+    "pile": "80% silk, 20% fuzz",
+    "warp": "Silk",
+    "age": "c. 1990s"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Noghreh",
+    "nq": "نقره",
+    "mean": "Silver"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد بیسانو بافته حسن دردشتی یک و سی در دو کفصاده رنگ نغرهی هاشی تلایی قالی مال بیست و پنگ تا سی سال پیشه ده در دهه حدود هشتاد درصد پایلش عبرشمه بیست درصدش کرکه و چلش هم عبریشمه"
+  },
+  {
+   "id": "s7030",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240",
+    "design": "Old orosi door (Dar-e-Orosi)",
+    "designer": "Moayedi",
+    "weaver": "Moayedi",
+    "pile": "Wool, fuzz & silk",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Dargah",
+    "nq": "درگاه",
+    "mean": "Threshold"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی قالیچه یه نقش دره معیدی نقاشش معیدیه بافندش معیدیه ترهش تره دره اروسیه سایزش یک و شهست دو و چله چلش عبریشمه پرزشم پشمه و کرکه و عبریشم"
+  },
+  {
+   "id": "s7031",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "colors": "Cream field, beige border",
+    "design": "Band-eslimi",
+    "designer": "Alvandi",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Sepideh-Dam",
+    "nq": "سپیده‌دم",
+    "mean": "Daybreak"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی و یک قالیچه یه اسفهان کرم هاشیه بیش بن اسلیم نقشه الوندی سایزش یک و سی در دو زمینش کرک چلش عبرشم",
+   "flags": [
+    "Weaver not said"
+   ]
+  },
+  {
+   "id": "s7032",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "105 × 175",
+    "knots": "10 × 10",
+    "design": "Qajar girl (Dokhtar-e Qajar)",
+    "weaver": "Shahabpour",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Dokhtar-e Qajar",
+    "nq": "دختر قاجار",
+    "mean": "Qajar girl"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی و دو آقای شهاپور یک و پنجه در یک و هفتاد و پنج نقشه دختر قاجار یا ده در دهه چلش عبرشم پرزش کرکه"
+  },
+  {
+   "id": "s7033",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 235",
+    "knots": "11 × 11",
+    "colors": "Navy field, red (laki) border",
+    "design": "Japani",
+    "designer": "Ahmad Archang",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool & fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Nilfam",
+    "nq": "نیل‌فام",
+    "mean": "Indigo-hued"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی و سه قالیچه سی رفیان باغر سی رفیان یک و پنج و پنج دو و سی و پنج نقش معروف به جاپونی نقاش احمد ارچنگ سرمه ای هاشی لاکی و یازده در یازده چلش عبرشم و پرزشم پشمه کرکه"
+  },
+  {
+   "id": "s7034",
+   "spec": {
+    "type": "Carpet",
+    "size": "215 × 320",
+    "knots": "11 × 11",
+    "design": "Four medallions (Chahar-toranj)",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Chahar-Toranj",
+    "nq": "چهارترنج",
+    "mean": "Four medallions"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفته سی و چار دو و پونزه سه و بیس نقشه چار ترنج یا نقشه لنگری یه نقشه قشنگ خود انتخاب کن اسم نقششو بذار بافته باغره سی رفیان تداد گرش یازده در یازده پرزش پشمه چلشم عبرشم"
+  },
+  {
+   "id": "s7035",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 350",
+    "knots": "9 × 9",
+    "design": "Band-eslimi, Gol-farang",
+    "designer": "Akhtarian",
+    "weaver": "Akhtarian",
+    "pile": "50% silk, 50% fuzz",
+    "notes": "Silk border"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Golkhaneh",
+    "nq": "گلخانه",
+    "mean": "Flower house"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفته سی و پنج هفتاد سیا پنج این یه دونه نوه متریه دو و نیم در سه و نیم هاشی عبرشم نفقاشش اختریانه بافندش اختریانه نفش بند اسلیمه گل فرنگه هاشی عبر یعنی حدود چلده پنجا درصد عبرشم پنجا درصد کرک تداد گرشم نوه در نوه"
+  },
+  {
+   "id": "s7036",
+   "spec": {
+    "type": "Carpet",
+    "size": "215 × 350",
+    "knots": "9 × 9",
+    "designer": "Mirza Agha Emami",
+    "weaver": "Ahmad Zojaji",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Emarat",
+    "nq": "عمارت",
+    "mean": "The mansion"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سیا شیش سه متر و پنیسان در دو متر و پونزده سان بافته احمد زجاجی نقشه میزاقا امامی پرزش کرکه چلش عبرشمه نو در نو هم ریزی شه"
+  },
+  {
+   "id": "s7037",
+   "spec": {
+    "type": "Carpet",
+    "colors": "Blue field, navy border",
+    "design": "Gol-farang, Lachak-toranj",
+    "designer": "Vakili",
+    "weaver": "Habib",
+    "pile": "70% fuzz, 30% silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Asmani",
+    "nq": "آسمانی",
+    "mean": "Sky blue"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی و هفت قالی آبی هاشی سرمهی نقشه گل فرنگ گل فرنگ یا گل قاجاری لچک ترنج بافت حبیب نقاشش وکیلی 70 درصد پرزش کرکست 30 درصدش چلشم",
+   "flags": [
+    "Size not said",
+    "Warp word cut off in the recording"
+   ]
+  },
+  {
+   "id": "s7038",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "knots": "8 × 8",
+    "design": "Lachak-toranj, band-eslimi",
+    "designer": "Akhtarian",
+    "weaver": "Akhtarian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Sepidar",
+    "nq": "سپیدار",
+    "mean": "White poplar"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 70 38 قالیچه 165 250 بند اسلیم لچک ترنج بافت اختریان نقش اختریان تدادگیره هشت در هشت پرزش پشمه چلش عبرشم شماره هفتاد سی و هشتا اشتقا کردن بابا سی در دوه شماره هفتاد سی و هشت سی در دوه با همون مشخصات"
+  },
+  {
+   "id": "s7039",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "165 × 265",
+    "knots": "8 × 8",
+    "design": "Band-eslimi, oval medallion",
+    "designer": "Akhtarian",
+    "weaver": "Akhtarian"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Zarfam",
+    "nq": "زرفام",
+    "mean": "Gold-hued"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد سی و نوم شماره هفتاد سی و نوم بافت اختریان نقش اختریان بل اسلیم تورنج بیزی هشت در هشت سایزش هم یک و شست و پنج در دو و شست و پنج شماره هفته سیانو الانه گفتم"
+  },
+  {
+   "id": "s7040",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "11 × 11",
+    "colors": "Cream field, beige border",
+    "design": "Gol-o-Bolbol (flower & nightingale)",
+    "designer": "Haj Mosavar-ol-Molk",
+    "weaver": "Hassan Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk",
+    "notes": "Natural dyes"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Hezar-Dastan",
+    "nq": "هزاردستان",
+    "mean": "The nightingale"
+   },
+   "fa": "ویس ۱۳ دسامبر: خب شماره هفته چل زرانیم گل و بل بل بافت حسن سی رفیان کرمه هاشی بیج رنگ طبیعی 11 در 11 پایلش کرکه چلشم عبریشم",
+   "flags": [
+    "Size not said",
+    "Designer taken from Dad's remark that every Seirafian gol-o-bolbol is by Haj Mosavar-ol-Molk"
+   ]
+  },
+  {
+   "id": "s7041",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 170",
+    "knots": "11 × 11",
+    "colors": "Green field",
+    "design": "Known as Darbari (court design)",
+    "designer": "Ahmad Archang",
+    "weaver": "Mahmoud and Mohammad Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Zomorrod",
+    "nq": "زمرد",
+    "mean": "Emerald"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 70 چل یک یک و در یک و هشتاد گلو بل بل بل هفتاد چه نقش حاجم و سور الملک یه خودت میدونی تمام سی رفیان ها که گلو بل بل بل و شکارگاز نقش حاجم و سور الملکی شماره هفتاد چل یک یک و در یک و هفتاد نقش احمد ارچنگ سبز به نقش درباری معروفه یازده در یازده است بافته محمود و محمد سیرفیان و یازده همین دیگه پایلش هم پشمه و چلش هم عبریش هم",
+   "flags": [
+    "Size: Dad says \"1.? × 1.80\" then \"1.? × 1.70\"; the width is cut off, taken as 110 × 170",
+    "Dad first called it gol-o-bolbol, then corrected himself"
+   ]
+  },
+  {
+   "id": "s7042",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240",
+    "knots": "11 × 11",
+    "design": "Lachak-toranj, band-eslimi",
+    "designer": "Haj Mosavar-ol-Molk",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Abr-e Sepid",
+    "nq": "ابر سپید",
+    "mean": "White cloud"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفته چل و دو بافته باقر سیرفیان یک و شست در دو و چل نقشه یه لشک ترنج حاج مصبر المرک بند اسلیم یازده در یازده پشم چل ابرشم"
+  },
+  {
+   "id": "s7043",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 170",
+    "knots": "11 × 11",
+    "colors": "Red (laki) field, navy border",
+    "design": "Lachak-toranj, band-eslimi",
+    "designer": "Ahmad Archang",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Golnaz",
+    "nq": "گلناز",
+    "mean": "Graceful flower"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد چل سه زرانی بافت باقر سی رفیان لچک ترنجه بند اسلیم نقاش مینایان نقاش نه نقاش ارچنگ یک و ده در یک و هفتاد لاکی هاشی سرمهی یازده در یازده پشم با چله عبرشم"
+  },
+  {
+   "id": "s7044",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "70 × 110",
+    "knots": "11 × 11",
+    "design": "Landscape (Manzareh)",
+    "weaver": "Alireza Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Damaneh",
+    "nq": "دامنه",
+    "mean": "Mountainside"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفته چله چار نقشه منظره بافته علی رزا سیرفیان سایزش هفته در یک و ده چله عبرشم پرزش پشم یازده در یازده"
+  },
+  {
+   "id": "s7103",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "11 × 11",
+    "design": "One-directional, Gol-farang",
+    "designer": "Minaiyan",
+    "weaver": "Bagher Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Derakht-e Gol",
+    "nq": "درخت گل",
+    "mean": "Flowering tree"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفته در یک سیفر سی بافته باقر سیرفیان نقاش مینایان یک طرف معروفه گل فرنگه یک طرفه یازده در یازده است چله عبرشم پرزشم کرکه",
+   "flags": [
+    "Size not said",
+    "Photo is small (631 × 1080): get the original before publishing"
+   ]
+  },
+  {
+   "id": "s7104",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "9 × 9",
+    "designer": "Unknown",
+    "weaver": "Ali Nabavi",
+    "pile": "Wool & silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Daf-Zan",
+    "nq": "دف‌زن",
+    "mean": "The daf player"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاد چله یک زرانیم اسفهان بافت عدی نبوی نقاشش نامعلومه نه در نوه اینم پشمه و عبرشم",
+   "flags": [
+    "Size not said",
+    "Weaver heard as \"Ali Nabavi\": confirm the name",
+    "Photo is small (632 × 1080): get the original before publishing"
+   ]
+  },
+  {
+   "id": "s7117",
+   "spec": {
+    "type": "Square carpet",
+    "size": "250 × 250",
+    "knots": "9 × 9",
+    "colors": "Black field, two-tone gold and red (laki) border (do-boom)",
+    "designer": "Mirzaei",
+    "weaver": "Saeed Davari",
+    "pile": "30% silk, 70% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Do-Boom",
+    "nq": "دوبوم",
+    "mean": "Two grounds"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفتاده یک هیوده قالیه دو و نیم دو و نیم مشکی هاشیش اسطلاحا بهش میگن دو بوم یعنی دو رنگ تلایه و لاکی نقشش میرزاییه بافت سعید داوریه دو مترانیم در دو مترانیم طول و عرضشه بافت بافت بافت سعید داوریه نه در نه چله عبرشم پرزشم سی درصد عبرشمه هفته درصد کرکه"
+  },
+  {
+   "id": "s4711",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "11 × 11",
+    "designer": "Bayat",
+    "weaver": "Ahmad Shahabpour",
+    "pile": "90% silk",
+    "warp": "Silk",
+    "notes": "Dad: twice winner of the Farsh-e Fakher (fine carpet) prize of Isfahan; one of Shahabpour's best pieces"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Golestaneh",
+    "nq": "گلستانه",
+    "mean": "Little rose garden"
+   },
+   "fa": "ویس ۱۳ دسامبر: چله هفت یازده این زنین دو بار برنده اجازه فاخر اسفحان شده بافت احمد شهاپور نقاشش بیاته 80 درصدش 90 درصدش پرزش عبرشمه چلشم عبرشمه 11 در 11 یکی از بهترین کاره آقا شهاپور",
+   "flags": [
+    "Size not said",
+    "Prize claim: confirm before it goes public",
+    "Silk share said as \"80… 90 percent\""
+   ]
+  },
+  {
+   "id": "s6019",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "140 × 225",
+    "knots": "9 × 9",
+    "design": "Parvaz (Flight)",
+    "designer": "Akbar Mahdiee",
+    "weaver": "Moein Mahdiee",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Parvaz",
+    "nq": "پرواز",
+    "mean": "Flight"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شست نونزده سایزش یک و چل در دو و بیست و پنج نقشه پرواز نقاش آقای مرحوم اکبر مهدی بافت مؤین مهدی این مؤین مهدی ها حتما بنویس نه در نوه چلش عبر شمه و پرز داره"
+  },
+  {
+   "id": "s1648",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "85 × 120",
+    "knots": "9 × 9",
+    "weaver": "Moein Mahdiee",
+    "pile": "30% silk, 70% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Mehrak",
+    "nq": "مهرک",
+    "mean": "Little sun"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شونزده چلا هش یک و بیس در هشتاد و پنج بافت معین مهدی سی درصد پرزش عبرشمه هفتاد درصدش کرکه چلشم عبرشمه نه در نو هم هست"
+  },
+  {
+   "id": "s5911",
+   "spec": {
+    "type": "Carpet",
+    "size": "200 × 250",
+    "knots": "6 × 6",
+    "design": "Modern",
+    "weaver": "Forouzan",
+    "notes": "The pink areas are silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Surati",
+    "nq": "صورتی",
+    "mean": "Pink"
+   },
+   "fa": "ویس ۱۳ دسامبر: پنجان و یازده قالی یه مدرن دو در دو و نیمه هفت در هفت یا نه شیش در شیش تداد گرشه اون صورتی هاش عبر شمه بافت فروزان اسفهان",
+   "flags": [
+    "On 6 Dec Dad called 5911 a duplicate (of 4925); now he gives it its own specs: check which is right",
+    "Knots: Dad says 7 × 7, then corrects to 6 × 6"
+   ]
+  },
+  {
+   "id": "sw03",
+   "spec": {
+    "type": "Zar-o-nim",
+    "size": "110 × 180",
+    "knots": "9 × 9",
+    "colors": "Gold field",
+    "design": "Tree of Life",
+    "designer": "Ehsan Mirzaei",
+    "weaver": "Mirzaei",
+    "pile": "75% silk, 25% fuzz",
+    "warp": "Silk",
+    "notes": "Woven to the order of Nikouie. The gold field is silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Derakht-e Zarrin",
+    "nq": "درخت زرین",
+    "mean": "Golden tree"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره سه زرانیمه یک و ده در یک و هشتاد بافت میرزایی به سفارش نیکوی نخشه درخت زندگانی زمینش عبریشمه تلاییه یعنی 75 درصد قالی عبریشمه پرزش و 25 درصده کرکه چلشم عبریشمه نوه در نوه شماره چار شماره سه نقاششم احسانه میزاییه"
+  },
+  {
+   "id": "sw04",
+   "spec": {
+    "type": "Zar-o-nim",
+    "knots": "11 × 11",
+    "colors": "Cream field, red (laki) border",
+    "design": "Band-eslimi",
+    "designer": "Ahmad Archang",
+    "weaver": "Bagher Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Atr-e Gol",
+    "nq": "عطر گل",
+    "mean": "Scent of flowers"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره چار زرانیم با غیر سیرفیان کرم هاشرلاکی بن اسلیم نقش احمد ارچنگ یازده در یازده پرزش کرکه چلش عبرشم",
+   "flags": [
+    "Size not said"
+   ]
+  },
+  {
+   "id": "sw05",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "90 × 140",
+    "designer": "Mirzaei",
+    "weaver": "Mirzaei",
+    "pile": "35% silk, 65% fuzz",
+    "warp": "Silk",
+    "notes": "Woven to the order of Nikouie"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Morgh-e Zarrin",
+    "nq": "مرغ زرین",
+    "mean": "Golden bird"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره پنج سایزش نوده در یک و چل نقاش میرزایی بافنده میرزایی به سفارش نیکوی حدود چل 35 درصدش عبری شمه چلشم عبری شمه بقیهش کرکه"
+  },
+  {
+   "id": "sw06",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 220",
+    "knots": "9 × 9",
+    "design": "Lachak-toranj, Delbari border",
+    "designer": "Ahmad Archang",
+    "weaver": "Hassan Dardashti",
+    "pile": "30% silk, 70% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Delbar",
+    "nq": "دلبر",
+    "mean": "Beloved"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شیش قالی چه بافته حسن دردشتی نقاش احمد ارچنگ نقش لچکت و رنج هاشیش هاشی دلبری بهش میگن استلاحا سایزش یک و پنجا و پنجه در دو و بیس نوه در نوه سی درصد عبریشم پرزش هفتا درصد کرک چلشم عبریشم"
+  },
+  {
+   "id": "sw07",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "160 × 240",
+    "colors": "Cream field, red (laki) border",
+    "design": "Lachak-toranj, Shah Abbasi",
+    "designer": "Mirza Agha Emami",
+    "weaver": "Ahmad Zojaji"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Baharestan",
+    "nq": "بهارستان",
+    "mean": "Land of spring"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره هفت قلیچه اصفهان بافت زجاجی کرم هاشیلاکی نقاشش میز آقا امامی لچک ترنج شا عباسی ده در ده یازده در یازده تداد گریشتر سانتیمتر مربع بعد بافت احمد زوجاجی سایزش هم یک و شهست دو و چل",
+   "flags": [
+    "Knots: Dad says \"10 × 10\" and then \"11 × 11\": which one?"
+   ]
+  },
+  {
+   "id": "sf36",
+   "spec": {
+    "type": "Carpet",
+    "size": "230 × 340",
+    "knots": "11 × 11",
+    "colors": "Green field, blue border",
+    "designer": "Ahmad Archang",
+    "weaver": "Mahmoud and Mohammadreza Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk",
+    "sold": "sold"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Chamanzar",
+    "nq": "چمنزار",
+    "mean": "Meadow"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شهست شیصد و پنجا هفت اینم به ام و اوی تو تایلند فروختم آن مشخص هاتشو بنویز قال یه سیرفیان بافت محمود و محمد رزا سیرفیان دو و سی در سه و چل سبز هاش آبی نقشه احمد ارچنگ یازده در یازده پشمه کرکه چیزش پایدش کرکه چلشم عبریشم",
+   "flags": [
+    "Dad: sold (in Thailand), \"but write its specs\". Marked sold: decide whether to show it"
+   ]
+  },
+  {
+   "id": "sf37",
+   "spec": {
+    "type": "Carpet",
+    "size": "225 × 340",
+    "knots": "11 × 11",
+    "colors": "Navy field, beige border",
+    "design": "Band-eslimi, Shah Abbasi",
+    "designer": "Ahmad Archang",
+    "weaver": "Alireza Seirafian"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Aseman-e Shab",
+    "nq": "آسمان شب",
+    "mean": "Night sky"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره یه شست شیصد و شست و نوم قالی بافته علی رزا سیرفیان نقشه احمد ارچنگ سایزش دو و سی در سه و چل و پنج حدودن دو و بیس و پنج در سه و چل دقیقش بعد یازده در یازده است بند اسلیم شا عباسی بعد رنگش هم سرمه یه ها شیه بیش"
+  },
+  {
+   "id": "sf38",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320",
+    "knots": "11 × 11",
+    "design": "Band-eslimi, Lachak-toranj",
+    "designer": "Ahmad Archang",
+    "weaver": "Bagher Seirafian"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Atashin",
+    "nq": "آتشین",
+    "mean": "Fiery"
+   },
+   "fa": "ویس ۱۳ دسامبر: قالیه شست شیستد و هفتاد و یک بافته باغر سی رفیان نقشه بند اسمه لچک تورنج احمده ارچنگ یازده در یازده است سایزش هم سه و بیس دو و بیس و دیگه مشخصاتش دیگه همین"
+  },
+  {
+   "id": "sf39",
+   "spec": {
+    "type": "Carpet",
+    "knots": "11 × 11",
+    "colors": "Red (laki) and cream field, blue border",
+    "designer": "Ahmad Archang",
+    "weaver": "Ahmad Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk",
+    "age": "c. 1950s"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Laleh-Zar",
+    "nq": "لاله‌زار",
+    "mean": "Tulip field"
+   },
+   "fa": "ویس ۱۳ دسامبر: شهست شیصده هفتاده سه قلیه اسفهان نخشه احمد ارچنگ بافت احمد سیرفیان قدمت هفتاد سال رنگ زمینش لاکی کرم هاشی آبی 11 در 11 و چل عبرشم پرزشم کرکه",
+   "flags": [
+    "Size not said",
+    "Dad: 70 years old"
+   ]
+  },
+  {
+   "id": "sf03",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "knots": "11 × 11",
+    "design": "Gol-o-Bolbol (flower & nightingale)",
+    "designer": "Haj Mosavar-ol-Molk",
+    "weaver": "Ahmadreza Seirafian",
+    "pile": "Wool & fuzz",
+    "sold": "sold"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Avaz",
+    "nq": "آواز",
+    "mean": "Song"
+   },
+   "fa": "ویس ۱۳ دسامبر: 6722 این هم فروختیم ولی مشخصاتشو بنویز قالیچه هم گلو بول بول نقاشش هاج مصور الملک بعد گلو بول بول هاج مصور الملک 11 در 11 احمد رزا سیرفیان و چیزش پشمه کرکه",
+   "flags": [
+    "Dad: sold, \"but write its specs\". Marked sold: decide whether to show it",
+    "Weaver heard as \"Ahmadreza Seirafian\": confirm",
+    "Size not said"
+   ]
+  },
+  {
+   "id": "sf40",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "162 × 240",
+    "knots": "10 × 10",
+    "design": "Landscape (Manzareh)",
+    "designer": "Mirzaei",
+    "weaver": "Mirzaei",
+    "pile": "20% silk, 80% wool",
+    "warp": "Silk",
+    "notes": "Woven to the order of Nikouie"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Roodbar",
+    "nq": "رودبار",
+    "mean": "Riverside"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 674 شماره 673 منظر بافت میرزایی نقاش میرزایی بافتش میرزایی به سفارش نیکوی نقاشش میرزایی 162  و چل، یازده در یازده، ده در ده، تداد گرش ده در دهه، بعد نقش منظره، پونزده درصد، بیست درصد عبریشم، هشت درصد پشم، چلشم عبریشم،",
+   "flags": [
+    "Number heard as \"673\"; matched to 60773 by the landscape in the photo",
+    "Size heard as \"162 and 40\": taken as 162 × 240",
+    "Knots: Dad says 11 × 11, then 10 × 10",
+    "Silk share said as \"15… 20 percent\""
+   ]
+  },
+  {
+   "id": "sf42",
+   "spec": {
+    "type": "Carpet",
+    "size": "220 × 320",
+    "knots": "10 × 10",
+    "colors": "Red (laki) field, navy border",
+    "design": "Band-eslimi",
+    "designer": "Ahmad Karbasiyoun",
+    "weaver": "Ahmad Shahabpour",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Akhgar",
+    "nq": "اخگر",
+    "mean": "Ember"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شهست، 816 رو فروختیم، شماره شهست، 821، اینم فروختیم، اما مشتخصوشو بنویسی، اشکال نداره، بعضیاش، بازی هاش موشخصات رو باید نوشت بازی هاش نباید نوشت شما اصلا 6-820 قابل دست سیه قالیه بافته آقای احمد شهاپور سه و بیست دو و بیست شماره 6-820 دارم میگم ده درده نخشه احمد کرباسیون بند اسلیم لاکیه هاشی سرمهی جنسش کرک چلش عبرشم",
+   "flags": [
+    "Dad first says 60821 is sold, then says \"60820 is available\" and gives these specs; there is no 60820, and the colours match the 60821 photo",
+    "Confirm it is still available"
+   ]
+  },
+  {
+   "id": "sf44",
+   "spec": {
+    "type": "Runner (Mianeh)",
+    "size": "140 × 310",
+    "knots": "9 × 9",
+    "design": "Three panels (Seh-qab), Lachak-toranj, band-eslimi",
+    "designer": "Vakili",
+    "weaver": "Habib",
+    "pile": "30% silk, 70% fuzz",
+    "sold": "sold"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Seh-Qab",
+    "nq": "سه‌قاب",
+    "mean": "Three frames"
+   },
+   "fa": "ویس ۱۳ دسامبر: 6827 هم فروختیم اما مشخص حاجم میگم به نفسی بافته آقای حبیب نقشش آقای وکیلی نقش 3 قاب لچکت و رنج سایزش 1 و 40 در 3 و 10 بهش اصطلاحا میانه میگن نقشه 1 بند اسلیم بعد 9 در 9 پرزش 30 درصد عبرشم 70 درصد کرک 40 شماره",
+   "flags": [
+    "Dad: sold, \"but write its specs\". Marked sold: decide whether to show it",
+    "Warp word cut off in the recording"
+   ]
+  },
+  {
+   "id": "sf46",
+   "spec": {
+    "type": "Carpet",
+    "knots": "11 × 11",
+    "design": "Lachak-toranj",
+    "designer": "Mirza Agha Emami",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool",
+    "warp": "Silk"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Golshid",
+    "nq": "گلشید",
+    "mean": "Radiant flower"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 6839 362 قالی اسوهان بافته باقر سی رفیان نقشه میز آقا امامی لچک ترنج 11 در 11 پشم چل عبرشم قالی اسوهان",
+   "flags": [
+    "Size not said (a number \"362\" is heard after the carpet number; meaning unclear)"
+   ]
+  },
+  {
+   "id": "sf48",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 350",
+    "knots": "9 × 9",
+    "colors": "Blue field, navy border",
+    "design": "Lachak-toranj, Shah Abbasi",
+    "weaver": "Mirzaei",
+    "pile": "35% silk, 65% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Darya-Del",
+    "nq": "دریادل",
+    "mean": "Sea-hearted"
+   },
+   "fa": "ویس ۱۳ دسامبر: 6844 قای اسبهان سی سد و پنجا دیویس و پنجا آبی هاشی سرمهی بافت میرزایی نه در نه سی و پنج درصد عبرشم شهست و پنج درصد کب چل عبرشم لچک ترنج شا عباسی"
+  },
+  {
+   "id": "sf49",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 350",
+    "knots": "11 × 11",
+    "colors": "Cream field, gold border",
+    "designer": "Vakili",
+    "weaver": "Habib",
+    "pile": "50% silk, 50% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Talayeh",
+    "nq": "طلایه",
+    "mean": "Herald"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شهست هیست و چل شیش دیویس و پنجا در سی سد و پنجا چرمه هاشیه تلایی بافته حبیب نخش وکیلی 11 در 11 35 درصدش عبریشمه پرزش 65 درصدش کرکه نه ببخشین این 50 درصد کرک 50 درصد عبریشم 40 شم عبریشم"
+  },
+  {
+   "id": "sf50",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 350",
+    "knots": "10 × 10",
+    "colors": "Red (laki) field, blue border",
+    "designer": "Vakili",
+    "weaver": "Habib",
+    "pile": "20% silk, 80% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Golgoon",
+    "nq": "گلگون",
+    "mean": "Rose-red"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 6850 بافت حبیب نقش وکیلی لاکی هاشی آبی ده در ده سه و نیم در دو و نیم بیست درصد عبریشم هشت درصد کرد چلشم عبریشم"
+  },
+  {
+   "id": "sf51",
+   "spec": {
+    "type": "Carpet",
+    "size": "250 × 355",
+    "knots": "9 × 9",
+    "design": "Hoz-mahi (fish pond)",
+    "weaver": "Rasoul Abbasi",
+    "pile": "30% silk, 70% fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Hoz-Mahi",
+    "nq": "حوض‌ماهی",
+    "mean": "Fish pond"
+   },
+   "fa": "ویس ۱۳ دسامبر: شست هشت سد و پنجا و سه سه و پنجا و پنج دو و پنجا نقش حوز ماهی بافت رسول عباسی سی درصد عبریشم هفتاد درصد کرک چل عبریشم نو در نو"
+  },
+  {
+   "id": "sf19",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "140 × 210",
+    "knots": "11 × 11",
+    "colors": "Red (laki) field",
+    "design": "Raised flowers (Gol-barjasteh)",
+    "weaver": "Emami",
+    "pile": "20% silk, 80% fuzz",
+    "age": "c. 1970s",
+    "notes": "Dad: woven in 1350 (1971); a very fine piece, one of our best"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Gol-e Barjasteh",
+    "nq": "گل برجسته",
+    "mean": "Raised flower"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شست نه سد و بیست و چار قادشه ای اسوهان یک و چل در دو و ده بافته امامی گل برجسته لاکی هاشی دور تا دور بافته 1350 یازده در یازده است و خیلی قالی نفیسی این جزی کار خوبمونه که داریم و پایلش هم کرکه و سیرکه بیست درصد سیرکه بقیهش کرکه",
+   "flags": [
+    "Weaver heard as \"Emami\": confirm (Mirza Agha Emami is known as a designer)",
+    "A word about the border (\"all around\") is unclear"
+   ]
+  },
+  {
+   "id": "sf20",
+   "spec": {
+    "type": "Runner (Kenareh)",
+    "size": "125 × 300",
+    "design": "Khorshid Khanoom (Lady Sun)",
+    "designer": "Akbar Mahdiee",
+    "weaver": "Akbar Mahdiee",
+    "pile": "80% silk, 20% wool",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Khorshid Khanoom",
+    "nq": "خورشید خانم",
+    "mean": "Lady Sun"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شست نوستد و بیسه هش یه مترو بیست در یه مترو بیست و پنج در سه متر بافت اکبر مهدیی نخشه اکبر مهدیی خورشید خانوم هشتاد درصدش عبرشمه بیست درصدش پشمه چلشم عبرشمه"
+  },
+  {
+   "id": "sf22",
+   "spec": {
+    "type": "Carpet",
+    "size": "210 × 320",
+    "knots": "11 × 11",
+    "design": "Mehrabi",
+    "designer": "Minaiyan",
+    "weaver": "Mohammad Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Taq-Nama",
+    "nq": "طاق‌نما",
+    "mean": "Arched niche"
+   },
+   "fa": "ویس ۱۳ دسامبر: نوستد و سی و شی قالیش سو بیس دو و ده بافته محمد سیرفیان نخشه مینایان حالت محرابی کرک چله عبرشم یازده در یازده"
+  },
+  {
+   "id": "sf23",
+   "spec": {
+    "type": "Carpet",
+    "size": "300 × 400",
+    "designer": "Unknown",
+    "weaver": "Unknown",
+    "pile": "Silk",
+    "warp": "Cotton",
+    "age": "Antique · c. 1880s"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Kohan-Sal",
+    "nq": "کهنسال",
+    "mean": "The ancient one"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره شست نخصده سی هفتم هیچی مشخصات نیزار فقط اکسشو بذار اینو هیچی مشخصات فیلن نهیز و فقدر بنویس 3 در 4 قالی 140 ساله بافندش نامشخصه نقاشش نامشخصه چلش نخه پرزش عبرشمه 140 ساله هم قدمتشه همینو بنویسی کافیه",
+   "flags": [
+    "Dad: \"put no specs for now, only the photo\"; he allows just these: 3 × 4 m, 140 years old, weaver and designer unknown, cotton warp, silk pile"
+   ]
+  },
+  {
+   "id": "sf28",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "155 × 240",
+    "knots": "14 × 14",
+    "design": "Lachak-toranj, band-eslimi",
+    "weaver": "Bagher Seirafian",
+    "pile": "Wool",
+    "warp": "Silk",
+    "age": "c. 1970s"
+   },
+   "to": "check",
+   "meta": {
+    "en": "Almas",
+    "nq": "الماس",
+    "mean": "Diamond"
+   },
+   "fa": "ویس ۱۳ دسامبر: شماره 963 یک و پنجا پنج در دو و چل بافت باقر سی رفیان پنجه ساله ریزی چارده در چارده لچکتورنجه بند اسلیم چارده در چارده خیلی ریز میشه اینه باید بگی بعد پنجه سالم سن نشه و چلش عبرشم اونش ووله",
+   "flags": [
+    "Number problem: Dad says \"963 sold\", then a minute later gives these specs under a number heard as \"963\". Check that they belong to 60963 and whether it is sold",
+    "Dad: 50 years old, 14 × 14, \"very fine, you must say this\""
+   ]
+  },
+  {
+   "id": "sf29",
+   "spec": {
+    "type": "Rug (Ghalicheh)",
+    "size": "130 × 200",
+    "knots": "11 × 11",
+    "design": "Lachak-toranj",
+    "designer": "Ahmad Archang",
+    "weaver": "Bagher Seirafian",
+    "pile": "Fuzz",
+    "warp": "Silk"
+   },
+   "to": "one",
+   "meta": {
+    "en": "Dorr",
+    "nq": "دُر",
+    "mean": "Pearl"
+   },
+   "fa": "ویس ۱۳ دسامبر: 967 یک و سی در دو لچک ترنج احمد ارچنگ بافت باقر سی رفیان 11 در 11 کرک چل عبرشم"
+  },
+  {
+   "id": "sf33",
+   "spec": {
+    "size": "400 × 600",
+    "knots": "10 × 10",
+    "designer": "Vakili",
+    "weaver": "Habib",
+    "pile": "50% silk, 50% fuzz"
+   }
+  }
+ ]
+}
