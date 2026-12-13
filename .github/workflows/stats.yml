@@ -31,7 +31,7 @@ jobs:
         continue-on-error: true
         env:
           STAFF_PASSWORD: ${{ secrets.STAFF_PASSWORD }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.NIKOUIESTATS }}   # NIKOUIESTATS: the name the token was first saved under
           GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
         run: python3 tools/fetch_stats.py
       - name: Commit
