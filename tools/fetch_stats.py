@@ -162,7 +162,7 @@ def fetch_gsc(key_json):
 
 
 def main():
-    password = (os.environ.get("STAFF_PASSWORD") or "").strip("\r\n")   # a stray Enter after the password is not part of it
+    password = (os.environ.get("STAFF_PASSWORD") or "").strip()   # a stray Enter or space around the pasted password is not part of it
     if not password:
         sys.exit("STAFF_PASSWORD is not set: nothing can be encrypted, so nothing was written.")
     key = derive_key(password)
