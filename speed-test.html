@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Speed test</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#faf6ee;color:#1a1714;max-width:560px;margin:0 auto;padding:24px 18px;line-height:1.7}
+h1{font-size:20px;color:#0D593E}button{font:inherit;font-size:18px;padding:14px 18px;width:100%;background:#0D593E;color:#fff;border:0;border-radius:6px}
+button:disabled{opacity:.5}table{width:100%;border-collapse:collapse;margin:18px 0;font-size:17px}td,th{border:1px solid #d8cfbd;padding:10px;text-align:center}
+#copy{background:#fff;color:#0D593E;border:1px solid #0D593E;margin-top:8px}.en{direction:ltr;color:#776;font-size:13px}</style></head><body>
+<h1>تست سرعت عکس‌ها</h1>
+<p>دکمه را بزنید و صبر کنید تا تمام شود (حدود یک دقیقه). بعد نتیجه را برای شایان بفرستید.</p>
+<p class="en">Loads the same 4 carpet photos (3.3 MB) from two servers, twice each, and times them.</p>
+<button id="go">شروع تست</button>
+<table><tr><th></th><th>دور ۱</th><th>دور ۲</th></tr>
+<tr><td>سرور A</td><td id="a1">–</td><td id="a2">–</td></tr>
+<tr><td>سرور B</td><td id="b1">–</td><td id="b2">–</td></tr></table>
+<p id="msg"></p><button id="copy" hidden>کپی نتیجه</button>
+<script>
+const F=["0403","0972","1067","6530"].map(i=>"img/"+i+"-view.webp");
+const S={a:"https://nikouierugs.com/",b:"https://pub-3600dcc50a1e42bc8a0852df28bc7850.r2.dev/"};
+const R={};
+function run(k,n){const t=performance.now(),tag=Date.now()+"-"+Math.random().toString(36).slice(2);
+  return Promise.all(F.map(f=>new Promise(r=>{const i=new Image();let done=false;const fin=ok=>{if(!done){done=true;r(ok)}};
+    i.onload=()=>fin(true);i.onerror=()=>fin(false);setTimeout(()=>fin(false),90000);i.src=S[k]+f+"?t="+tag})))
+  .then(ok=>{const s=((performance.now()-t)/1000).toFixed(1),bad=ok.filter(x=>!x).length;
+    const v=bad?(bad==4?"باز نشد":s+" ثانیه ("+bad+" خطا)"):s+" ثانیه";R[k+n]=bad?(bad==4?"FAILED":s+"s ("+bad+" failed)"):s+"s";document.getElementById(k+n).textContent=v})}
+document.getElementById("go").onclick=async e=>{e.target.disabled=true;const m=document.getElementById("msg");
+  for(const [k,n] of [["a",1],["b",1],["b",2],["a",2]]){m.textContent="در حال تست...";await run(k,n)}
+  m.textContent="تمام شد. نتیجه را برای شایان بفرستید.";document.getElementById("copy").hidden=false;e.target.disabled=false};
+document.getElementById("copy").onclick=e=>{const c=(navigator.connection&&navigator.connection.effectiveType)||"";
+  const t="Speed test: A(GitHub) "+R.a1+" / "+R.a2+" | B(Cloudflare) "+R.b1+" / "+R.b2+(c?" | "+c:"");
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>e.target.textContent="کپی شد ✓",()=>prompt("",t))};
+</script></body></html>
