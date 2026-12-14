@@ -182,7 +182,14 @@ let BASE="";const fp=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCod
 async function encText(){const t=LS.get(TKEY);   // with a key, read straight from GitHub: the public copy can lag a minute after a save
   if(t){try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/data/admin.enc?ref="+BR+"&t="+Date.now(),{headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github.raw"},cache:"no-store"});if(r.ok)return (await r.text()).replace(/\s+$/,"")}catch(_){}}
   const r=await fetch("data/admin.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("net");return (await r.text()).replace(/\s+$/,"")}
-function setAdm(a){ADM=a;MIG+=migrateAges();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
+/* 14 Dec 2026, Shayan: "Fuzz" is written "Wool" everywhere, and a silk-field (kaf-abrisham) pile is written "Wool & silk". Fixes the hidden carpets at sign-in. */
+function woolWord(s){s=String(s||"");if(!s.trim())return s;if(/kaf.?abrisham|silk field/i.test(s))return "Wool & silk";if(!/fuzz/i.test(s))return s;
+  let t=s.replace(/Fuzz/g,"Wool").replace(/fuzz/gi,"wool");if(t.includes("%"))return t;
+  const p=t.split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean),o=[];p.forEach(x=>{if(!o.some(y=>y.toLowerCase()===x.toLowerCase()))o.push(x)});
+  return o.length===p.length?t:o.length===1?o[0]:o.slice(0,-1).join(", ")+" & "+o[o.length-1]}
+function migrateWool(){let n=0;const fix=c=>{if(!c)return;["pile","warp"].forEach(k=>{if(typeof c[k]==="string"){const v=woolWord(c[k]);if(v!==c[k]){c[k]=v;n++}}})};
+  (ADM.check||[]).forEach(e=>fix(e.c));(ADM.pubcheck||[]).forEach(e=>fix(e.c));(ADM.nospec||[]).forEach(e=>fix(e.spec));return n}
+function setAdm(a){ADM=a;MIG+=migrateAges();MIG+=migrateWool();(ADM.check||[]).forEach(e=>{if(e.c){e.c.size=cmSize(e.c.size);if(!C.some(x=>x.id===e.id))byId[e.id]=e.c}})}
 /* the two of us, pinned to the top right of the admin panel for as long as it is open; slides in after a fresh sign-in */
 let HIANIM=false;
 function nkHiOff(){const i=$("#nkHi");if(i)i.remove();document.documentElement.style.removeProperty("--nkhi")}
