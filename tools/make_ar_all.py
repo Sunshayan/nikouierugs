@@ -4,10 +4,10 @@
   python3 tools/make_ar_all.py            build what is missing
   python3 tools/make_ar_all.py --all      rebuild everything (except the hand-made ones in KEEP)
 
-For each premium or modern carpet with a full size in cm, not sold, not a pictorial:
+For each premium or modern carpet with a full size in cm that is not sold:
   1. cut the flat photo (img/<id>-full.jpg, else -view.webp, else -list.webp) to the woven edges, fringes off;
-  2. compare the cut's proportions with the listed size. More than 10% apart = skipped and reported
-     (the size or the photo is wrong; a stretched carpet would mislead a buyer);
+  2. compare the cut's proportions with the listed size. More than 10% apart = the listed length is kept
+     and the width is taken from the photo (Shayan's rule, 14 Dec 2026); these are listed in data/ar-skipped.json;
   3. write ar/<id>.glb and ar/<id>.usdz at exactly the listed size (tools/make_ar.py);
   4. rewrite `const AR={...}` in index.html so the button shows on those carpets.
 Needs: numpy, Pillow, usd-core, qrcode.
@@ -41,6 +41,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_ar
 KEEP={"0403":[270,350]}   # made by hand; never rebuilt here
 TOL=0.10; LONG=1000; Q=74
+# Cuts set by eye where the automatic cut left fringe or background in (fractions of the photo: left, top, right, bottom).
+CROP={"9a95":(.02,.172,.985,.80),"s7044":(.157,.11,.84,.89),"1087":(.026,.073,.972,.92),"s0469":(.027,.163,.92,.888),
+      "sf30":(.057,.096,.946,.908),"sf42":(.015,.054,.97,.938),"s1648":(.01,.10,.99,.875),"6518":(.03,.075,.97,.92),
+      "s7032":(.014,.08,.99,.90),"s7041":(.01,.04,.99,.927)}
 def edges(frac,thr,n):
     k=max(3,int(n*0.008)); sm=np.convolve(frac,np.ones(k)/k,mode='same'); idx=np.where(sm>thr)[0]
     return (int(idx[0]),int(idx[-1])) if len(idx) else None
@@ -73,13 +77,18 @@ def main():
     for i,c in by.items():
         if i in KEEP: continue
         z=size(c)
-        if not z or c.get('sold') or c.get('cat')=='Pictorials': continue
+        if not z or c.get('sold'): continue
         im,box,bg,how=autocrop(photo(c))
         if how!='ok' and ('modern' in ((c.get('design') or '')+(c.get('type') or '')).lower() or c.get('shop')=='Forouzan'): box=(0,0)+im.size
+        if i in CROP: f=CROP[i]; box=(round(f[0]*im.width),round(f[1]*im.height),round(f[2]*im.width),round(f[3]*im.height))
         cw,ch=box[2]-box[0],box[3]-box[1]; r=cw/ch; lo,hi=min(z),max(z)
         w,l=(lo,hi) if r<=1 else (hi,lo)
         err=r/(w/l)-1
-        if abs(err)>TOL: skipped.append((i,c.get('en'),c.get('size'),round(err,3))); continue
+        if abs(err)>TOL:
+            # Shayan, 14 Dec 2026: keep the listed length, take the width from the photo's proportions
+            long=hi; short=round(long*min(r,1/r))
+            w,l=(short,long) if r<=1 else (long,short)
+            skipped.append((i,c.get('en'),c.get('size'),round(err,3),f'{int(w)} x {int(l)}'))
         AR[i]=[int(w),int(l)]
         if '--all' not in sys.argv and os.path.exists(f'{ard}/{i}.glb') and os.path.exists(f'{ard}/{i}.usdz'): continue
         t=im.crop(box); k=LONG/max(t.size)
@@ -93,7 +102,7 @@ def main():
     p=os.path.join(R,'index.html'); s=open(p,encoding='utf-8').read()
     s2,n=re.subn(r'const AR=\{.*?\};','const AR='+json.dumps(dict(sorted(AR.items())),separators=(',',':'))+';',s,count=1)
     assert n==1; open(p,'w',encoding='utf-8').write(s2)
-    json.dump({'skipped':skipped},open(os.path.join(R,'data','ar-skipped.json'),'w'),ensure_ascii=False,indent=1)
-    print('with AR',len(AR),'built now',built,'skipped',len(skipped))
+    json.dump({'derived_width':skipped},open(os.path.join(R,'data','ar-skipped.json'),'w'),ensure_ascii=False,indent=1)
+    print('with AR',len(AR),'built now',built,'width taken from photo',len(skipped))
     for x in skipped: print(' ',x)
 if __name__=='__main__': main()
