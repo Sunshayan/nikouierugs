@@ -376,6 +376,9 @@ dl.specs dd small{display:block;color:var(--muted);font-size:.82rem}
 .inspector .bar button{background:none;border:1px solid #5a534c;color:#efe9df;padding:8px 14px;cursor:pointer;font:500 .68rem/1 var(--f-body);letter-spacing:.18em;text-transform:uppercase}
 .inspector .pane{overflow:auto;display:grid;place-items:center;cursor:zoom-in;padding-bottom:env(safe-area-inset-bottom,0px)}
 .inspector .pane.zoom{place-items:start;cursor:zoom-out}
+.inspector .pane.deep{display:block;overflow:hidden;cursor:grab;touch-action:none}
+.inspector .bar .zb{display:flex;gap:8px}.inspector .bar .zb #izi,.inspector .bar .zb #izo{min-width:38px;padding:8px 0;font-size:.95rem;letter-spacing:0}
+.inspector .note{transition:opacity .4s}
 .inspector .pane img{max-width:94vw;max-height:calc(100vh - 80px);width:auto}
 .inspector .pane.zoom img{max-width:none;max-height:none}
 .inspector .note{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#a9a19a;pointer-events:none;text-align:center}
