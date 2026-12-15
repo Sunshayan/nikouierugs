@@ -232,12 +232,12 @@ nav.main{flex-wrap:wrap;row-gap:2px}nav.main a{white-space:nowrap}
 .spot-img img{max-height:min(72vh,720px);width:auto;mix-blend-mode:multiply;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
 .spot-img:hover img{transform:scale(1.02)}
 .spot-img.gal{padding:0;background:#dcd8cf}.spot-img.gal img{mix-blend-mode:normal;max-height:min(80vh,820px)}
-.spot-fig{margin:0;display:grid;gap:22px}.spot-fig .spot-img{outline:1px solid var(--line);outline-offset:10px}.spot-fig .spot-img img{width:100%;height:auto;max-height:none}.spot-fig figcaption{font-size:.85rem;line-height:1.5;max-width:60ch}
+.spot-pair{display:flex;gap:clamp(24px,3vw,40px);align-items:flex-start}.spot-fig{margin:0;display:grid;gap:22px;min-width:0}.spot-fig .spot-img{outline:1px solid var(--line);outline-offset:10px}.spot-fig .spot-img img{width:100%;height:auto;max-height:none}.spot-fig figcaption{font-size:.85rem;line-height:1.5;max-width:60ch}
 .spot-copy{display:grid;gap:22px;justify-items:start}
 .spot-copy h2{font-size:clamp(2.6rem,5vw,4.2rem)}
 .spot-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0;border-top:1px solid var(--line);padding-top:18px;width:100%}
 .spot-facts dd{margin:4px 0 0;font:400 1.1rem/1.3 var(--f-name)}
-@media (max-width:860px){.spot-grid{grid-template-columns:minmax(0,1fr)}.spot-facts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.spot-grid{grid-template-columns:minmax(0,1fr)}.spot-pair{flex-direction:column;gap:34px}.spot-pair .spot-fig{flex:none!important;width:100%}.spot-pair .spot-fig+.spot-fig{width:56%}.spot-facts{grid-template-columns:minmax(0,1fr)}}
 .also{padding-block:36px}
 .also-row{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto;gap:24px 40px;align-items:center}
 .also-thumbs{display:flex;gap:10px}
@@ -795,8 +795,11 @@ function home(){const C=PC();
     <ul>${top.map(([s,n])=>MPAGE[s]?`<li><a class="mk-link" href="${MPAGE[s]}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
 
   <section class="spot"><div class="in spot-grid">
-    <figure class="spot-fig"><div class="spot-img gal"><img src="${sm("img/history-white-house-china-room.webp")}" alt="The China Room of the White House, its floor covered by a red carpet in the Isfahan design" loading="lazy"></div>
-      <figcaption class="muted">The China Room of the White House. The carpet is an early 20th-century Indo-Isfahan: the Isfahan design, woven in India.</figcaption></figure>
+    <div class="spot-pair">
+      <figure class="spot-fig" style="flex:654 1 0"><div class="spot-img gal"><img src="${sm("img/history-white-house-china-room.webp")}" alt="The China Room of the White House, its floor covered by a red carpet in the Isfahan design" loading="lazy"></div>
+        <figcaption class="muted">The China Room of the White House. The carpet is an early 20th-century Indo-Isfahan: the Isfahan design, woven in India.</figcaption></figure>
+      <figure class="spot-fig" style="flex:262 1 0"><a class="spot-img gal" href="#carpet-s8492"><img src="${sm("img/s8492-list.webp")}" alt="Abbasi, a blue-field Isfahan carpet designed by Ahmad Archang" loading="lazy"></a>
+        <figcaption class="muted">An Isfahan by Ahmad Archang, from our collection. A blue Archang Isfahan of about 1930 is said to be in the collection of Queen Elizabeth II.</figcaption></figure></div>
     <div class="spot-copy"><span class="cap muted">Since 1598</span><h2>History of Isfahan carpets</h2>
       <p class="lede">Shah Abbas moved his capital to Isfahan in 1598 and the royal carpet workshops followed. Four centuries later the Isfahan design is still the one state rooms are laid with, and the city's carpets are what Iran has given to presidents and to the United Nations.</p>
       <dl class="spot-facts"><div><dt class="cap muted">1943</dt><dd>An Isfahan designed by Imami, ten years on the loom, given to President Roosevelt at the Tehran Conference</dd></div><div><dt class="cap muted">1977</dt><dd>Isfahan weavers knot George Washington's portrait, Iran's gift to the American people</dd></div><div><dt class="cap muted">2005</dt><dd>A Seirafian carrying Saadi's verse is hung at the United Nations in New York</dd></div></dl>
