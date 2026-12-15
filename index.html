@@ -232,6 +232,7 @@ nav.main{flex-wrap:wrap;row-gap:2px}nav.main a{white-space:nowrap}
 .spot-img img{max-height:min(72vh,720px);width:auto;mix-blend-mode:multiply;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
 .spot-img:hover img{transform:scale(1.02)}
 .spot-img.gal{padding:0;background:#dcd8cf}.spot-img.gal img{mix-blend-mode:normal;max-height:min(80vh,820px)}
+.spot-fig{margin:0;display:grid;gap:22px}.spot-fig .spot-img{outline:1px solid var(--line);outline-offset:10px}.spot-fig .spot-img img{width:100%;height:auto;max-height:none}.spot-fig figcaption{font-size:.85rem;line-height:1.5;max-width:60ch}
 .spot-copy{display:grid;gap:22px;justify-items:start}
 .spot-copy h2{font-size:clamp(2.6rem,5vw,4.2rem)}
 .spot-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0;border-top:1px solid var(--line);padding-top:18px;width:100%}
@@ -794,10 +795,11 @@ function home(){const C=PC();
     <ul>${top.map(([s,n])=>MPAGE[s]?`<li><a class="mk-link" href="${MPAGE[s]}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></a></li>`:`<li><button data-shop="${esc(s)}"><b>${esc(s)}</b><span class="muted">${n} piece${n>1?"s":""}</span></button></li>`).join("")}</ul></div></section>
 
   <section class="spot"><div class="in spot-grid">
-    <a class="spot-img" href="#carpets"><img src="${sm("img/spot-goldfish.webp")}" alt="A hand-knotted Isfahan carpet with goldfish swimming across a turquoise tiled field" loading="lazy"></a>
-    <div class="spot-copy"><span class="cap muted">The spotlight</span><h2>Premium Carpets</h2>
-      <p class="lede">Signed pieces from Isfahan's master workshops: Seirafian, Dardashti, Haghighi, Mahdiee and Shahabpour. Silk-on-silk, pictorial tableaux and antique pieces dating back to the early 1900s, each with its weaver, designer and knot count recorded.</p>
-      <dl class="spot-facts"><div><dt class="cap muted">Finest</dt><dd>14 × 14 knots per cm²</dd></div><div><dt class="cap muted">Oldest</dt><dd>About 120 years</dd></div><div><dt class="cap muted">Pieces</dt><dd>${C.length}, every one photographed</dd></div></dl>
+    <figure class="spot-fig"><div class="spot-img gal"><img src="${sm("img/history-white-house-china-room.webp")}" alt="The China Room of the White House, its floor covered by a red carpet in the Isfahan design" loading="lazy"></div>
+      <figcaption class="muted">The China Room of the White House. The carpet is an early 20th-century Indo-Isfahan: the Isfahan design, woven in India.</figcaption></figure>
+    <div class="spot-copy"><span class="cap muted">Since 1598</span><h2>History of Isfahan carpets</h2>
+      <p class="lede">Shah Abbas moved his capital to Isfahan in 1598 and the royal carpet workshops followed. Four centuries later the Isfahan design is still the one state rooms are laid with, and the city's carpets are what Iran has given to presidents and to the United Nations.</p>
+      <dl class="spot-facts"><div><dt class="cap muted">1943</dt><dd>An Isfahan designed by Imami, ten years on the loom, given to President Roosevelt at the Tehran Conference</dd></div><div><dt class="cap muted">1977</dt><dd>Isfahan weavers knot George Washington's portrait, Iran's gift to the American people</dd></div><div><dt class="cap muted">2005</dt><dd>A Seirafian carrying Saadi's verse is hung at the United Nations in New York</dd></div></dl>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#carpets">Explore the premium carpets</a></div></div>
   </div></section>
   <section class="also"><div class="in also-row">
