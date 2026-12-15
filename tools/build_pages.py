@@ -532,6 +532,14 @@ finest = next(c for c in C if (c.get("kd") or 0) == kd_max)
 finest_txt = (finest.get("knots") or "").split(" · ")[0].replace(" knots per cm²", "")
 n_kil = sum(1 for n in N if n["kind"] == "Kilim")
 
+# other spellings people search for; shown once per Seirafian page, never as separate pages
+SEI_ALT = ["Seyrafian", "Serafian", "Sairafian"]
+SEI_FA = "صیرفیان"
+SEI_Q = ("Is it Seirafian, Seyrafian or Serafian?",
+         "They are the same family. The name is Persian (%s) and has no fixed spelling in Latin letters, so dealers and auction houses write it as Seirafian, %s. "
+         "The signature on the carpet itself is woven, usually in Persian script, so the spelling used in a listing says nothing about whether a piece is genuine. Look at the woven signature." % (
+             SEI_FA, ", ".join(SEI_ALT[:-1]) + " or " + SEI_ALT[-1]))
+
 FAQ = [
     ("What is an Isfahan carpet?",
      "An Isfahan carpet is a hand-knotted Persian carpet woven in Isfahan, in central Iran. The city is known for some of the finest drawing and highest knot counts in Persian weaving. A classic Isfahan design is a central medallion (toranj) with four matching corner pieces (lachak) on a field of curving vines and palmettes, framed by a wide main border. The pile is usually fine kork wool, often with silk, and the finest pieces are knotted onto a silk warp."),
@@ -549,6 +557,7 @@ FAQ = [
      "The house is in Isfahan, Iran, with a contact in Toronto, Canada. The family has traded carpets in Isfahan since the 1940s and is now in its third generation. Carpets are supplied to Canada and abroad, with ordering over WhatsApp and shipping worldwide."),
     ("Who can buy from Nikouie Fine Rugs?",
      "Rug retailers, importers and interior designers can ask for trade availability and pricing. Private buyers can enquire about any piece directly on WhatsApp or by email."),
+    SEI_Q,
     ("What is the difference between a carpet, a rug and a kilim?",
      "In the Persian trade a ghali is a room-size knotted carpet and a ghalicheh is a smaller knotted rug. Both have a pile made of knots tied onto the warp. A kilim is flat-woven, with no pile at all, which makes it thinner and lighter."),
 ]
@@ -829,7 +838,7 @@ def seirafian_pages():
                 des[d] = des.get(d, 0) + 1
         des = [d for d, _ in sorted(des.items(), key=lambda kv: -kv[1])]
         lede = "%d hand-knotted Isfahan %s in the Nikouie collection, woven by %s of the Seirafian family.%s%s" % (
-            n, "piece" if n == 1 else "pieces", name,
+            n, "piece" if n == 1 else "pieces", name + " (also written %s)" % name.replace("Seirafian", SEI_ALT[0]),
             (" Knotting: %s knots per cm²." % kr) if kr else "",
             (" %s by %s." % ("Drawings" if len(des) > 1 else "Drawing", names(des))) if des else "")
         others = "".join('<a class="link" href="%s">%s (%d)</a>' % (m_url(o), e(o), len(oc)) for o, oc in MASTERS.items() if o != name)
@@ -844,6 +853,7 @@ def seirafian_pages():
   <section><div class="in"><div class="head"><span class="cap muted">The family</span><h2>Other Seirafian masters</h2></div><p class="textlinks">{others}</p></div></section>
   {band()}"""
         person = {"@type": "Person", "name": name, "familyName": "Seirafian", "jobTitle": "Master carpet weaver",
+                  "alternateName": [name.replace("Seirafian", a) for a in SEI_ALT],
                   "workLocation": {"@type": "Place", "name": "Isfahan, Iran"}}
         if txt.get("bio"):
             person["description"] = txt["bio"]
@@ -860,6 +870,7 @@ def seirafian_pages():
     <div class="meta"><span class="cap shop">{len(cs)} {'piece' if len(cs) == 1 else 'pieces'}</span><h3 class="name">{e(name)}</h3></div></a>""" for name, cs in MASTERS.items())
     body = f"""<div class="in seo-top"><div class="head" style="margin:0"><span class="cap muted">Signed pieces by the Seirafian family</span><h1>Seirafian carpets</h1>
     <p class="lede">{len(SEI)} carpets in the Nikouie collection are signed work from the Seirafian family of Isfahan, by {len(MASTERS)} of its masters. Browse them by the hand that wove them.</p>
+    <p style="max-width:66ch">Seirafian is also written {", ".join(SEI_ALT[:-1])} or {SEI_ALT[-1]}, and <span lang="fa" dir="rtl">{SEI_FA}</span> in Persian. It is one family and one name.</p>
     <p class="muted" style="max-width:66ch">Nikouie Fine Rugs is an independent family house that trades these pieces; it is not the Seirafian workshop. Prices are on request. See also <a href="/{P_CARPETS}/">all Isfahan carpets</a> and the <a href="/{P_GUIDE}/">Isfahan carpet guide</a>.</p></div></div>
   <section style="padding-block:clamp(28px,4vw,56px) 0"><div class="in"><div class="fam">
     <div class="prose"><div class="head" style="margin:0"><span class="cap muted">The family</span><h2>Four generations of Seirafian</h2></div>
@@ -874,10 +885,14 @@ def seirafian_pages():
   </div></div></section>
   <section style="padding-top:clamp(40px,6vw,80px)"><div class="in"><div class="head"><span class="cap muted">By master</span><h2>The masters in our collection</h2></div><div class="grid">{mcards}</div></div></section>
   {'<section><div class="in"><div class="head"><span class="cap muted">Workshop and joint pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
+  <section><div class="in"><div class="head"><span class="cap muted">The name</span><h2>{e(SEI_Q[0])}</h2></div><p style="max-width:66ch">{e(SEI_Q[1])}</p></div></section>
   {band()}"""
+    sei_ll = list_ld("Seirafian carpets", "/%s/" % P_SEI, SEI)
+    sei_ll["about"] = {"@type": "Thing", "name": "Seirafian family of Isfahan", "alternateName": SEI_ALT + [SEI_FA]}
+    sei_q = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": SEI_Q[0], "acceptedAnswer": {"@type": "Answer", "text": SEI_Q[1]}}]}
     page("/%s/" % P_SEI, "Seirafian Carpets: %d Signed Isfahan Pieces by Master | %s" % (len(SEI), BRAND),
          short("%d signed Seirafian carpets from Isfahan, grouped by master: %s. Size, knot count and period for each. Prices on request." % (len(SEI), ", ".join(n.replace(" Seirafian", "") for n in list(MASTERS)[:6])), 160),
-         body, "carpets", lds=[list_ld("Seirafian carpets", "/%s/" % P_SEI, SEI), crumbs_ld([("Home", "/"), ("Seirafian Carpets", "/%s/" % P_SEI)])])
+         body, "carpets", lds=[sei_ll, sei_q, crumbs_ld([("Home", "/"), ("Seirafian Carpets", "/%s/" % P_SEI)])])
 
 
 def clean():
