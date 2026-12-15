@@ -383,6 +383,12 @@ section{padding-block:clamp(56px,8vw,112px)}
 .price{border-block:1px solid var(--line);padding-block:16px;display:grid;gap:12px}
 .price .row{display:flex;flex-wrap:wrap;gap:10px}
 .contact-line{font-size:.86rem;color:var(--muted)}
+.inqp{border:1px solid var(--line);background:var(--surface);max-width:440px}
+.inqp[hidden]{display:none}
+.inqp a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 16px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.inqp a:hover{background:var(--green);color:var(--paper)}.inqp a:hover .cap{color:var(--paper)}
+.inqp b{font-weight:400}.inqp .cap{color:var(--muted)}
+.inqp p{margin:0;padding:10px 16px;font-size:.8rem;color:var(--muted)}
 .contact-line b{color:var(--ink);font-weight:400;user-select:all}
 dl.specs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 22px;margin:0;font-size:.95rem}
 dl.specs dt{font:500 .68rem/1.9 var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
@@ -576,6 +582,9 @@ const sm=p=>LITE?String(p).replace(/^img\//,"img/s/"):p;
 const smFb=LITE?` onerror="this.onerror=null;this.src=this.src.replace('/img/s/','/img/')"`:"";   /* a new carpet may have no light copy yet */
 const img=(c,k)=>c.lo?`img/${c.id}-list.webp`:`img/${c.id}-${k}.${k==="full"?"jpg":"webp"}`;
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+/* Inquire: one button on every piece; it opens the two ways to reach us, each already carrying this piece's name and reference. */
+const inqPanel=(msg,subj)=>`<div class="inqp" hidden><a href="${waLink(msg)}" target="_blank" rel="noopener"><span class="cap">WhatsApp</span><b>+1 647 975 9643</b></a><a href="mailto:info@nikouierugs.com?subject=${encodeURIComponent(subj)}&amp;body=${encodeURIComponent(msg)}"><span class="cap">Email</span><b>info@nikouierugs.com</b></a><p>Either one opens with this piece already named in your message.</p></div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-inq]");if(!b)return;const p=b.closest(".price").querySelector(".inqp");if(!p)return;p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden))});
 const cmSize=t=>{t=String(t||"");return /\d\s*m\b/.test(t)&&!/cm/.test(t)?t.replace(/\d+(?:[.,]\d+)?/g,x=>String(Math.round(parseFloat(x.replace(",","."))*100))).replace(/(\d)\s*m\b/g,"$1 cm"):t};
 C.forEach(c=>{c.size=cmSize(c.size)});
 /* Modern pieces (design or type says "Modern") live under Modern Rugs & Others, not Premium Carpets. */
@@ -660,9 +669,10 @@ function item(n){
         <div style="display:grid;gap:10px"><span class="cap muted">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(n.en)}</h1>${namesBlock(n,1)}</div>
         <div class="price"><span class="cap">Details and price on request</span>
-          <div class="row">${selBtn("n",n.id)}<a class="btn ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
+          <div class="row">${selBtn("n",n.id)}<button class="btn ghost" type="button" data-inq aria-expanded="false">Inquire</button></div>
+          ${inqPanel(msg,`Inquiry: ${n.kind==="Kilim"?"Kilim":"Rug"} Ref. ${n.ref}`)}
           <p class="goreq" data-goreq="${selId("n",n.id)}"${inSel("n",n.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
-          <p class="contact-line">WhatsApp <a href="https://wa.me/16479759643" target="_blank" rel="noopener"><b>+1 647 975 9643</b></a> · Email <a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a></p></div>
+          </div>
         <dl class="specs"><dt>Type</dt><dd>${n.kind==="Kilim"?"Kilim (flat-woven)":"Rug (hand-knotted)"}</dd><dt>Size</dt><dd>On request</dd>${[["Pile",n.pile],["Warp",n.warp],["Origin",n.origin]].map(([l,v])=>v?`<dt>${l}</dt><dd>${esc(v)}</dd>`:"").join("")}<dt>Reference</dt><dd>${n.ref}</dd></dl>
       </div></div>
     <div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">About this piece</span><h2 class="name">${esc(n.en)}</h2><span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">${esc(n.nq)}</span></div>
@@ -874,10 +884,11 @@ function piece(c){
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(c.en)}</h1>${namesBlock(c,1)}
           <div class="ref"><span>${sizeLine(c)}</span></div></div>
         <div class="price"><span class="cap">${isSold(c)?"Sold":priceNum(c)?"Price":"Price on request"}</span>${priceNum(c)&&!isSold(c)?`<div class="amount">${priceTxt(c)}</div>`:""}
-          <div class="row">${selBtn("c",c.id)}<a class="btn ghost" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a>${AR[c.id]&&!isSold(c)?`<button class="btn ghost" type="button" id="arbtn">View in your room</button>`:""}</div>
+          <div class="row">${selBtn("c",c.id)}<button class="btn ghost" type="button" data-inq aria-expanded="false">Inquire</button>${AR[c.id]&&!isSold(c)?`<button class="btn ghost" type="button" id="arbtn">View in your room</button>`:""}</div>
+          ${inqPanel(msg,`Inquiry: ${c.en} (Ref. ${c.ref})`)}
           ${AR[c.id]&&!isSold(c)?`<p id="arnote" class="contact-line" style="margin:0">See this carpet on your own floor at its true size, through your phone camera.</p>`:""}
           <p class="goreq" data-goreq="${selId("c",c.id)}"${inSel("c",c.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
-          <p class="contact-line">WhatsApp <a href="https://wa.me/16479759643" target="_blank" rel="noopener"><b>+1 647 975 9643</b></a> · Email <a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a></p></div>
+          </div>
         <dl class="specs">
           ${row("Size",c.size||"On request")}
           ${row("Type",c.type)}

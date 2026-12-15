@@ -359,6 +359,12 @@ section{padding-block:clamp(56px,8vw,112px)}
 .price{border-block:1px solid var(--line);padding-block:16px;display:grid;gap:12px}
 .price .row{display:flex;flex-wrap:wrap;gap:10px}
 .contact-line{font-size:.86rem;color:var(--muted)}
+.inqp{border:1px solid var(--line);background:var(--surface);max-width:440px}
+.inqp[hidden]{display:none}
+.inqp a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 16px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.inqp a:hover{background:var(--green);color:var(--paper)}.inqp a:hover .cap{color:var(--paper)}
+.inqp b{font-weight:400}.inqp .cap{color:var(--muted)}
+.inqp p{margin:0;padding:10px 16px;font-size:.8rem;color:var(--muted)}
 .contact-line b{color:var(--ink);font-weight:400;user-select:all}
 dl.specs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 22px;margin:0;font-size:.95rem}
 dl.specs dt{font:500 .68rem/1.9 var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}

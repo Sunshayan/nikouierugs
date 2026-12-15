@@ -340,6 +340,16 @@ ANALYTICS = """<!-- Cloudflare Web Analytics --><script defer src="https://stati
 PAGES = []
 
 
+def inquire(msg, subj):
+    """One "Inquire" button: opens WhatsApp and email, each already carrying this piece's name and reference. No script needed."""
+    from urllib.parse import quote
+    return ('<details class="inq"><summary class="btn">Inquire</summary><div class="inqp">'
+            '<a href="%s" target="_blank" rel="noopener"><span class="cap">WhatsApp</span><b>%s</b></a>'
+            '<a href="mailto:%s?subject=%s&amp;body=%s"><span class="cap">Email</span><b>%s</b></a>'
+            '<p>Either one opens with this piece already named in your message.</p></div></details>'
+            % (wa(msg), PHONE, EMAIL, quote(subj), quote(msg), EMAIL))
+
+
 def wa(text):
     from urllib.parse import quote
     return "https://wa.me/%s?text=%s" % (WA, quote(text))
@@ -455,8 +465,8 @@ def piece_page(c):
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(c['en'])}</h1>{nq(c, True)}
           <div class="ref"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></div></div>
         <div class="price"><span class="cap">{'Sold' if is_sold(c) else 'Price' if price_num(c) else 'Price on request'}</span>{'<div class="amount">' + price_txt(c) + '</div>' if price_num(c) and not is_sold(c) else ''}
-          <div class="row"><a class="btn" href="{wa(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn ghost" href="/#carpet-{c['id']}">Inspect full resolution</a></div>
-          <p class="contact-line">WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener"><b>{PHONE}</b></a> · Email <a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p></div>
+          {inquire(msg, 'Inquiry: %s (Ref. %s)' % (c['en'], c['ref']))}
+          <div class="row"><a class="btn ghost" href="/#carpet-{c['id']}">Inspect full resolution</a></div></div>
         <dl class="specs">{specs}</dl>
       </div>
     </div>
@@ -492,8 +502,8 @@ def item_page(n):
         <div style="display:grid;gap:10px"><span class="cap muted">{'Kilim · flatweave' if kil else 'Rug · hand-knotted'}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(n['en'])}</h1>{nq(n, True)}</div>
         <div class="price"><span class="cap">Details and price on request</span>
-          <div class="row"><a class="btn" href="{wa(msg)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="btn ghost" href="/#item-{n['id']}">Inspect full resolution</a></div>
-          <p class="contact-line">WhatsApp <a href="https://wa.me/{WA}" target="_blank" rel="noopener"><b>{PHONE}</b></a> · Email <a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></p></div>
+          {inquire(msg, 'Inquiry: %s Ref. %s' % ('Kilim' if kil else 'Rug', n['ref']))}
+          <div class="row"><a class="btn ghost" href="/#item-{n['id']}">Inspect full resolution</a></div></div>
         <dl class="specs"><dt>Type</dt><dd>{'Kilim (flat-woven)' if kil else 'Rug (hand-knotted)'}</dd><dt>Size</dt><dd>On request</dd>{extra}<dt>Reference</dt><dd>{e(n['ref'])}</dd></dl>
       </div></div>
     {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">About this piece</span><h2 class="name">' + e(n['en']) + '</h2>' + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(n['mean']) + '</em>') if n.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
