@@ -57,29 +57,62 @@ CF_QUERY = """query($acc:String!){
 CF_DIMS = {"c": "countryName", "p": "requestPath", "r": "refererHost", "d": "deviceType"}
 
 
-def cf_call(token, dim, filt):
-    r = requests.post("https://api.cloudflare.com/client/v4/graphql", timeout=60,
-                      headers={"Authorization": "Bearer " + token},
-                      json={"query": CF_QUERY % (filt, dim), "variables": {"acc": CF_ACCOUNT}})
-    j = r.json() if r.content else {}
-    if r.status_code != 200 or j.get("errors"):
-        raise RuntimeError("Cloudflare %s: %s" % (r.status_code, json.dumps(j.get("errors") or j)[:300]))
-    acc = j["data"]["viewer"]["accounts"]
-    return acc[0]["rows"] if acc else []
-
-
-def cf_rows(token, dim, d0, d1):
-    """One week of rows. Tries the strictest filter first; if the API refuses it, a simpler one."""
-    base = 'date_geq:"%s",date_leq:"%s"' % (d0.isoformat(), d1.isoformat())
+def cf_try(token, query, base):
+    """Tries the strictest filter first; if the API refuses it, a simpler one."""
     err = None
     for extra in (',requestHost:"%s",bot:0' % HOST, ',requestHost:"%s"' % HOST, ""):
         try:
-            return cf_call(token, dim, base + extra)
+            r = requests.post("https://api.cloudflare.com/client/v4/graphql", timeout=60,
+                              headers={"Authorization": "Bearer " + token},
+                              json={"query": query % (base + extra), "variables": {"acc": CF_ACCOUNT}})
+            j = r.json() if r.content else {}
+            if r.status_code != 200 or j.get("errors"):
+                raise RuntimeError("Cloudflare %s: %s" % (r.status_code, json.dumps(j.get("errors") or j)[:300]))
+            acc = j["data"]["viewer"]["accounts"]
+            return acc[0]["rows"] if acc else []
         except RuntimeError as e:
             err = e
             if " 401" in str(e) or " 403" in str(e):
                 break
     raise err
+
+
+def cf_rows(token, dim, d0, d1):
+    """One week of rows, per day."""
+    return cf_try(token, CF_QUERY.replace("%s", "%%s", 1) % dim,
+                  'date_geq:"%s",date_leq:"%s"' % (d0.isoformat(), d1.isoformat()))
+
+
+CF_QUERY_24 = """query($acc:String!){
+ viewer{accounts(filter:{accountTag:$acc}){
+  rows:rumPageloadEventsAdaptiveGroups(filter:{%%s},limit:10000){count sum{visits} dimensions{%s}}
+ }}}"""
+
+
+def fetch_cloudflare_24h(token):
+    """The 24 full hours before this run: one row per hour, plus the same four splits as the days."""
+    end = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+    start = end - dt.timedelta(hours=24)
+    iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    base = 'datetime_geq:"%s",datetime_lt:"%s"' % (iso(start), iso(end))
+    cell = lambda row: [int((row.get("sum") or {}).get("visits") or 0), int(row.get("count") or 0)]
+    out = {"from": iso(start), "to": iso(end), "h": {}, "c": {}, "p": {}, "r": {}, "d": {}}
+    for row in cf_try(token, CF_QUERY_24 % "datetimeHour", base):
+        hour = str(row["dimensions"]["datetimeHour"])[:13]          # 2026-12-14T18
+        cur = out["h"].get(hour, [0, 0])
+        v, n = cell(row)
+        out["h"][hour] = [cur[0] + v, cur[1] + n]
+    for key, dim in CF_DIMS.items():
+        for row in cf_try(token, CF_QUERY_24 % dim, base):
+            name = row["dimensions"].get(dim) or ""
+            cur = out[key].get(name, [0, 0])
+            v, n = cell(row)
+            out[key][name] = [cur[0] + v, cur[1] + n]
+    out["v"] = sum(x[0] for x in out["c"].values())
+    out["n"] = sum(x[1] for x in out["c"].values())
+    out["p"] = dict(sorted(out["p"].items(), key=lambda kv: -kv[1][1])[:60])
+    out["r"] = dict(sorted(out["r"].items(), key=lambda kv: -kv[1][1])[:40])
+    return out
 
 
 def fetch_cloudflare(token, old):
@@ -111,6 +144,12 @@ def fetch_cloudflare(token, old):
     while d < TODAY:
         cf["days"].setdefault(d.isoformat(), {"v": 0, "n": 0, "c": {}, "p": {}, "r": {}, "d": {}})
         d += dt.timedelta(days=1)
+    try:                                   # the daily numbers are still saved if this part is refused
+        cf["h24"] = fetch_cloudflare_24h(token)
+        print("last 24 hours: %d visits, %d page views" % (cf["h24"]["v"], cf["h24"]["n"]))
+    except Exception as e:
+        print("last 24 hours failed: %s" % e, file=sys.stderr)
+        cf["h24"] = {"err": str(e)[:300]}
     return cf
 
 

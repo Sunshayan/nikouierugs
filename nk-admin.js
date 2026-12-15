@@ -409,30 +409,35 @@ const dayFa=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{month:"short
 function statDays(days,win){const ks=Object.keys(days||{}).sort();if(!ks.length||win==="all")return ks;
   const from=dayAdd(new Date().toISOString().slice(0,10),-(+win));return ks.filter(k=>k>from)}
 /* bars: one per day, tallest = busiest day */
-function statBars(ks,val,unit){if(!ks.length)return"";const mx=Math.max(1,...ks.map(val));
-  return `<div class="nks-bars">${ks.map(k=>`<i style="height:${Math.max(2,Math.round(val(k)/mx*100))}%" title="${esc(dayFa(k))}: ${fnum(val(k))} ${unit}"></i>`).join("")}</div>
-  <div class="nks-axis"><span>${esc(dayFa(ks[0]))}</span><span>Busiest day: ${fnum(mx)} ${unit}</span><span>${esc(dayFa(ks[ks.length-1]))}</span></div>`}
+const hourFa=k=>new Date(k+":00:00Z").toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function statBars(ks,val,unit,lab,busy){if(!ks.length)return"";lab=lab||dayFa;const mx=Math.max(1,...ks.map(val));
+  return `<div class="nks-bars">${ks.map(k=>`<i style="height:${Math.max(2,Math.round(val(k)/mx*100))}%" title="${esc(lab(k))}: ${fnum(val(k))} ${unit}"></i>`).join("")}</div>
+  <div class="nks-axis"><span>${esc(lab(ks[0]))}</span><span>${busy||"Busiest day"}: ${fnum(mx)} ${unit}</span><span>${esc(lab(ks[ks.length-1]))}</span></div>`}
 function statTable(title,head,rows,empty){
   return `<div class="nks-box"><h4>${title}</h4>${rows.length?`<table class="nks-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?"":' class="k"'}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="nks-none">${empty||"Nothing recorded yet."}</p>`}</div>`}
 const statErr=(o,what)=>!o||o.err==="not connected"?`<p class="nks-warn">${what} is not connected yet.</p>`:o.err?`<p class="nks-warn">The last ${what} update failed, so these are the previous numbers. ${esc(o.err)}</p>`:"";
 const ltr=t=>`<span dir="auto">${esc(t)}</span>`;
 const pageLink=p=>`<a href="${esc(p)}" target="_blank" rel="noopener">${esc(decodeURI(p).length>46?decodeURI(p).slice(0,45)+"…":decodeURI(p))}</a>`;
-function statsCf(cf){const ks=statDays(cf&&cf.days,SWIN),days=(cf&&cf.days)||{};
+function statsCf(cf){const H24=SWIN==="24",h=(cf&&cf.h24)||null;
+  if(H24&&(!h||h.err||!h.from))return `<p class="nks-none">${h&&h.err?"The last 24 hours could not be read at the last update. "+esc(h.err):"The last 24 hours arrive with the next daily update."}</p>`;
+  const ks=H24?Array.from({length:24},(_,i)=>new Date(Date.parse(h.from)+i*36e5).toISOString().slice(0,13)):statDays(cf&&cf.days,SWIN),days=(cf&&cf.days)||{};
   if(!ks.length)return"";
   const sum={c:{},p:{},r:{},d:{}};let v=0,n=0;
-  ks.forEach(k=>{const d=days[k];v+=d.v||0;n+=d.n||0;
+  if(H24){v=h.v||0;n=h.n||0;Object.keys(sum).forEach(g=>sum[g]=h[g]||{})}
+  else ks.forEach(k=>{const d=days[k];v+=d.v||0;n+=d.n||0;
     Object.keys(sum).forEach(g=>Object.entries(d[g]||{}).forEach(([name,x])=>{const s=sum[g][name]=sum[g][name]||[0,0];s[0]+=x[0];s[1]+=x[1]}))});
   const top=(g,m)=>Object.entries(sum[g]).sort((a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0]).slice(0,m);
   const H=["Visits","Page views"];
   return `<div class="nks-cards"><div><b>${fnum(v)}</b><span>Visits</span></div><div><b>${fnum(n)}</b><span>Page views</span></div><div><b>${fnum(Object.keys(sum.c).length)}</b><span>Countries</span></div></div>
-  ${statBars(ks,k=>days[k].v||0,"visits")}
+  ${H24?statBars(ks,k=>((h.h||{})[k]||[0])[0],"visits",hourFa,"Busiest hour")+`<p class="nks-none">The 24 hours before the last update: ${esc(hourFa(h.from.slice(0,13)))} to ${esc(hourFa(h.to.slice(0,13)))}, your local time. One bar per hour.</p>`:statBars(ks,k=>days[k].v||0,"visits")}
   <div class="nks-grid">
   ${statTable("Countries",["Country"].concat(H),top("c",15).map(([k,x])=>[esc(cname(k)),fnum(x[0]),fnum(x[1])]))}
   ${statTable("Where they came from",["Source"].concat(H),top("r",12).map(([k,x])=>[k?ltr(k):"Direct (link, WhatsApp, typed address)",fnum(x[0]),fnum(x[1])]))}
   ${statTable("Pages they opened",["Page"].concat(H),top("p",20).map(([k,x])=>[pageLink(k||"/"),fnum(x[0]),fnum(x[1])]))}
   ${statTable("Devices",["Device"].concat(H),top("d",5).map(([k,x])=>[esc(dname(k)),fnum(x[0]),fnum(x[1])]))}
   </div>`}
-function statsGsc(g){const ks=statDays(g&&g.days,SWIN==="7"?"9":SWIN==="28"?"30":"all"),days=(g&&g.days)||{},w=((g&&g.win)||{})[SWIN]||{};
+function statsGsc(g){if(SWIN==="24")return g&&!g.err?`<p class="nks-none">Google does not report the last 24 hours: its numbers arrive two or three days late. Pick "Last 7 days" for the newest ones.</p>`:"";
+  const ks=statDays(g&&g.days,SWIN==="7"?"9":SWIN==="28"?"30":"all"),days=(g&&g.days)||{},w=((g&&g.win)||{})[SWIN]||{};
   if(!ks.length&&!(w.q||[]).length)return g&&!g.err?`<p class="nks-none">Google has no numbers for this period yet. Google's numbers arrive two or three days late.</p>`:"";
   let cl=0,im=0,ps=0;ks.forEach(k=>{const d=days[k];cl+=d[0];im+=d[1];ps+=d[2]*d[1]});
   const H=["Clicks","Shown","Position"],row=f=>r=>[f(r[0]),fnum(r[1]),fnum(r[2]),fdec(r[3])];
@@ -451,7 +456,7 @@ function statsPage(){const wrap=t=>`<div lang="en" dir="ltr" class="nks"><p clas
   const up=STATS.updated?new Date(STATS.updated).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"";
   const wb=(k,t)=>`<button type="button" data-sw="${k}" aria-pressed="${SWIN===k}">${t}</button>`;
   return `<div lang="en" dir="ltr" class="nks"><p class="sub">How many people visited the site, where from, and what they searched on Google. Updated every 24 hours.${up?" Last update: "+esc(up)+".":""}</p>
-  <div class="nks-win">${wb("7","Last 7 days")}${wb("28","Last 28 days")}${wb("all","Since the start")}</div>
+  <div class="nks-win">${wb("24","Last 24 hours")}${wb("7","Last 7 days")}${wb("28","Last 28 days")}${wb("all","Since the start")}</div>
   <h3 class="nka-h2">Site visits <small>Cloudflare</small></h3>${statErr(STATS.cf,"Cloudflare")}${statsCf(STATS.cf)}
   <h3 class="nka-h2">Google search <small>Google Search Console</small></h3>${statErr(STATS.gsc,"Google")}${statsGsc(STATS.gsc)}
   <ul class="nks-notes"><li>Counting started on ${esc(dayFa(STATS.start||"2026-12-03"))} 2026. Nothing exists before that.</li><li>Our own visits (staff area) are counted too.</li><li>On the main site, opening several carpets in a row counts as one page view. The separate pages (such as /isfahan-carpets/) are counted one by one.</li><li>Google's numbers arrive two or three days late. Position is the site's place in Google's results: lower is better.</li></ul></div>`}
