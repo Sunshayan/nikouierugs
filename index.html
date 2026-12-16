@@ -515,10 +515,10 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
     <nav class="main" id="nav" aria-label="Main">
       <a href="#carpets" data-r="carpets">Premium Carpets</a>
       <a href="#collection" data-r="collection">Modern Rugs &amp; Others</a>
+      <a href="/seirafian-carpets/" data-r="workshops">Seirafian &amp; Other Workshops</a>
       <a href="#anatomy" data-r="anatomy">The Rug</a>
       <a href="/heritage/" data-r="heritage">Heritage &amp; History</a>
-      <a href="#trade" data-r="trade">Trade</a>
-      <a href="#contact" data-r="contact">Contact</a>
+      <a href="#contact" data-r="contact">Contact &amp; Trade</a>
     </nav>
   </div>
 </header>
@@ -540,9 +540,10 @@ form.trade .fine{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-heigh
       <div><a href="#home" aria-label="Nikouie Fine Rugs, home"><img src="img/logo-ink.png" alt="Nikouie Fine Rugs" width="495" height="520" style="width:132px;height:auto"></a>
         <p class="muted" style="margin-top:16px;max-width:36ch">Hand-knotted Isfahan carpets, supplied to rug retailers and designers. Prices on request.</p></div>
       <div><h4>Collection</h4><ul><li><a href="#carpets">Premium Carpets</a></li><li><a href="#collection">Modern Rugs &amp; Others</a></li><li><a href="/seirafian-carpets/">Seirafian carpets</a></li><li><a href="/masters/">The masters</a></li><li><a href="/isfahan-carpet-guide/">Isfahan carpet guide</a></li></ul></div>
-      <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="#trade">Trade</a></li><li><a href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">Catalogue</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h4>House</h4><ul><li><a href="/heritage/">Heritage &amp; History</a></li><li><a href="#contact">Contact &amp; Trade</a></li><li><a href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">Catalogue</a></li></ul></div>
       <div><h4>Reach us</h4><ul>
-        <li><a href="tel:+16479759643">Phone</a></li>
+        <li><a href="tel:+16479759643">Phone, Canada</a></li>
+        <li><a href="tel:+989121255070">Phone, Iran</a></li>
         <li><a href="https://wa.me/16479759643" target="_blank" rel="noopener">WhatsApp</a></li>
         <li><a href="mailto:info@nikouierugs.com">Email</a></li>
         <li><a href="https://www.instagram.com/houseofisfahancarpet/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
@@ -951,11 +952,18 @@ function heritage(){
   <section><div class="in"><div class="grid">${["1056","0999","0997"].map(id=>card(byId[id])).join("")}</div>
     <p class="muted" style="margin-top:20px;font-size:.9rem">Older pieces in the collection, from about 90 to 120 years old.</p></div></section>${band()}`;
 }
-function trade(pre){
-  return `<div class="in pagehead fade"><div style="display:grid;gap:22px"><div class="head" style="margin:0"><span class="cap muted">Trade</span><h1>For retailers and designers</h1></div>
-      <p class="lede" style="max-width:60ch">We supply hand-knotted Persian carpets, nearly all from Isfahan, to rug retailers and interior designers.</p></div></div>
+function contactTrade(pre){
+  return `<div class="in pagehead fade"><div class="two">
+    <div class="head" style="margin:0"><span class="cap muted">Contact &amp; Trade</span><h1>Contact &amp; Trade</h1><p class="lede muted">For private buyers, retailers and interior designers. WhatsApp is the fastest way to reach us. Our house is in Isfahan, Iran, with a contact in Toronto, Canada.</p></div>
+    <div class="clist">
+      <div><span class="cap muted">Canada · Phone &amp; WhatsApp</span><a href="tel:+16479759643"><b>+1 647 975 9643</b></a><a class="link" style="justify-self:start" href="https://wa.me/${WA}" target="_blank" rel="noopener">Open WhatsApp</a></div>
+      <div><span class="cap muted">Iran · Phone</span><a href="tel:+989121255070"><b dir="ltr">+98 912 125 5070</b></a></div>
+      <div><span class="cap muted">Email</span><a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a><a href="mailto:shayan@nikouierugs.com"><b>shayan@nikouierugs.com</b></a></div>
+      <div><span class="cap muted">Instagram</span><span><a href="https://www.instagram.com/houseofisfahancarpet/" target="_blank" rel="noopener">@houseofisfahancarpet</a> · <a href="https://www.instagram.com/houseofpersiancarpet/" target="_blank" rel="noopener">@houseofpersiancarpet</a> · <a href="https://www.instagram.com/houseofmoderncarpet/" target="_blank" rel="noopener">@houseofmoderncarpet</a></span></div>
+    </div></div></div>
   <section style="border-block:1px solid var(--line);padding-block:clamp(40px,5vw,72px)"><div class="in"><div class="cat"><a class="catcover" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener"><img src="/img/catalogue-one-cover.webp" alt="Cover of the Nikouie Fine Rugs catalogue, Catalogue One" width="640" height="828" loading="lazy"></a><div style="display:grid;gap:18px;justify-items:start"><span class="cap muted">Catalogue One</span><h2>The catalogue</h2><p class="lede muted" style="max-width:46ch">A first selection from the house: 46 Premium Carpets of Isfahan and five Modern pieces, each with its size, design, weaver and knot count.</p><a class="btn" href="/catalogue/nikouie-fine-rugs-catalogue-one.pdf" target="_blank" rel="noopener">View the catalogue</a><span class="muted" style="font-size:.8rem;letter-spacing:.08em">PDF · 46 pages · 17 MB</span></div></div></div></section>
-  <div class="in fade" style="padding-block:clamp(40px,6vw,80px)"><div class="two">
+  <div class="in" style="padding-top:clamp(40px,6vw,80px)"><div class="head" style="margin:0"><span class="cap muted">Trade</span><h2>For retailers and designers</h2><p class="lede muted" style="max-width:60ch">We supply hand-knotted Persian carpets, nearly all from Isfahan, to rug retailers and interior designers.</p></div></div>
+  <div class="in fade" style="padding-block:clamp(28px,4vw,48px) clamp(40px,6vw,80px)"><div class="two">
     <div style="display:grid;gap:22px">
       <div class="points" style="grid-template-columns:minmax(0,1fr);border-top:0;padding-top:0">
         <div><h3>Direct from Isfahan</h3><p class="muted">Sourced from the city's master workshops, with weaver, designer and knot count recorded for each piece.</p></div>
@@ -973,15 +981,6 @@ function trade(pre){
       <div class="full"><button class="btn" type="submit">Prepare my enquiry</button></div>
       <div class="sent" id="sent" hidden></div>
     </form></div></div>`;
-}
-function contact(){
-  return `<div class="in pagehead fade"><div class="two">
-    <div class="head" style="margin:0"><span class="cap muted">Contact</span><h1>Contact</h1><p class="lede muted">For trade enquiries, WhatsApp is the fastest way to reach us. Based in Isfahan, Iran, with a Canadian contact in Toronto.</p></div>
-    <div class="clist">
-      <div><span class="cap muted">Phone &amp; WhatsApp</span><a href="tel:+16479759643"><b>+1 647 975 9643</b></a><a class="link" style="justify-self:start" href="https://wa.me/${WA}" target="_blank" rel="noopener">Open WhatsApp</a></div>
-      <div><span class="cap muted">Email</span><a href="mailto:info@nikouierugs.com"><b>info@nikouierugs.com</b></a><a href="mailto:shayan@nikouierugs.com"><b>shayan@nikouierugs.com</b></a></div>
-      <div><span class="cap muted">Instagram</span><span><a href="https://www.instagram.com/houseofisfahancarpet/" target="_blank" rel="noopener">@houseofisfahancarpet</a> · <a href="https://www.instagram.com/houseofpersiancarpet/" target="_blank" rel="noopener">@houseofpersiancarpet</a> · <a href="https://www.instagram.com/houseofmoderncarpet/" target="_blank" rel="noopener">@houseofmoderncarpet</a></span></div>
-    </div></div></div>${band()}`;
 }
 
 /* ---------- inspector (full resolution) ----------
@@ -1227,8 +1226,8 @@ function route(){navDepth++;
   else if(h.startsWith("item-")&&nById[h.slice(5)]){const n=nById[h.slice(5)];html=item(n);key="collection"}
   else if(h==="anatomy")html=anatomy();
   else if(h==="heritage"){location.replace("/heritage/");return}
-  else if(h==="trade"){html=trade(tradeRef);tradeRef=""}
-  else if(h==="contact")html=contact();
+  else if(h==="trade"||h==="contact"){html=contactTrade(tradeRef);tradeRef="";key="contact"}
+  else if(h.startsWith("shop-")){F.cat=F.colour=F.size="";F.shop=decodeURIComponent(h.slice(5));PG.c=1;location.replace("#carpets");return}
   else if(h==="request"){html=requestPage();key="request"}
   else if(h==="requested"){html=donePage();key="request"}
   else if(window.NKA&&NKA.is(h)){html=NKA.page(h);key="admin"}
@@ -1239,8 +1238,9 @@ function route(){navDepth++;
   document.querySelectorAll("nav.main a").forEach(a=>{if(a.dataset.r===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.getElementById("nav").classList.remove("open");document.getElementById("menuBtn").setAttribute("aria-expanded","false");
   window.scrollTo(0,0);
+  if(h==="trade"){const tf=document.getElementById("tradeForm");if(tf)setTimeout(()=>tf.scrollIntoView({block:"start"}),0)}
   const c=(h.startsWith("carpet-")&&byId[h.slice(7)])||(h.startsWith("item-")&&nById[h.slice(5)]);
-  document.title=c?`${c.en} | Nikouie Fine Rugs`:(({carpets:"Isfahan Carpets: Premium Collection",collection:"Modern Rugs & Others",anatomy:"The Anatomy of a Persian Rug",heritage:"Heritage: Isfahan Carpet Traders Since the 1940s",trade:"Trade: Wholesale Persian Carpets",contact:"Contact"})[key]?({carpets:"Isfahan Carpets: Premium Collection",collection:"Modern Rugs & Others",anatomy:"The Anatomy of a Persian Rug",heritage:"Heritage: Isfahan Carpet Traders Since the 1940s",trade:"Trade: Wholesale Persian Carpets",contact:"Contact"})[key]+" | Nikouie Fine Rugs":"Nikouie Fine Rugs | Isfahan Carpets & Luxury Persian Carpets");
+  document.title=c?`${c.en} | Nikouie Fine Rugs`:(({carpets:"Isfahan Carpets: Premium Collection",collection:"Modern Rugs & Others",anatomy:"The Anatomy of a Persian Rug",heritage:"Heritage: Isfahan Carpet Traders Since the 1940s",contact:"Contact & Trade: Wholesale Persian Carpets"})[key]?({carpets:"Isfahan Carpets: Premium Collection",collection:"Modern Rugs & Others",anatomy:"The Anatomy of a Persian Rug",heritage:"Heritage: Isfahan Carpet Traders Since the 1940s",contact:"Contact & Trade: Wholesale Persian Carpets"})[key]+" | Nikouie Fine Rugs":"Nikouie Fine Rugs | Isfahan Carpets & Luxury Persian Carpets");
   app.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{NT=b.dataset.nt;const y=scrollY;app.innerHTML=collection2();route.bindTabs();startWeave();scrollTo(0,y)});
   if(friezeOff){friezeOff();friezeOff=null}
   if(anatOff){anatOff();anatOff=null}
@@ -1286,8 +1286,8 @@ const PAGES=[
   {t:"Kilims",s:"Flat-woven kilims",h:"#kilims",k:"kilim flatweave"},
   {t:"Your selection",s:"Request price and delivery details for the pieces you chose",h:"#request",k:"selection request price buy order bag cart checkout"},
   {t:"Heritage & History",s:"Three generations in the Isfahan carpet trade",h:"/heritage/",k:"heritage family history 1940s generations story seirafian dardashti haghighi mahdiee shahabpour"},
-  {t:"Trade",s:"For retailers and designers: enquiry form",h:"#trade",k:"trade wholesale retailers designers enquiry form price pricing"},
-  {t:"Contact",s:"WhatsApp +1 647 975 9643 · info@nikouierugs.com",h:"#contact",k:"contact whatsapp email phone instagram toronto isfahan"}];
+  {t:"Contact & Trade",s:"WhatsApp +1 647 975 9643 · Iran +98 912 125 5070 · trade enquiry form",h:"#contact",k:"contact trade whatsapp email phone iran tehran instagram toronto isfahan wholesale retailers designers enquiry form price pricing catalogue"},
+  {t:"Seirafian & Other Workshops",s:"Signed Seirafian carpets, and the other Isfahan workshops in the collection",h:"/seirafian-carpets/",k:"seirafian seyrafian workshops workshop masters habib mirzaei hekmatnejad haghighi shahabpour dardashti mahdiee"}];
 const IDX=[
   ...C.map(c=>({g:isMod(c)?"Modern rugs":"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
      txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.material,c.age,c.notes,c.cat,c.colour,c.ref,c.size,c.story.join(" ")].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})),
@@ -1329,7 +1329,7 @@ document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 {const a=document.getElementById("nkLite");if(a){a.textContent=LITE?"Light photos on · show full quality":"Slow connection? Use light photos";a.onclick=e=>{e.preventDefault();try{localStorage.setItem("nk_lite",LITE?"0":"1")}catch(_){}location.reload()}}}
 </script>
-<script src="nk-admin.js?v=38"></script>
+<script src="nk-admin.js?v=39"></script>
 
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
