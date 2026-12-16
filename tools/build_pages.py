@@ -19,6 +19,8 @@ import json, re, html, os, shutil, datetime, unicodedata, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://nikouierugs.com"
 BRAND = "Nikouie Fine Rugs"
+# Short name Google shows above the address in search results (WebSite name + og:site_name). The full brand stays the alternate.
+SITE_NAME = "Nikouie Rugs"
 WA = "16479759643"
 PHONE = "+1 647 975 9643"
 PHONE_IR = "+98 912 125 5070"          # Iran, phone (published at Shayan's request, 15 Dec 2026)
@@ -244,7 +246,7 @@ NAV = [("/#carpets", "Premium Carpets", "carpets"), ("/#collection", "Modern Rug
        ("/#contact", "Contact &amp; Trade", "contact")]
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Gilda+Display&family=Cormorant+Garamond:ital,wght@1,400&family=Jost:wght@300;400;500&family=Vazirmatn:wght@300;400&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap">')
-ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "alternateName": SITE_NAME, "url": SITE + "/",
        "logo": SITE + "/img/logo-ink.png", "image": SITE + "/img/hero-studio.webp",
        "description": "Family carpet house trading hand-knotted Isfahan carpets since the 1940s, now in its third generation. "
                       "Supplies signed Persian carpets from Isfahan's master workshops to retailers, interior designers and private buyers worldwide.",
@@ -283,7 +285,7 @@ def page(path, title, desc, body, cur="", image="/img/hero-studio.webp", lds=(),
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/img/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta property="og:site_name" content="{BRAND}"><meta property="og:type" content="{og}"><meta property="og:title" content="{e(title)}">
+<meta property="og:site_name" content="{SITE_NAME}"><meta property="og:type" content="{og}"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}{image}">
 <meta name="twitter:card" content="summary_large_image">
 {FONTS}
@@ -985,7 +987,7 @@ Key facts:
     open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write(llm)
 
     # block inside index.html: structured data in the head, and plain content inside <main> that the page code replaces on load
-    web = {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "publisher": {"@id": SITE + "/#org"}, "inLanguage": "en"}
+    web = {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": SITE_NAME, "alternateName": [BRAND, "nikouierugs.com"], "publisher": {"@id": SITE + "/#org"}, "inLanguage": "en"}
     head = "<!--SEO:HEAD-->\n" + ld(ORG, web, faq_ld()) + "<!--/SEO:HEAD-->"
     links = "".join('<li><a href="%s">%s</a>%s</li>' % (c["_url"], e(c["en"]), " · " + e(c["size"]) if c.get("size") else "") for c in C)
     nlinks = "".join('<li><a href="%s">%s</a></li>' % (n["_url"], e(n["en"])) for n in N)
