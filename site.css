@@ -286,6 +286,7 @@ section{padding-block:clamp(56px,8vw,112px)}
 .card .well{box-shadow:inset 0 0 0 1px rgba(14,59,44,.07)}
 .card .fa{font-size:.86rem;color:var(--muted);text-align:right}
 .card .sz{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ft{display:block}.cmx{display:block;opacity:.6;font-size:.88em;margin-top:2px}
 .sz .pr{color:var(--ink);letter-spacing:.02em}.sz .pr-req{color:var(--muted)}.sz .pr-sold{color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
 .amount{font:400 clamp(1.7rem,2.6vw,2.2rem)/1.1 var(--f-name);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
 @media (max-width:520px){.card h3{font-size:1.08rem}.card .fa{text-align:left;direction:rtl}.card .sz{font-size:.76rem}}
