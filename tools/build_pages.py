@@ -12,7 +12,7 @@ It is safe to run again and again: it rewrites only what it generated before.
 Writes: site.css, isfahan-carpets/, luxury-persian-carpets/, persian-kilims-rugs/,
         isfahan-carpet-guide/, heritage/, trade/, sitemap.xml, robots.txt, llms.txt,
         and the block between <!--SEO:START--> and <!--SEO:END--> in index.html.
-Rules kept: sizes in cm, ages as periods, no prices, Pile/Warp/Origin shown only when filled in by hand.
+Rules kept: sizes in feet first with cm under it (cm is the stored value), ages as periods, no prices, Pile/Warp/Origin shown only when filled in by hand.
 """
 import json, re, html, os, shutil, datetime, unicodedata, hashlib
 
@@ -48,6 +48,32 @@ def cm_size(t):
         t = re.sub(r"\d+(?:[.,]\d+)?", lambda m: str(round(float(m.group(0).replace(",", ".")) * 100)), t)
         t = re.sub(r"(\d)\s*m\b", r"\1 cm", t)
     return t
+
+
+def ft_in(cm):
+    i = int(cm / 2.54 + 0.5)
+    return "%d\u2032%d\u2033" % (i // 12, i % 12)
+
+
+def ft_of(t):
+    t = str(t or "")
+    if not re.search(r"\d\s*cm\b", t):
+        return ""
+    t = re.sub(r"\d+(?:[.,]\d+)?", lambda m: ft_in(float(m.group(0).replace(",", "."))), t)
+    return re.sub(r"\s*cm\b", "", t, count=1)
+
+
+def ft_both(t):
+    f = ft_of(t)
+    return "%s (%s)" % (f, t) if f else str(t or "")
+
+
+def size_html(c):
+    s = c.get("size")
+    if not s:
+        return "Size on request"
+    f = ft_of(s)
+    return '<span class="ft">%s</span><span class="cmx">%s</span>' % (e(f), e(s)) if f else e(s)
 
 
 def age_label(a):
@@ -395,7 +421,7 @@ def card(c, lazy=True):
     {well}
     <div class="meta"><span class="cap shop">{e("Modern" if is_mod(c) else shop_of(c))}</span>
       <h3 class="name">{e(c['en'])}</h3>{nq(c)}
-      <span class="sz"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span>{price_tag(c)}</span></div></a>"""
+      <span class="sz"><span>{size_html(c)}</span>{price_tag(c)}</span></div></a>"""
 
 
 def ncard(n, lazy=True):
@@ -423,12 +449,12 @@ def piece_page(c):
     maker = wv if (wv and not wv.lower().startswith("unknown") and "workshop" not in wv.lower()) else (c["shop"] if shop_of(c) != "Isfahan" else "")
     base = "%s: %s%s" % (c["en"], kw.title(), (" by " + maker) if maker else "")
     title = next((x for x in (base + " | " + BRAND, base + " | Nikouie", base) if len(x) <= 68), short(base, 68))
-    bits = [("Hand-knotted %s" % kw) + ((", " + sub) if sub else ""), c.get("size"),
+    bits = [("Hand-knotted %s" % kw) + ((", " + sub) if sub else ""), ft_both(c.get("size")),
             (c.get("knots") or "").split(" · ")[0], ("Woven by " + c["weaver"]) if c.get("weaver") else "",
             c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], price_txt(c)]
     desc = short(c["en"] + ". " + ". ".join(b for b in bits if b) + ".", 300)
     kn = (c.get("knots") or "").split(" · ")
-    rows = [("Size", c.get("size") or "On request", ""), ("Type", c.get("type"), ""), ("Colours", c.get("colors"), ""),
+    rows = [("Size", ft_of(c.get("size")) or c.get("size") or "On request", c.get("size") if ft_of(c.get("size")) else ""), ("Type", c.get("type"), ""), ("Colours", c.get("colors"), ""),
             ("Design", c.get("design"), ""), ("Designer", c.get("designer"), ""), ("Weaver", c.get("weaver"), ""),
             ("Knots", kn[0], " · ".join(kn[1:])), ("Materials", c.get("material"), ""), ("Pile", c.get("pile"), ""),
             ("Warp", c.get("warp"), ""), ("Origin", c.get("origin"), ""), ("Period", age_label(c.get("age")), ""),
@@ -461,7 +487,7 @@ def piece_page(c):
     if c.get("material"):
         prod["material"] = c["material"]
     if c.get("size"):
-        prod["size"] = c["size"]
+        prod["size"] = ft_both(c["size"])
     if price_num(c) and not is_sold(c):
         prod["offers"] = {"@type": "Offer", "price": price_num(c), "priceCurrency": "USD", "url": SITE + c["_url"],
                           "availability": "https://schema.org/InStock", "seller": {"@id": SITE + "/#org"}}
@@ -472,7 +498,7 @@ def piece_page(c):
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">{e("Modern" if is_mod(c) else shop_of(c))} · {cat}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(c['en'])}</h1>{nq(c, True)}
-          <div class="ref"><span>{e(c['size']) if c.get('size') else 'Size on request'}</span></div></div>
+          <div class="ref"><span>{size_html(c)}</span></div></div>
         <div class="price"><span class="cap">{'Sold' if is_sold(c) else 'Price' if price_num(c) else 'Price on request'}</span>{'<div class="amount">' + price_txt(c) + '</div>' if price_num(c) and not is_sold(c) else ''}
           {inquire(msg, 'Inquiry: %s (Ref. %s)' % (c['en'], c['ref']))}
           <div class="row"><a class="btn ghost" href="/#carpet-{c['id']}">Inspect full resolution</a></div></div>
@@ -982,14 +1008,14 @@ Key facts:
 ## Questions and answers
 """ + "\n".join("### %s\n%s\n" % (q, a) for q, a in FAQ) + "\n## Premium pieces\n" + "\n".join(
         "- [%s](%s%s): %s" % (c["en"], SITE, c["_url"], "; ".join(x for x in (
-            c.get("desc") or c.get("design"), shop_of(c) if shop_of(c) != "Isfahan" else "", c.get("size"),
+            c.get("desc") or c.get("design"), shop_of(c) if shop_of(c) != "Isfahan" else "", ft_both(c.get("size")),
             (c.get("knots") or "").split(" · ")[0], c.get("material"), age_label(c.get("age")), "Ref. " + c["ref"], price_txt(c)) if x)) for c in C) + "\n"
     open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write(llm)
 
     # block inside index.html: structured data in the head, and plain content inside <main> that the page code replaces on load
     web = {"@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": SITE_NAME, "alternateName": [BRAND, "nikouierugs.com"], "publisher": {"@id": SITE + "/#org"}, "inLanguage": "en"}
     head = "<!--SEO:HEAD-->\n" + ld(ORG, web, faq_ld()) + "<!--/SEO:HEAD-->"
-    links = "".join('<li><a href="%s">%s</a>%s</li>' % (c["_url"], e(c["en"]), " · " + e(c["size"]) if c.get("size") else "") for c in C)
+    links = "".join('<li><a href="%s">%s</a>%s</li>' % (c["_url"], e(c["en"]), " · " + e(ft_both(c["size"])) if c.get("size") else "") for c in C)
     nlinks = "".join('<li><a href="%s">%s</a></li>' % (n["_url"], e(n["en"])) for n in N)
     main = f"""<!--SEO:START--><div class="in seo-fallback" style="padding-block:48px">
 <h1>Isfahan carpets, from the source</h1>

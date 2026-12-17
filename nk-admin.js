@@ -41,7 +41,7 @@ function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(
   Object.assign(c,o);return o}
 
 /* ---------- public overrides: edits and newly approved carpets ---------- */
-function idxAdd(c){try{IDX.push({g:"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
+function idxAdd(c){try{IDX.push({g:"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,typeof ftBoth=="function"?ftBoth(c.size):c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
   txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.ref,c.size].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})}catch(_){}}
 function idxAddN(n){try{IDX.push({g:n.kind==="Kilim"?"Kilims":"Rugs",t:n.en,nq:n.nq,s:[n.mean,n.desc].join(" · "),h:"#item-"+n.id,th:img(n,"list"),
   txt:norm([n.en,n.nq,n.mean,n.desc,n.kind,n.ref].join(" ")),name:norm(n.en+" "+n.nq+" "+n.mean)})}catch(_){}}

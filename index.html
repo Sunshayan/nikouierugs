@@ -595,11 +595,11 @@ C.forEach(c=>{c.size=cmSize(c.size)});
 /* Modern pieces (design or type says "Modern") live under Modern Rugs & Others, not Premium Carpets. */
 const isMod=c=>/modern/i.test((c.design||"")+" "+(c.type||""));
 const PC=()=>C.filter(c=>!isMod(c)),MC=()=>{const m=C.filter(isMod);return[...m.filter(c=>!isSold(c)),...m.filter(c=>isSold(c))]};
-/* Sizes: feet first (Canada), centimetres under it in lighter text. Feet are worked out from the cm size on display, so staff edits stay right. TEST: only the ids in FT1 for now. */
-const FT1=new Set(["1091"]);
+/* Sizes: feet first (Canada), centimetres under it in lighter text. Feet are worked out from the cm size on display, so staff edits stay right. The cm size stays the stored value. */
 const ftIn=cm=>{let i=Math.round(cm/2.54);const f=Math.floor(i/12);return `${f}′${i-f*12}″`};
 const ftOf=s=>{s=String(s||"");return /\d\s*cm\b/.test(s)?s.replace(/\d+(?:[.,]\d+)?/g,x=>ftIn(parseFloat(x.replace(",",".")))).replace(/\s*cm\b/,""):""};
-const sizeLine=c=>{if(!c.size)return "Size on request";const f=FT1.has(c.id)&&ftOf(c.size);return f?`<span class="ft">${esc(f)}</span><span class="cmx">${esc(c.size)}</span>`:esc(c.size)};
+const ftBoth=s=>{const f=ftOf(s);return f?`${f} (${s})`:String(s||"")};
+const sizeLine=c=>{if(!c.size)return "Size on request";const f=ftOf(c.size);return f?`<span class="ft">${esc(f)}</span><span class="cmx">${esc(c.size)}</span>`:esc(c.size)};
 /* Prices are in US dollars. No price = "Price on request"; sold pieces say "Sold" and sit at the end of every list. */
 const isSold=c=>!!c.sold&&!/^(0|no|false)$/i.test(String(c.sold).trim());
 const priceNum=c=>{const t=String(c.price??"").trim(),n=parseFloat(t.replace(/[^0-9.]/g,""));return n>0?(/k$/i.test(t)?n*1000:n):0};
@@ -898,7 +898,7 @@ function piece(c){
           <p class="goreq" data-goreq="${selId("c",c.id)}"${inSel("c",c.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
           </div>
         <dl class="specs">
-          ${FT1.has(c.id)&&ftOf(c.size)?row("Size",ftOf(c.size),c.size):row("Size",c.size||"On request")}
+          ${ftOf(c.size)?row("Size",ftOf(c.size),c.size):row("Size",c.size||"On request")}
           ${row("Type",c.type)}
           ${row("Colours",c.colors)}
           ${row("Design",c.design)}
@@ -1143,7 +1143,7 @@ function paintSel(el,k,id){const on=inSel(k,id);
   el.dataset.on=on?"1":"";}
 const ICON_CHECK=`<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px"><path d="m2 7.5 3.2 3L12 3.5"/></svg>`;
 const selBtn=(k,id)=>`<button class="btn selbtn" type="button" data-sel="${selId(k,id)}" data-k="${k}" data-id="${id}">${inSel(k,id)?`${ICON_CHECK} In your selection`:"Add to selection"}</button>`;
-const pieceLine=o=>o.kind?`${o.en} (Ref. ${o.ref}) · ${o.kind==="Kilim"?"Kilim":"Rug"}`:`${o.en} (Ref. ${o.ref})${o.size?` · ${o.size}`:""}${o.shop&&o.shop!=="Unrecorded"?` · ${o.shop}`:""}`;
+const pieceLine=o=>o.kind?`${o.en} (Ref. ${o.ref}) · ${o.kind==="Kilim"?"Kilim":"Rug"}`:`${o.en} (Ref. ${o.ref})${o.size?` · ${ftBoth(o.size)}`:""}${o.shop&&o.shop!=="Unrecorded"?` · ${o.shop}`:""}`;
 const thumbOf=o=>o.kind?img(o,"list"):(o.gal?o.gal[0].l:img(o,"list"));
 const hrefOf=o=>o.kind?`#item-${o.id}`:`#carpet-${o.id}`;
 
@@ -1296,8 +1296,8 @@ const PAGES=[
   {t:"Contact & Trade",s:"WhatsApp +1 647 975 9643 · Iran +98 912 125 5070 · trade enquiry form",h:"#contact",k:"contact trade whatsapp email phone iran tehran instagram toronto isfahan wholesale retailers designers enquiry form price pricing catalogue"},
   {t:"Seirafian & Other Workshops",s:"Signed Seirafian carpets, and the other Isfahan workshops in the collection",h:"/seirafian-carpets/",k:"seirafian seyrafian workshops workshop masters habib mirzaei hekmatnejad haghighi shahabpour dardashti mahdiee"}];
 const IDX=[
-  ...C.map(c=>({g:isMod(c)?"Modern rugs":"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
-     txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.material,c.age,c.notes,c.cat,c.colour,c.ref,c.size,c.story.join(" ")].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})),
+  ...C.map(c=>({g:isMod(c)?"Modern rugs":"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",ftBoth(c.size)].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
+     txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.material,c.age,c.notes,c.cat,c.colour,c.ref,c.size,ftOf(c.size),c.story.join(" ")].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})),
   ...N.map(n=>({g:n.kind==="Kilim"?"Kilims":"Rugs",t:n.en,nq:n.nq,s:[n.mean,n.desc].join(" · "),h:"#item-"+n.id,th:img(n,"list"),
      txt:norm([n.en,n.nq,n.mean,n.desc,n.kind,n.ref,n.story.join(" ")].join(" ")),name:norm(n.en+" "+n.nq+" "+n.mean)})),
   ...PAGES.map(p=>({g:"Pages",t:p.t,s:p.s,h:p.h,txt:norm(p.t+" "+p.s+" "+p.k),name:norm(p.t)}))];
@@ -1336,7 +1336,7 @@ document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 {const a=document.getElementById("nkLite");if(a){a.textContent=LITE?"Light photos on · show full quality":"Slow connection? Use light photos";a.onclick=e=>{e.preventDefault();try{localStorage.setItem("nk_lite",LITE?"0":"1")}catch(_){}location.reload()}}}
 </script>
-<script src="nk-admin.js?v=39"></script>
+<script src="nk-admin.js?v=40"></script>
 
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
