@@ -310,6 +310,7 @@ section{padding-block:clamp(56px,8vw,112px)}
 .card .well{box-shadow:inset 0 0 0 1px rgba(14,59,44,.07)}
 .card .fa{font-size:.86rem;color:var(--muted);text-align:right}
 .card .sz{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ft{display:block}.cmx{display:block;opacity:.6;font-size:.88em;margin-top:2px}
 .sz .pr{color:var(--ink);letter-spacing:.02em}.sz .pr-req{color:var(--muted)}.sz .pr-sold{color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
 .amount{font:400 clamp(1.7rem,2.6vw,2.2rem)/1.1 var(--f-name);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
 @media (max-width:520px){.card h3{font-size:1.08rem}.card .fa{text-align:left;direction:rtl}.card .sz{font-size:.76rem}}
@@ -594,7 +595,11 @@ C.forEach(c=>{c.size=cmSize(c.size)});
 /* Modern pieces (design or type says "Modern") live under Modern Rugs & Others, not Premium Carpets. */
 const isMod=c=>/modern/i.test((c.design||"")+" "+(c.type||""));
 const PC=()=>C.filter(c=>!isMod(c)),MC=()=>{const m=C.filter(isMod);return[...m.filter(c=>!isSold(c)),...m.filter(c=>isSold(c))]};
-const sizeLine=c=>c.size?esc(c.size):"Size on request";
+/* Sizes: feet first (Canada), centimetres under it in lighter text. Feet are worked out from the cm size on display, so staff edits stay right. TEST: only the ids in FT1 for now. */
+const FT1=new Set(["1091"]);
+const ftIn=cm=>{let i=Math.round(cm/2.54);const f=Math.floor(i/12);return `${f}′${i-f*12}″`};
+const ftOf=s=>{s=String(s||"");return /\d\s*cm\b/.test(s)?s.replace(/\d+(?:[.,]\d+)?/g,x=>ftIn(parseFloat(x.replace(",",".")))).replace(/\s*cm\b/,""):""};
+const sizeLine=c=>{if(!c.size)return "Size on request";const f=FT1.has(c.id)&&ftOf(c.size);return f?`<span class="ft">${esc(f)}</span><span class="cmx">${esc(c.size)}</span>`:esc(c.size)};
 /* Prices are in US dollars. No price = "Price on request"; sold pieces say "Sold" and sit at the end of every list. */
 const isSold=c=>!!c.sold&&!/^(0|no|false)$/i.test(String(c.sold).trim());
 const priceNum=c=>{const t=String(c.price??"").trim(),n=parseFloat(t.replace(/[^0-9.]/g,""));return n>0?(/k$/i.test(t)?n*1000:n):0};
@@ -893,7 +898,7 @@ function piece(c){
           <p class="goreq" data-goreq="${selId("c",c.id)}"${inSel("c",c.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
           </div>
         <dl class="specs">
-          ${row("Size",c.size||"On request")}
+          ${FT1.has(c.id)&&ftOf(c.size)?row("Size",ftOf(c.size),c.size):row("Size",c.size||"On request")}
           ${row("Type",c.type)}
           ${row("Colours",c.colors)}
           ${row("Design",c.design)}
