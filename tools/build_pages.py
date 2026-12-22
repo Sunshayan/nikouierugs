@@ -29,7 +29,7 @@ EMAIL = "info@nikouierugs.com"
 IG = ["https://www.instagram.com/houseofisfahancarpet/", "https://www.instagram.com/houseofpersiancarpet/",
       "https://www.instagram.com/houseofmoderncarpet/"]
 # Workshops the site itself names as Isfahan's master workshops.
-ISF_SHOPS = {"Seirafian", "Dardashti", "Haghighi", "Mahdiee", "Shahabpour"}
+ISF_SHOPS = {"Seirafian", "Dardashti", "Haghighi", "Mahdiee", "Shahabpour", "Moayedi"}
 P_CARPETS, P_LUX, P_KILIMS, P_GUIDE = "isfahan-carpets", "luxury-persian-carpets", "persian-kilims-rugs", "isfahan-carpet-guide"
 P_SEI = "seirafian-carpets"
 
