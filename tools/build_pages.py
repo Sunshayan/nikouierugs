@@ -717,7 +717,7 @@ def build():
     {pfig(MASTER_TXT["hassan-seirafian"] | {"src": MASTER_TXT["hassan-seirafian"]["photo"]}, m_url("Hassan Seirafian")) if (MASTER_TXT.get("hassan-seirafian") or {}).get("photo") else ""}
     {pfig(photo2(MASTER_TXT["hassan-seirafian"]), m_url("Hassan Seirafian")) if (MASTER_TXT.get("hassan-seirafian") or {}).get("photo2") else ""}
     {pfig(MASTER_TXT["mohammad-seirafian"] | {"src": MASTER_TXT["mohammad-seirafian"]["photo"]}, m_url("Mohammad Seirafian")) if (MASTER_TXT.get("mohammad-seirafian") or {}).get("photo") else ""}
-    {"".join(pfig(PEOPLE[s]["photos"][0], "/%s/%s/" % (P_MAS, s)) for s in ("hekmatnejad", "mahdiee", "shahabpour") if s in PEOPLE)}
+    {"".join(pfig(PEOPLE[s]["photos"][0], "/%s/%s/" % (P_MAS, s)) for s in ("hekmatnejad", "mahdiee", "shahabpour", "haghighi") if s in PEOPLE)}
     {pfig(PEOPLE["mahdiee"]["photos"][1], "/%s/mahdiee/" % P_MAS) if "mahdiee" in PEOPLE else ""}
   </div></div></section>
   <section style="padding-block:clamp(28px,4vw,56px) clamp(40px,6vw,80px)"><div class="in"><div class="famw head" style="margin-bottom:clamp(20px,3vw,32px)"><span class="cap muted">History</span><h2>From the archive</h2>
@@ -876,7 +876,7 @@ def people_pages():
   <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{cards}</div></div></section>
   {band()}"""
     page("/%s/" % P_MAS, "Isfahan Carpet Masters: Weavers and Designers | %s" % BRAND,
-         "The Isfahan weavers and designers behind the Nikouie collection: Seirafian, Hekmatnejad, Mahdiee, Shahabpour, Mosavar-ol-Molk and Mirza Agha Emami, with family photographs.",
+         "The Isfahan weavers and designers behind the Nikouie collection: Seirafian, Hekmatnejad, Mahdiee, Shahabpour, Haghighi, Mosavar-ol-Molk and Mirza Agha Emami, with family photographs.",
          body, "workshops", lds=[crumbs_ld([("Home", "/"), ("Masters", "/%s/" % P_MAS)])])
 
 

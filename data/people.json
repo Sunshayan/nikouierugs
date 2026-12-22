@@ -67,6 +67,25 @@
    }
   ]
  },
+ "haghighi": {
+  "name": "Haghighi",
+  "role": "Workshop of Feizollah Haghighi · Isfahan",
+  "match": {
+   "field": "shop",
+   "values": [
+    "Haghighi"
+   ]
+  },
+  "bio": "The Haghighi family has woven carpets in Isfahan for more than a century. Haj Feizollah Khan Haghighi, born in Isfahan in 1943, studied at the city's School of Fine Arts and drew new designs of his own on the Isfahan tradition. His sons carry the workshop on today.",
+  "note": "",
+  "photos": [
+   {
+    "src": "img/masters-haghighi-family.webp",
+    "caption": "Mohammad Nikouie with the sons of Feizollah Haghighi. From the right: Amirhossein Haghighi, Mohammad Nikouie, Mohammad Mehdi Haghighi and Alireza Haghighi.",
+    "alt": "Mohammad Nikouie and three Haghighi brothers standing around a pictorial Isfahan carpet with a waterfall"
+   }
+  ]
+ },
  "mosavar-ol-molk": {
   "name": "Haj Mosavar-ol-Molk",
   "role": "Miniature painter and carpet designer · Isfahan",
