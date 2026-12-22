@@ -18,6 +18,10 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
 - `404.html`: sends any unknown path (including old Squarespace links like `/luxury-carpets`, `/about`) to the right `#` page.
 - `img/`: site photos and frieze cut-outs. `brand/`: logo colour variants not used on the site.
 
+## Site search and editing on the site (22 Dec 2026)
+- `#search-<words>` is the results page (`searchPage()`, `renderSearch()`, `runSearch()` in `index.html`). The index is built from live data; set `IDXOLD=true` after changing `C` or `N`.
+- Signed-in staff get an edit button on every card and piece page (`edBtn()` in `index.html`, `edButton()` / `edOpen()` in `nk-admin.js`). It opens the same form as the panel.
+
 ## Search pages (SEO, added 2 Dec 2026)
 Search engines and AI assistants cannot read `#hash` routes as pages, so `tools/build_pages.py` writes plain HTML copies with real addresses from the same data (`C`, `N`, `data/overrides.json`):
 - `isfahan-carpets/` (all premium pieces) and `isfahan-carpets/<name>-<id>/` (one page per carpet), `luxury-persian-carpets/`, `persian-kilims-rugs/` (+ one page per piece), `isfahan-carpet-guide/` (guide + questions and answers), `heritage/`, `trade/`.

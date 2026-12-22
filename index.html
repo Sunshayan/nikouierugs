@@ -172,7 +172,11 @@ nav.main{flex-wrap:wrap;row-gap:2px}nav.main a{white-space:nowrap}
 .sdrop mark{background:none;color:var(--ink);border-bottom:1px solid var(--gold-soft)}
 .sdrop .none{padding:22px 0;color:var(--muted)}
 @media (max-width:820px){.hs{width:34px;border-bottom-color:transparent}.hs input{width:0;opacity:0}.hs:focus-within,.hs.open{position:absolute;left:var(--gutter);right:var(--gutter-r);top:12px;width:auto;background:var(--surface);z-index:5;border-bottom-color:var(--ink)}.hs:focus-within input,.hs.open input{width:auto;opacity:1}
+  .hs:not(:focus-within):not(.open) .hs-x{display:none}
   .sdrop a.hit{grid-template-columns:42px minmax(0,1fr)}.sdrop .nq{display:none}}
+.sdrop a.all{display:flex;justify-content:space-between;gap:12px;padding:16px 8px;border-bottom:1px solid var(--line);text-decoration:none;font:500 .95rem/1.3 var(--f-body)}
+.sdrop a.all:hover,.sdrop a.all.on{background:var(--paper)}
+.spages{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 0}
 /* video behind the Premium Carpets heading: plain cream until the video is actually playing */
 .vhead{position:relative;overflow:hidden;background:var(--paper);padding:0!important}
 .vhead .vbg,.vhead .vshade{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}
@@ -612,6 +616,8 @@ function details(x){
   return `<div class="details"><div class="head split" style="margin:0"><div style="display:grid;gap:10px"><span class="cap muted">Up close</span><h2>Details</h2></div><span class="nq" style="font-size:1.1rem">جزئیات</span></div>
     <div class="dgrid">${[0,1,2,3].map(i=>d[i]?`<button class="dslot has" data-d="${i}" aria-label="Open detail ${i+1}"><img src="${d[i]}" alt="${esc(x.en)}, detail ${i+1}" loading="lazy"></button>`:`<div class="dslot"><img class="ph" src="img/mark-ink.png" alt=""><span>Detail ${i+1} · photo to come</span></div>`).join("")}</div></div>`;
 }
+/* staff only: nk-admin.js draws an edit button on every piece once someone is signed in; visitors get nothing */
+const edBtn=(id,big)=>window.NKA&&NKA.edit?NKA.edit(id,big):"";
 function namesBlock(x,big){
   return `<span class="nq" lang="fa"${big?' style="font-size:1.6rem;text-align:right"':' style="text-align:right;font-size:.95rem;margin-top:-.15em"'}>${esc(x.nq)}</span>`;
 }
@@ -622,13 +628,13 @@ function card(c){
     <div class="well gal" data-id="${c.id}" data-i="0"><img src="${sm(g[0].l)}"${smFb} alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">
       <button class="garr l" type="button" aria-label="Previous photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1 2 8l6 7"/></svg></button>
       <button class="garr r" type="button" aria-label="Next photo"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 1 6 7-6 7"/></svg></button>
-      <div class="gdots">${g.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div></div>
+      <div class="gdots">${g.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div>${edBtn(c.id)}</div>
     <div class="meta"><span class="cap shop">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
       <h3 class="name">${esc(c.en)}</h3>${namesBlock(c)}
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
   }
   return `<a class="card" href="#carpet-${c.id}">
-    <div class="well"><img src="${sm(img(c,"list"))}"${smFb} width="${c.w}" height="${c.h}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy"></div>
+    <div class="well"><img src="${sm(img(c,"list"))}"${smFb} width="${c.w}" height="${c.h}" alt="${esc(c.en)}, hand-knotted carpet, reference ${c.ref}" loading="lazy">${edBtn(c.id)}</div>
     <div class="meta"><span class="cap shop">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)}</span>
       <h3 class="name">${esc(c.en)}</h3>${namesBlock(c)}
       <span class="sz"><span>${sizeLine(c)}</span>${priceTag(c)}</span></div></a>`;
@@ -636,13 +642,13 @@ function card(c){
 
 function ncard(n){
   return `<a class="card" href="#item-${n.id}">
-    <div class="well"><img src="${sm(img(n,"list"))}"${smFb} width="${n.w}" height="${n.h}" alt="${esc(n.en)}, reference ${n.ref}" loading="lazy"></div>
+    <div class="well"><img src="${sm(img(n,"list"))}"${smFb} width="${n.w}" height="${n.h}" alt="${esc(n.en)}, reference ${n.ref}" loading="lazy">${edBtn(n.id)}</div>
     <div class="meta"><span class="cap shop">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
       <h3 class="name">${esc(n.en)}</h3>${namesBlock(n)}</div></a>`;
 
 }
 /* ---------- pages of 24 in the collections ---------- */
-const PERS=[18,36,72,0],PG={c:1,n:1,nt:"all"};   /* 0 = all on one page */
+const PERS=[18,36,72,0],PG={c:1,n:1,s:1,nt:"all"};   /* 0 = all on one page */
 let PERC=18;try{const v=+localStorage.getItem("nk_per");if(PERS.includes(v)&&localStorage.getItem("nk_per")!==null)PERC=v}catch(_){}
 function pageOf(list,k){const PER=(k==="c"?PERC:18)||list.length||1;const pages=Math.max(1,Math.ceil(list.length/PER));PG[k]=Math.min(Math.max(1,PG[k]),pages);return{pages,items:list.slice((PG[k]-1)*PER,PG[k]*PER)}}
 function pager(k,pages){if(pages<2)return"";const cur=PG[k],nums=[];
@@ -651,7 +657,7 @@ function pager(k,pages){if(pages<2)return"";const cur=PG[k],nums=[];
   return `<nav class="pager" aria-label="Pages">${b(cur-1,'← <span class="pt">Previous</span>',"Previous page",cur===1)}${nums.map(n=>n==="…"?'<span class="gap">…</span>':b(n,n)).join("")}${b(cur+1,'<span class="pt">Next</span> →',"Next page",cur===pages)}</nav>`}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pg]");if(!t||t.disabled)return;
   const [k,n]=t.dataset.pg.split(":");PG[k]=+n;
-  if(k==="c")renderGrid();else{app.innerHTML=collection2();route.bindTabs();startWeave()}
+  if(k==="c")renderGrid();else if(k==="s")renderSearch();else{app.innerHTML=collection2();route.bindTabs();startWeave()}
   const g=app.querySelector(".grid"),hd=document.getElementById("hdr"),tl=app.querySelector(".tools");
   if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+(tl?tl.offsetHeight:0)+24),behavior:"smooth"})});
 let NT="all";
@@ -676,7 +682,7 @@ function item(n){
       <div class="stage"><img id="mainimg" src="${img(n,LITE?"list":"view")}" alt="${esc(n.en)}, full view" width="${n.w}" height="${n.h}"><button class="inspect" id="inspect">Inspect full resolution</button></div>
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
-          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(n.en)}</h1>${namesBlock(n,1)}</div>
+          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(n.en)}</h1>${namesBlock(n,1)}${edBtn(n.id,1)}</div>
         <div class="price"><span class="cap">Details and price on request</span>
           <div class="row">${selBtn("n",n.id)}<button class="btn ghost" type="button" data-inq aria-expanded="false">Inquire</button></div>
           ${inqPanel(msg,`Inquiry: ${n.kind==="Kilim"?"Kilim":"Rug"} Ref. ${n.ref}`)}
@@ -889,7 +895,7 @@ function piece(c){
         <button class="inspect" id="inspect">Inspect full resolution</button></div>
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">${esc(isMod(c)?"Modern":c.shop==="Unrecorded"?"Isfahan":c.shop)} · ${esc(c.cat==="Rugs"?"Rug":c.cat==="Carpets"?"Carpet":c.cat==="Square"?"Square carpet":"Pictorial")}</span>
-          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(c.en)}</h1>${namesBlock(c,1)}
+          <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(c.en)}</h1>${namesBlock(c,1)}${edBtn(c.id,1)}
           <div class="ref"><span>${sizeLine(c)}</span></div></div>
         <div class="price"><span class="cap">${isSold(c)?"Sold":priceNum(c)?"Price":"Price on request"}</span>${priceNum(c)&&!isSold(c)?`<div class="amount">${priceTxt(c)}</div>`:""}
           <div class="row">${selBtn("c",c.id)}<button class="btn ghost" type="button" data-inq aria-expanded="false">Inquire</button>${AR[c.id]&&!isSold(c)?`<button class="btn ghost" type="button" id="arbtn">View in your room</button>`:""}</div>
@@ -1235,6 +1241,7 @@ function route(){navDepth++;
   else if(h==="heritage"){location.replace("/heritage/");return}
   else if(h==="trade"||h==="contact"){html=contactTrade(tradeRef);tradeRef="";key="contact"}
   else if(h.startsWith("shop-")){F.cat=F.colour=F.size="";F.shop=decodeURIComponent(h.slice(5));PG.c=1;location.replace("#carpets");return}
+  else if(h.startsWith("search-")){html=searchPage(searchQ(h));key="search"}
   else if(h==="request"){html=requestPage();key="request"}
   else if(h==="requested"){html=donePage();key="request"}
   else if(window.NKA&&NKA.is(h)){html=NKA.page(h);key="admin"}
@@ -1255,6 +1262,7 @@ function route(){navDepth++;
   if(key==="home")startFrieze();
   startBlooms();
 
+  if(key==="search"){document.title=`Search: ${SQ} | Nikouie Fine Rugs`;renderSearch()}
   if(h==="carpets"){renderGrid();
     (function(){const v=app.querySelector(".vhead .vbg");if(!v)return;
       const c=navigator.connection||{};
@@ -1295,48 +1303,86 @@ const PAGES=[
   {t:"Heritage & History",s:"Three generations in the Isfahan carpet trade",h:"/heritage/",k:"heritage family history 1940s generations story seirafian dardashti haghighi mahdiee shahabpour"},
   {t:"Contact & Trade",s:"WhatsApp +1 647 975 9643 · Iran +98 912 125 5070 · trade enquiry form",h:"#contact",k:"contact trade whatsapp email phone iran tehran instagram toronto isfahan wholesale retailers designers enquiry form price pricing catalogue"},
   {t:"Seirafian & Other Workshops",s:"Signed Seirafian carpets, and the other Isfahan workshops in the collection",h:"/seirafian-carpets/",k:"seirafian seyrafian workshops workshop masters habib mirzaei hekmatnejad haghighi shahabpour dardashti mahdiee"}];
-const IDX=[
-  ...C.map(c=>({g:isMod(c)?"Modern rugs":"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,c.shop!=="Unrecorded"?c.shop:"",ftBoth(c.size)].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
-     txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.material,c.age,c.notes,c.cat,c.colour,c.ref,c.size,ftOf(c.size),c.story.join(" ")].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})),
-  ...N.map(n=>({g:n.kind==="Kilim"?"Kilims":"Rugs",t:n.en,nq:n.nq,s:[n.mean,n.desc].join(" · "),h:"#item-"+n.id,th:img(n,"list"),
-     txt:norm([n.en,n.nq,n.mean,n.desc,n.kind,n.ref,n.story.join(" ")].join(" ")),name:norm(n.en+" "+n.nq+" "+n.mean)})),
-  ...PAGES.map(p=>({g:"Pages",t:p.t,s:p.s,h:p.h,txt:norm(p.t+" "+p.s+" "+p.k),name:norm(p.t)}))];
+/* The index is built from the live carpet data the first time someone searches, and again after nk-admin.js changes that data (it sets IDXOLD).
+   key = what people search by (workshop, colour, design, reference...), txt = every spec, story = only used when nothing else matches. */
+const tok=t=>" "+norm(t).normalize("NFKD").replace(/\p{M}/gu,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)\s*[x×*]\s*(?=\d)/g,"$1 ").replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ";
+let IDX=[],IDXOLD=true;
+function buildIdx(){
+  const extra=id=>window.NKA&&NKA.srch?NKA.srch(id):"";
+  const e=(o,g,h,sub,key,txt)=>({o,g,t:o.en,nq:o.nq,s:sub.filter(Boolean).join(" · "),h,th:sm(o.gal&&o.gal.length?o.gal[0].l:img(o,"list")),name:tok(o.en+" "+(o.nq||"")),key:tok(key.join(" ")),txt:tok(txt.join(" ")),story:tok((o.story||[]).join(" "))});
+  IDX=[...C.map(c=>{const m=isMod(c),shop=c.shop==="Unrecorded"?"":c.shop;return e(c,m?"Modern rugs":"Premium carpets","#carpet-"+c.id,[c.mean,c.desc,shop,ftBoth(c.size)],
+      [shop,c.weaver,c.designer,c.design,c.colour==="Other"?"":c.colour,c.cat,c.type,c.ref,m?"modern":"",extra(c.id)],
+      [c.mean,c.desc,c.colors,c.material,c.pile,c.warp,c.origin,ageLabel(c.age),c.notes,c.size,ftOf(c.size),c.knots,isSold(c)?"sold":"","persian carpet rug hand knotted فرش قالی",m?"":"isfahan اصفهان"])}),
+    ...N.map(n=>e(n,n.kind==="Kilim"?"Kilims":"Rugs","#item-"+n.id,[n.mean,n.desc],[n.kind,n.ref,extra(n.id)],[n.mean,n.desc,n.pile,n.warp,n.origin,n.kind==="Kilim"?"persian flatweave flat woven گلیم فرش":"persian carpet hand knotted قالیچه فرش"])),
+    ...PAGES.map(p=>({g:"Pages",t:p.t,s:p.s,h:p.h,name:tok(p.t),key:tok(p.k),txt:tok(p.s),story:" "}))];
+  IDXOLD=false}
+/* other spellings and the Farsi words for the same thing: any of the words on a line finds the others */
+const SAME=[["seirafian","seyrafian","serafian","sairafian","sirafian","صیرفیان","سیرفیان","صرافیان"],["habib","حبیب"],["mirzaei","mirzaee","میرزایی"],["haghighi","حقیقی"],["hekmatnejad","حکمتنژاد"],["shahabpour","شهابپور"],["dardashti","دردشتی"],["mahdiee","مهدیی","مهدیه"],["khajeh","خواجه"],["sarraf","صراف"],["daei","دایی"],["tavakoli","توکلی"],["mohaghegh","محقق"],["zojaji","زجاجی"],
+  ["red","laki","قرمز","لاکی"],["navy","سرمه"],["blue","ابی"],["green","سبز"],["ivory","cream","کرم"],["gold","golden","طلایی"],["black","مشکی","سیاه"],["silk","ابریشم","ابریشمی"],["wool","پشم"],["kilim","kilims","گلیم"],["modern","مدرن"],["square","مربع"],["pictorial","تابلو","تصویری"],["hunting","hunt","شکارگاه","شکار"],["medallion","toranj","ترنج"],["antique","انتیک","عتیقه"],["sold","فروخته"]];
+const ALT={};SAME.forEach(l=>l.forEach(w=>ALT[w]=l));
+const STOP=new Set("the a an of with by in and for from های ها با از و".split(" "));
 function runSearch(q){
-  const terms=norm(q).split(/\s+/).filter(Boolean);if(!terms.length)return[];
-  return IDX.map(e=>{let sc=0;for(const t of terms){if(!e.txt.includes(t))return null;sc+=e.name.includes(t)?10:1;if(e.name.startsWith(t))sc+=5}return[sc,e]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-}
+  if(IDXOLD)buildIdx();
+  const all=tok(q).replace(/حکمت نژاد/g,"حکمتنژاد").replace(/شهاب پور/g,"شهابپور").replace(/سرمه ای/g,"سرمه").trim().split(" ").filter(Boolean);
+  let terms=all.filter(t=>!STOP.has(t));if(!terms.length)terms=all;if(!terms.length)return[];
+  const alts=terms.map(t=>ALT[t]||[t]),joined=all.join("");
+  const whole=(x,w)=>x.includes(/^\d+$/.test(w)?" "+w+" ":" "+w),start=(x,w)=>x.includes(" "+w);
+  const pass=(fits,story)=>{const out=[];for(const e of IDX){let sc=0,nm=false,ok=true;
+      for(const ws of alts){let b=0;for(const w of ws){if(fits(e.name,w)){b=Math.max(b,e.name.startsWith(" "+w)?14:10);nm=true}else if(fits(e.key,w))b=Math.max(b,5);else if(fits(e.txt,w))b=Math.max(b,1);else if(story&&fits(e.story,w))b=Math.max(b,.2)}
+        if(!b){ok=false;break}sc+=b}
+      if(ok)out.push([e.o&&!nm&&isSold(e.o)?1:0,sc,e.o?RANK[e.o.id]??9e5:0,e])}
+    return out.sort((a,b)=>a[0]-b[0]||b[1]-a[1]||a[2]-b[2]).map(x=>x[3])};
+  let r=pass(whole);if(!r.length)r=pass(start);
+  if(!r.length&&joined.length>2)r=IDX.filter(e=>e.name.replace(/ /g,"").includes(joined));   // "shabe zarrin" finds Shab-e Zarrin
+  if(!r.length)r=pass(whole,true);
+  if(!r.length)r=pass((x,w)=>w.length>2&&x.includes(w));
+  return r}
+/* the results page: #search-<what was typed> */
+let SQ="";
+const searchHash=q=>"search-"+encodeURIComponent(q);
+const searchQ=h=>{try{return decodeURIComponent(h.slice(7)).trim()}catch(_){return h.slice(7)}};
+function searchPage(q){if(q!==SQ){SQ=q;PG.s=1}
+  return `<div class="in pagehead fade"><div class="head" style="margin:0"><span class="cap muted">Search results</span><h1 dir="auto">${esc(q)}</h1><p class="lede muted" id="sCount"></p><div class="spages" id="sPages"></div></div></div>
+  <section style="padding-top:clamp(20px,3vw,36px)"><div class="in"><div class="grid" id="sGrid"></div><div id="sPager"></div></div></section>`}
+function renderSearch(){const r=runSearch(SQ),list=r.filter(e=>e.o),pg=r.filter(e=>!e.o),p=pageOf(list,"s");
+  document.getElementById("sCount").textContent=list.length?`${list.length} ${list.length===1?"piece":"pieces"} found`:"No carpets match. Try a weaver, a design, a colour or a reference number.";
+  document.getElementById("sPages").innerHTML=(list.length?"":'<a class="link" href="#carpets">See the premium carpets</a>')+pg.map(e=>`<a class="link" href="${e.h}">${esc(e.t)}</a>`).join("");
+  document.getElementById("sGrid").innerHTML=p.items.map(e=>e.o.kind?ncard(e.o):card(e.o)).join("");
+  document.getElementById("sPager").innerHTML=pager("s",p.pages);startWeave()}
 (function(){
   const hs=document.getElementById("hs"),inp=document.getElementById("srchIn"),xb=document.getElementById("srchX"),hdr=document.getElementById("hdr");
   let drop=null,sel=0,hits=[];
   const hl=(t,q)=>{let out=esc(t);norm(q).split(/\s+/).filter(w=>w.length>1).forEach(w=>{out=out.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")});return out};
   function close(clear){if(drop){drop.remove();drop=null}if(clear){inp.value="";xb.hidden=true}hs.classList.remove("open")}
   function draw(){const q=inp.value.trim();xb.hidden=!q;if(!q){close();return}
-    hits=runSearch(q).slice(0,40);sel=0;
+    const found=runSearch(q),np=found.filter(e=>e.o).length;hits=[];found.slice(0,10).forEach(e=>{if(!hits.some(x=>x.g===e.g))hits.push(...found.slice(0,10).filter(x=>x.g===e.g))});sel=-1;
     if(!drop){drop=document.createElement("div");drop.className="sdrop";drop.innerHTML='<div class="list"></div>';hdr.appendChild(drop)}
     const list=drop.firstChild;
     if(!hits.length){list.innerHTML=`<p class="none">Nothing matches “${esc(q)}”. Try a weaver, a design or a colour.</p>`;return}
-    let g="",html="";hits.forEach((h,i)=>{if(h.g!==g){g=h.g;html+=`<div class="grp">${esc(g)}</div>`}
-      html+=`<a class="hit${i===0?" on":""}" href="${h.h}"><span class="th">${h.th?`<img src="${h.th}" alt="" loading="lazy">`:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 4h10l4 4v12H5z"/></svg>`}</span><span style="min-width:0"><b>${hl(h.t,q)}</b><small>${hl(h.s||"",q)}</small></span>${h.nq?`<span class="nq" lang="fa">${esc(h.nq)}</span>`:"<span></span>"}</a>`});
-    list.innerHTML=html;list.querySelectorAll("a.hit").forEach(a=>a.onclick=()=>{close(true);inp.blur()})}
+    let g="",html=np?`<a class="all" href="#${searchHash(q)}"><span>${np===1?"See the result":`See all ${np} results`}</span><span aria-hidden="true">→</span></a>`:"";hits.forEach((h,i)=>{if(h.g!==g){g=h.g;html+=`<div class="grp">${esc(g)}</div>`}
+      html+=`<a class="hit" href="${h.h}"><span class="th">${h.th?`<img src="${h.th}" alt="" loading="lazy">`:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 4h10l4 4v12H5z"/></svg>`}</span><span style="min-width:0"><b>${hl(h.t,q)}</b><small>${hl(h.s||"",q)}</small></span>${h.nq?`<span class="nq" lang="fa">${esc(h.nq)}</span>`:"<span></span>"}</a>`});
+    list.innerHTML=html;list.querySelectorAll("a").forEach(a=>a.onclick=()=>{close(true);inp.blur()})}
   function mark(){if(!drop)return;drop.querySelectorAll("a.hit").forEach((a,i)=>a.classList.toggle("on",i===sel));const a=drop.querySelector("a.hit.on");if(a)a.scrollIntoView({block:"nearest"})}
   inp.addEventListener("input",draw);inp.addEventListener("focus",()=>{if(inp.value.trim())draw()});
   inp.addEventListener("keydown",e=>{
     if(e.key==="Escape"){close(true);inp.blur()}
     else if(e.key==="ArrowDown"&&hits.length){e.preventDefault();sel=Math.min(hits.length-1,sel+1);mark()}
-    else if(e.key==="ArrowUp"&&hits.length){e.preventDefault();sel=Math.max(0,sel-1);mark()}
-    else if(e.key==="Enter"&&hits[sel]){e.preventDefault();location.hash=hits[sel].h.slice(1);close(true);inp.blur()}});
+    else if(e.key==="ArrowUp"&&hits.length){e.preventDefault();sel=Math.max(-1,sel-1);mark()}
+    else if(e.key==="Enter"){const q=inp.value.trim();if(!q)return;e.preventDefault();   // Enter opens the results page; an arrow-picked row opens that piece
+      const to=hits[sel]?hits[sel].h:"#"+searchHash(q);close(true);inp.blur();if(to[0]==="#"){if(location.hash===to)showQ();location.hash=to.slice(1)}else location.href=to}});
   xb.onclick=()=>{close(true);inp.focus()};
   hs.addEventListener("click",()=>{hs.classList.add("open");inp.focus()});
   document.addEventListener("click",e=>{if(!hdr.contains(e.target))close(false)});
   addEventListener("keydown",e=>{if((e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName))||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")){e.preventDefault();inp.focus()}});
-  addEventListener("hashchange",()=>close(true));
+  const showQ=()=>{const h=location.hash.slice(1);close(true);if(h.startsWith("search-")){inp.value=searchQ(h);xb.hidden=!inp.value}};   // the box keeps the words while their results are open
+  addEventListener("hashchange",showQ);showQ();
 })();
 function setHH(){document.documentElement.style.setProperty("--hh",document.getElementById("hdr").offsetHeight+"px")}
 document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("nav");const o=n.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 {const a=document.getElementById("nkLite");if(a){a.textContent=LITE?"Light photos on · show full quality":"Slow connection? Use light photos";a.onclick=e=>{e.preventDefault();try{localStorage.setItem("nk_lite",LITE?"0":"1")}catch(_){}location.reload()}}}
 </script>
-<script src="nk-admin.js?v=40"></script>
+<script src="nk-admin.js?v=41"></script>
 
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -41,24 +41,21 @@ function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(
   Object.assign(c,o);return o}
 
 /* ---------- public overrides: edits and newly approved carpets ---------- */
-function idxAdd(c){try{IDX.push({g:"Premium carpets",t:c.en,nq:c.nq,s:[c.mean,c.desc,typeof ftBoth=="function"?ftBoth(c.size):c.size].filter(Boolean).join(" · "),h:"#carpet-"+c.id,th:img(c,"list"),
-  txt:norm([c.en,c.nq,c.mean,c.desc,c.type,c.colors,c.design,c.designer,c.weaver,c.shop,c.ref,c.size].join(" ")),name:norm(c.en+" "+c.nq+" "+c.mean)})}catch(_){}}
-function idxAddN(n){try{IDX.push({g:n.kind==="Kilim"?"Kilims":"Rugs",t:n.en,nq:n.nq,s:[n.mean,n.desc].join(" · "),h:"#item-"+n.id,th:img(n,"list"),
-  txt:norm([n.en,n.nq,n.mean,n.desc,n.kind,n.ref].join(" ")),name:norm(n.en+" "+n.nq+" "+n.mean)})}catch(_){}}
 /* take a piece off the public site; the object is kept in GONE so it can be put back */
 function dropId(id){let o=null,i=C.findIndex(x=>x.id===id);
   if(i>-1){o=C.splice(i,1)[0];delete byId[id]}
   else{i=N.findIndex(x=>x.id===id);if(i>-1){o=N.splice(i,1)[0];delete nById[id]}}
   if(!o)return null;GONE[id]=o;
-  const h=(o.kind?"#item-":"#carpet-")+id;for(let k=IDX.length-1;k>=0;k--)if(IDX[k].h===h)IDX.splice(k,1);
+  IDXOLD=true;
   try{const key=(o.kind?"n":"c")+":"+id,j=SEL.indexOf(key);if(j>-1){SEL.splice(j,1);saveSel()}}catch(_){}
   return o}
 function undropId(id){const o=GONE[id];if(!o)return;delete GONE[id];
-  if(o.kind){N.push(o);nById[id]=o;idxAddN(o)}else{C.push(o);byId[id]=o;idxAdd(o)}}
+  if(o.kind){N.push(o);nById[id]=o}else{C.push(o);byId[id]=o}IDXOLD=true}
 function applyOverrides(o){let n=0;
   Object.keys(o.edit||{}).forEach(id=>{const t=byId[id]||nById[id]||GONE[id];if(t){Object.assign(t,o.edit[id]);if(t.size)t.size=cmSize(t.size);n++}});
-  (o.add||[]).forEach(c=>{if(!c||!c.id)return;c.size=cmSize(c.size);if(typeof GAL!=="undefined"&&GAL[c.id])Object.assign(c,GAL[c.id]);if(GONE[c.id]){GONE[c.id]=c;return}const i=C.findIndex(x=>x.id===c.id);if(i>-1){C[i]=c}else{C.push(c);idxAdd(c)}byId[c.id]=c;n++});
+  (o.add||[]).forEach(c=>{if(!c||!c.id)return;c.size=cmSize(c.size);if(typeof GAL!=="undefined"&&GAL[c.id])Object.assign(c,GAL[c.id]);if(GONE[c.id]){GONE[c.id]=c;return}const i=C.findIndex(x=>x.id===c.id);if(i>-1){C[i]=c}else C.push(c);byId[c.id]=c;n++});
   (o.remove||[]).forEach(id=>{if(dropId(id))n++});
+  IDXOLD=true;   // the site search rebuilds its index
   return n}
 const curHash=()=>(location.hash||"#home").slice(1);
 /* OVRBASE = fingerprint of the overrides.json this page is holding. A save is refused when the file on GitHub is no longer that one
@@ -72,7 +69,7 @@ async function loadOverrides(){
     if(tx===null){const r=await fetch("data/overrides.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;tx=await r.text()}
     OVRBASE=ovrFp(tx);const o=JSON.parse(tx);OVR={v:1,edit:o.edit||{},add:o.add||[],remove:o.remove||[]};
     const h=curHash(),was=app.innerHTML;
-    if(applyOverrides(OVR)&&(h==="home"||h==="carpets"||h==="collection"||h.startsWith("carpet-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
+    if(applyOverrides(OVR)&&(h==="home"||h==="carpets"||h==="collection"||h.startsWith("carpet-")||h.startsWith("item-")||h.startsWith("search-")||OVR.remove.some(id=>h==="item-"+id||was.includes("carpet-"+id+'"')||was.includes("item-"+id+'"'))))route()}catch(_){}}
 
 /* ---------- session ---------- */
 /* one-time fix of hidden carpets: ages become periods ("c. 1940s"), saved on the next login with a key */
@@ -230,7 +227,7 @@ async function onIn(){farsiOn();
   const nav=$("#nav");if(nav&&!$("#nkPanel")){nav.insertAdjacentHTML("beforeend",'<a href="#admin" data-r="admin" id="nkPanel">پنل مدیریت</a><a href="#home" id="nkOut">خروج</a>');$("#nkOut").onclick=e=>{e.preventDefault();logout()}}
   const hr=$("#hdr .hright");if(hr&&!$("#nkOutH")){hr.insertAdjacentHTML("afterbegin",'<a href="#home" id="nkOutH" class="nk-out">خروج</a>');$("#nkOutH").onclick=e=>{e.preventDefault();logout()}}
   const sl=$("#nkStaff");if(sl)sl.textContent="پنل مدیریت",sl.href="#admin";
-  const h=curHash();if(h==="login")location.hash="admin";else route()}
+  READY=true;IDXOLD=true;const h=curHash();if(h==="login")location.hash="admin";else route()}
 
 /* ---------- publish ---------- */
 async function gh(path,token,body){
@@ -242,7 +239,10 @@ async function gh(path,token,body){
   const p=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"Staff area: update "+path,content:body,branch:BR,sha})});
   if(p.status===401||p.status===403||p.status===404)throw new Error("auth");
   if(!p.ok)throw new Error("save "+p.status)}
-async function publish(){
+/* one save at a time: a second one waits, otherwise it would take the first for someone else's save and be refused */
+let PUBQ=Promise.resolve();
+const publish=()=>PUBQ=PUBQ.then(publishNow,publishNow);
+async function publishNow(){
   LS.set(DKEY,JSON.stringify({base:BASE,obase:OVRBASE,adm:ADM,ovr:OVR,dad:dadDiff()}));DIRTY=true;
   const t=LS.get(TKEY);
   if(!t){MSG="روی همین دستگاه ذخیره شد. برای انتشار روی سایت، کلید GitHub را در بالای همین صفحه وارد کنید.";return false}
@@ -289,6 +289,16 @@ async function specToCarpet(e,vals){const c={id:e.id,ref:e.id.replace(/^s(?=\d)/
 
 /* ---------- pages ---------- */
 const CSS=`
+.nk-ed{position:absolute;z-index:3;top:8px;inset-inline-start:8px;font:600 .82rem/1 "Vazirmatn",Tahoma,sans-serif;padding:9px 14px;border:0;border-radius:4px;background:#0D593E;color:#fff;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+@media(max-width:560px){#nkOutH{display:none}.nk-ed{padding:7px 10px;font-size:.75rem}}
+.nk-ed:hover{background:#0a4630}.nk-ed.big{position:static;justify-self:start;font-size:.95rem;padding:11px 20px;box-shadow:none}
+#nkEd{width:min(860px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:8px;padding:0 18px 18px;background:#fbf8f3;color:#1a1714;box-sizing:border-box}
+#nkEd::backdrop{background:rgba(20,17,15,.55)}
+.nk-edh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;background:#fbf8f3;padding:12px 0;margin-bottom:12px;border-bottom:1px solid rgba(0,0,0,.14)}
+.nk-edh>div{flex:1 1 auto;min-width:0}.nk-edh img{width:46px;height:58px;object-fit:cover;flex:none}.nk-edh h3{margin:0;font-size:1.1rem}.nk-edh code{font-size:.8rem;opacity:.7}
+.nk-edm{background:#fbefd4;padding:10px 14px;border-radius:6px;margin:0 0 12px}
+#nkEd .nka-act{position:sticky;bottom:-18px;background:#fbf8f3;padding:10px 0 14px}
+#nkToast{position:fixed;z-index:90;bottom:18px;left:50%;transform:translateX(-50%);margin:0;max-width:calc(100vw - 32px);background:#0D593E;color:#fff;padding:12px 18px;border-radius:6px;font:500 .95rem/1.6 "Vazirmatn",Tahoma,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.3)}
 .nka{padding:clamp(28px,5vw,64px) 0}.nka h1{margin:0 0 6px}.nka .sub{color:var(--muted,#766);margin:0 0 22px}
 .nka-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(0,0,0,.14);margin-bottom:22px}
 .nka-tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:inherit;opacity:.65}
@@ -357,6 +367,8 @@ function loginPage(){return `<div class="in"><form class="nkl" id="nkLogin"><div
   <button class="nka-btn" type="submit">Sign in</button></form></div>`}
 const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"]];
 function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
+/* the edit form of a piece that is on the site: same one in the panel and on the site itself */
+const editHTML=(o,id)=>formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',()=>(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";
   return `<div class="nka-row" data-row="${esc(e.id)}" data-txt="${esc(dig(allTxt(c)+" "+norm(dadOf(e.id)))+" "+noTxt(e.id,e.file))}"><img src="img/${esc(e.id)}-list.webp?r=2" alt="" loading="lazy">
   <div><div class="nka-top">${pdfNo(e.id)?`<h3 class="nka-no" dir="ltr">${esc(pdfNo(e.id))}</h3>`:""}<h3>${esc(c.nq||"")} · ${esc(c.en)}</h3><code>${esc(e.file)}</code><span class="nka-badge ${pub?"pub":""}">${pub?"روی سایت هست":"هنوز روی سایت نیست"}</span><a class="link" href="#carpet-${esc(e.id)}">${pub?"صفحهٔ فرش":"پیش‌نمایش"}</a></div>
@@ -512,7 +524,7 @@ function bind(){
         h=g.map(x=>`<button type="button" data-go="${x[0]}">در «${x[1]}» هم هست: ${x[2]} ←</button>`).join("");if(!n&&!g.length)h="<span>در هیچ بخشی پیدا نشد.</span>"}
         qx.innerHTML=h;qx.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{TAB=b.dataset.go;MSG="";rerender();scrollTo(0,0)})}};qi.oninput=flt;flt()}
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const id=b.dataset.edit,o=byId[id]||nById[id],box=b.closest(".nka-item").querySelector(".nka-edit");if(!o)return;
-    if(!box.firstChild){box.innerHTML=formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');bindForms(box)}
+    if(!box.firstChild){box.innerHTML=editHTML(o,id);bindForms(box)}
     box.hidden=!box.hidden});
   app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{
     if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="مطمئنید؟ دوباره بزنید";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="حذف از سایت"}},4000);return}
@@ -528,7 +540,7 @@ function bindForms(root){
         if(t.kind)XF.forEach(([k])=>{if(k in vals){const v=String(vals[k]).trim();o[k]=v;t[k]=v}});
         OVR.edit[id]=Object.assign(OVR.edit[id]||{},o);
         if("dad" in vals){const v=String(vals.dad).replace(/\r\n?/g,"\n").trim();if(v!==dadOf(id))DAD[id]=v}
-        const h=(t.kind?"#item-":"#carpet-")+id,ix=IDX.find(x=>x.h===h);if(ix){ix.t=t.en;ix.nq=t.nq;ix.name=norm(t.en+" "+t.nq+" "+(t.mean||""));ix.txt=allTxt(t)}}}
+        IDXOLD=true}}
     else if(a==="spec"||a==="specpub"){const e=ADM.nospec.find(x=>x.id===id);e.spec={};FIELDS.forEach(([k])=>{if(String(vals[k]||"").trim())e.spec[k]=String(vals[k]).trim()});
       e.meta={};PUBF.concat([["story"]]).forEach(([k])=>{if(String(vals[k]||"").trim())e.meta[k]=String(vals[k]).trim()});
       if(a==="specpub"){if(!e.meta.en){MSG="برای انتشار، نام انگلیسی فرش را بنویسید.";f.querySelectorAll("button").forEach(b=>b.disabled=false);paintMsg();const i=f.elements.en;if(i){i.focus();i.scrollIntoView({block:"center"})}return}
@@ -538,10 +550,36 @@ function bindForms(root){
       if(pe){OVR.edit[id]=Object.assign(OVR.edit[id]||{},applySpec(byId[id],vals));if(a==="resolve")ADM.pubcheck=ADM.pubcheck.filter(x=>x!==pe)}
       else if(he){applySpec(he.c,vals);
         if(a==="approve"){he.c.notes=he.c.notes||"";[he.c.w,he.c.h]=await picSize("img/"+id+"-list.webp?r=2");OVR.add=(OVR.add||[]).filter(x=>x.id!==id);OVR.add.push(he.c);ADM.check=ADM.check.filter(x=>x!==he);applyOverrides({add:[he.c]})}}}
-    await publish();rerender(id)})}
+    const ok=await publish();if(f.closest("#nkEd"))edDone(f,ok);else if(curHash()==="admin")rerender(id)})}
+
+/* ---------- editing on the site itself: signed-in staff get an edit button on every piece, on every page of the site ---------- */
+let READY=false,EDBUSY=false;   // READY: sign-in has finished checking that this page holds the newest data
+const onSite=id=>byId[id]&&C.includes(byId[id])?byId[id]:nById[id]||null;
+const edButton=(id,big)=>ADM&&READY&&onSite(id)?`<button class="nk-ed${big?" big":""}" type="button" data-ed="${esc(id)}">ویرایش</button>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ed]");if(!b)return;e.preventDefault();e.stopPropagation();edOpen(b.dataset.ed)},true);
+const edVals=f=>JSON.stringify([...new FormData(f)]);
+function edOpen(id){const o=onSite(id);if(!o||$("#nkEd"))return;
+  const d=document.createElement("dialog");d.id="nkEd";d.dir="rtl";d.lang="fa";
+  d.innerHTML=`<div class="nk-edh"><img src="${o.gal&&o.gal.length?o.gal[0].l:img(o,"list")}" alt=""><div><h3>${esc(o.nq||"")} · <bdi>${esc(o.en)}</bdi></h3><code>${esc(o.ref||id)}</code></div><button class="nka-btn g sm" type="button" data-x>بستن</button></div>
+  ${LS.get(TKEY)?"":'<p class="nk-edm">کلید GitHub روی این دستگاه نیست؛ تغییرات فقط همین‌جا می‌ماند. اول کلید را در <a href="#admin">پنل مدیریت</a> وارد کنید.</p>'}
+  <p class="nk-edm" data-m hidden></p>${editHTML(o,id)}`;
+  document.body.appendChild(d);bindForms(d);
+  const f=$("form",d),x=$("[data-x]",d);let was=edVals(f);
+  const shut=()=>{if(EDBUSY)return;if(edVals(f)!==was&&!x.classList.contains("rm")){x.classList.add("rm");x.textContent="ذخیره نشده؛ بستن بدون ذخیره؟";return}d.close()};
+  x.onclick=shut;d.addEventListener("cancel",e=>{e.preventDefault();shut()});d.addEventListener("close",()=>d.remove());
+  f.addEventListener("submit",()=>{EDBUSY=true;was="";const b=$("[data-a]",f);b.textContent="در حال ذخیره…"},true);
+  d.showModal();d.scrollTop=0}
+addEventListener("hashchange",()=>{const d=$("#nkEd");if(d)d.close()});
+/* redraw the page behind the form with the new values, without losing the place */
+function edRefresh(){const h=curHash();if(h==="admin"||h==="login"||h==="request")return;const y=scrollY;navDepth--;route();scrollTo(0,y)}
+function edDone(f,ok){EDBUSY=false;const d=f.closest("#nkEd"),open=d.isConnected;edRefresh();
+  if(ok||!open){if(open)d.close();toast(MSG);return}
+  f.querySelectorAll("button").forEach(b=>b.disabled=false);$("[data-a]",f).textContent="ذخیره و انتشار";
+  const m=$("[data-m]",d);m.textContent=LS.get(TKEY)?MSG:"روی همین دستگاه ذخیره شد، ولی هنوز روی سایت نرفته است.";m.hidden=false;d.scrollTop=0}
+function toast(t){const o=$("#nkToast");if(o)o.remove();const p=document.createElement("p");p.id="nkToast";p.dir="rtl";p.setAttribute("role","status");p.textContent=t;document.body.appendChild(p);setTimeout(()=>p.remove(),5000)}
 
 /* ---------- Farsi mode (only when signed in) ---------- */
-const D={"Premium Carpets":"فرش‌های نفیس","Modern Rugs & Others":"فرش‌های مدرن و سایر","The Rug":"شناخت فرش","Heritage":"پیشینه","Trade":"همکاران","Contact":"تماس","Contact & Trade":"تماس و همکاری","Seirafian & Other Workshops":"صیرفیان و سایر کارگاه‌ها","Phone, Canada":"تلفن کانادا","Phone, Iran":"تلفن ایران","Home":"خانه","Back":"بازگشت","Collection":"مجموعه","House":"خانهٔ نیکویی","Reach us":"راه‌های تماس","Phone":"تلفن","Email":"ایمیل","WhatsApp":"واتس‌اپ","Instagram":"اینستاگرام",
+const D={"Search results":"نتیجهٔ جست‌وجو","See the result":"دیدن نتیجه","No carpets match. Try a weaver, a design, a colour or a reference number.":"فرشی پیدا نشد. نام بافنده، نقشه، رنگ یا کد را امتحان کنید.","Premium Carpets":"فرش‌های نفیس","Modern Rugs & Others":"فرش‌های مدرن و سایر","The Rug":"شناخت فرش","Heritage":"پیشینه","Trade":"همکاران","Contact":"تماس","Contact & Trade":"تماس و همکاری","Seirafian & Other Workshops":"صیرفیان و سایر کارگاه‌ها","Phone, Canada":"تلفن کانادا","Phone, Iran":"تلفن ایران","Home":"خانه","Back":"بازگشت","Collection":"مجموعه","House":"خانهٔ نیکویی","Reach us":"راه‌های تماس","Phone":"تلفن","Email":"ایمیل","WhatsApp":"واتس‌اپ","Instagram":"اینستاگرام",
 "Period":"قدمت","← Previous":"→ قبلی","Next →":"بعدی ←","Previous":"قبلی","Next":"بعدی","Size":"اندازه","Type":"نوع","Colours":"رنگ‌ها","Colour":"رنگ","Design":"نقشه","Designer":"طراح","Weaver":"بافنده","Knots":"رج‌شمار","Materials":"جنس","Pile":"پرز","Warp":"چله","Origin":"محل بافت","Age":"قدمت","Condition":"توضیحات","Reference":"کد","Workshop":"کارگاه","Sort":"ترتیب","Clear":"پاک کردن","Clear filters":"پاک کردن فیلترها",
 "Featured":"منتخب","Finest knot count":"ریزبافت‌ترین","Largest first":"بزرگ‌ترین","Smallest first":"کوچک‌ترین","Price on request":"قیمت با استعلام","Size on request":"اندازه با استعلام","On request":"با استعلام","Details and price on request":"جزئیات و قیمت با استعلام",
 "Enquire on WhatsApp":"پرسش در واتس‌اپ","Add to selection":"افزودن به انتخاب‌ها","Remove from selection":"حذف از انتخاب‌ها","In your selection":"در انتخاب‌های شما","The collection":"مجموعه","ALL":"همه","All":"همه","Inspect full resolution":"دیدن با کیفیت کامل","Loading full resolution…":"در حال بارگذاری…","The story":"داستان فرش","About this piece":"دربارهٔ این فرش","Up close":"از نزدیک","Details":"جزئیات","Back to the collection":"بازگشت به مجموعه","More pieces":"فرش‌های دیگر","You may also like":"شاید بپسندید","Same workshop":"از همین کارگاه",
@@ -553,7 +591,7 @@ const D={"Premium Carpets":"فرش‌های نفیس","Modern Rugs & Others":"ف
 "Carpet":"قالی","Carpets":"قالی","Rug":"قالیچه","Rugs":"قالیچه","Square":"مربع","Square carpet":"قالی مربع","Pictorial":"تابلو فرش","Pictorials":"تابلو فرش","Carpet (Ghali)":"قالی","Rug (Ghalicheh)":"قالیچه","Isfahan carpet":"قالی اصفهان","Pictorial (Tableau)":"تابلو فرش","Zar-o-nim":"ذرع‌ونیم","Zar-o-nim, one of a pair":"ذرع‌ونیم، جفت","Rug (Ghalicheh), pair":"قالیچه، جفت","Antique rug (Ghalicheh)":"قالیچهٔ آنتیک","Pardeh-i (curtain format)":"پرده‌ای","Isfahan":"اصفهان",
 "Seirafian":"صیرفیان","Dardashti":"دردشتی","Haghighi":"حقیقی","Shahabpour":"شهاب‌پور","Hekmatnejad":"حکمت‌نژاد","Khajeh":"خواجه","Habib":"حبیب","Mirzaei":"میرزایی","Sarraf":"صراف","Mahdiee":"مهدیی","Mohaghegh":"محقق","Daei":"دایی","Zojaji":"زجاجی","Tavakoli":"توکلی",
 "Ivory":"کرم","Navy":"سرمه‌ای","Green":"سبز","Red":"لاکی","Blue":"آبی","Gold":"طلایی","Black":"مشکی","Other":"سایر","All type":"همهٔ انواع","All colour":"همهٔ رنگ‌ها","All workshop":"همهٔ کارگاه‌ها","All size":"همهٔ اندازه‌ها","All types":"همهٔ انواع","All colours":"همهٔ رنگ‌ها","All workshops":"همهٔ کارگاه‌ها","All sizes":"همهٔ اندازه‌ها","Up to 2 m²":"تا ۲ متر مربع","2–5 m²":"۲ تا ۵ متر مربع","5–9 m²":"۵ تا ۹ متر مربع","9 m² and over":"۹ متر مربع و بیشتر"};
-const RX=[[/^(\d+) of (\d+) pieces$/,(m,a,b)=>a+" از "+b+" فرش"],
+const RX=[[/^(\d+) pieces? found$/,(m,a)=>a+" فرش پیدا شد"],[/^See all (\d+) results$/,(m,a)=>"دیدن همهٔ "+a+" نتیجه"],[/^(\d+) of (\d+) pieces$/,(m,a,b)=>a+" از "+b+" فرش"],
   [/^(\d+) × (\d+) knots per cm²$/,(m,a,b)=>a+" × "+b+" گره در سانتی‌متر مربع"],
   [/^about ([\d,]+) per cm², ([\d,]+) per in²$/,(m,a,b)=>"حدود "+a+" گره در سانتی‌متر مربع"],
   [/^More from (.+)$/,(m,a)=>"بیشتر از کارگاه "+(D[a]||a)],
@@ -577,6 +615,8 @@ function farsiOn(){if(FA)return;FA=true;const de=document.documentElement;de.lan
 /* ---------- hooks used by route() ---------- */
 window.NKA={
   is:h=>h==="login"||h==="admin",
+  edit:edButton,
+  srch:id=>ADM?noTxt(id,""):"",   // signed in, the site search also knows the photo numbers
   page:h=>ADM?adminPage():loginPage(),
   after:(h,key)=>{if(h==="login"||h==="admin")bind();if(FA)translate(document.body);nkHi()}
 };
