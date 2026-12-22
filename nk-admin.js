@@ -33,7 +33,7 @@ function normKnots(t){t=String(t||"").trim();const n=(t.match(/\d+/g)||[]).map(N
   if(n.length<2||!n[0]||!n[1])return{knots:t,kd:null};const d=n[0]*n[1];
   return{knots:n[0]+" × "+n[1]+" knots per cm² · about "+d+" per cm², "+Math.round(d*6.4516).toLocaleString("en-US")+" per in²",kd:d}}
 const knShort=k=>{const m=String(k||"").match(/^(\d+)\s*×\s*(\d+)/);return m?m[1]+" × "+m[2]:String(k||"")};
-const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت (سال یا دهه، مثلاً 80 یا c. 1940s)","Period"],["notes","یادداشت","Notes"],["price","قیمت به دلار آمریکا (فقط عدد، مثلاً 35000؛ خالی = قیمت با استعلام)","Price (USD)"],["sold","فروخته شده؟ (اگر بله بنویسید sold؛ خالی = موجود)","Sold"]];
+const FIELDS=[["type","نوع","Type"],["size","اندازه","Size"],["knots","رج‌شمار (گره در سانتی‌متر)","Knots"],["colors","رنگ‌ها","Colours"],["design","نقشه","Design"],["designer","طراح (نقاش)","Designer"],["weaver","بافنده","Weaver"],["material","جنس","Material"],["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["age","قدمت (سال یا دهه، مثلاً 80 یا c. 1940s)","Period"],["notes","یادداشت","Notes"],["price","قیمت به دلار آمریکا (فقط عدد، مثلاً 35000؛ خالی = قیمت با استعلام)","Price (USD)"],["sold","وضعیت","Available or sold"]];
 function applySpec(c,f){const o={};FIELDS.forEach(([k])=>{if(k in f)o[k]=String(f[k]).trim()});
   if("size" in o)Object.assign(o,normSize(o.size));
   if("knots" in o)Object.assign(o,normKnots(o.knots));
@@ -291,6 +291,7 @@ async function specToCarpet(e,vals){const c={id:e.id,ref:e.id.replace(/^s(?=\d)/
 const CSS=`
 .nk-ed{position:absolute;z-index:3;top:8px;inset-inline-start:8px;font:600 .82rem/1 "Vazirmatn",Tahoma,sans-serif;padding:9px 14px;border:0;border-radius:4px;background:#0D593E;color:#fff;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.25)}
 @media(max-width:560px){#nkOutH{display:none}.nk-ed{padding:7px 10px;font-size:.75rem}}
+.nka-form select{font:16px inherit;padding:7px 9px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:#fff;width:100%;min-width:0;color:inherit}.nka-form .nk-sold{order:-1}
 .nk-ed:hover{background:#0a4630}.nk-ed.big{position:static;justify-self:start;font-size:.95rem;padding:11px 20px;box-shadow:none}
 #nkEd{width:min(860px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:8px;padding:0 18px 18px;background:#fbf8f3;color:#1a1714;box-sizing:border-box}
 #nkEd::backdrop{background:rgba(20,17,15,.55)}
@@ -365,8 +366,8 @@ function loginPage(){return `<div class="in"><form class="nkl" id="nkLogin"><div
   <label>Password<input name="p" type="password" autocomplete="current-password" required></label>
   <p class="err" id="nkErr" hidden>Wrong username or password.</p>
   <button class="nka-btn" type="submit">Sign in</button></form></div>`}
-const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"]];
-function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
+const NAMEF=[["en","نام (انگلیسی)","Name"],["nq","نام (فارسی)","Farsi name"]],DESCF=[["desc","توضیح کوتاه","Short description"]],XF=[["pile","پرز","Pile"],["warp","چله","Warp"],["origin","محل بافت","Origin"],["sold","وضعیت","Available or sold"]];
+function formHTML(vals,id,fl){return `<form class="nka-form" data-id="${esc(id)}">${(fl||FIELDS).map(([k,fa,en])=>k==="sold"?`<label class="nk-sold">${fa} · ${en}<select name="sold"><option value="">موجود · Available</option><option value="sold"${isSold(vals)?" selected":""}>فروخته شد · Sold</option></select></label>`:`<label>${fa} · ${en}<input name="${k}" value="${esc(k==="knots"?knShort(vals[k]):vals[k]||"")}"${k==="size"?' placeholder="150 × 230"':k==="knots"?' placeholder="10 × 10"':""}></label>`).join("")}<div class="nka-act"></div></form>`}
 /* the edit form of a piece that is on the site: same one in the panel and on the site itself */
 const editHTML=(o,id)=>formHTML(o,id,o.kind?NAMEF.concat(DESCF,XF):NAMEF.concat(FIELDS)).replace('<div class="nka-act"></div>',()=>(o.kind||!DADOK?"":`<label class="nka-wide">صحبت بابا دربارهٔ این فرش<textarea name="dad" rows="${Math.max(4,dadOf(id).split("\n").length+2)}" dir="rtl" style="direction:rtl;text-align:right">${esc(dadOf(id))}</textarea></label>`)+'<div class="nka-act"><button class="nka-btn" type="submit" data-a="all">ذخیره و انتشار</button></div>');
 function rowCheck(e,pub){const c=pub?byId[e.id]:e.c;if(!c)return"";

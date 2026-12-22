@@ -20,7 +20,7 @@ Hand-coded site for Nikouie Fine Rugs, served by GitHub Pages from `main`. No bu
 
 ## Site search and editing on the site (22 Dec 2026)
 - `#search-<words>` is the results page (`searchPage()`, `renderSearch()`, `runSearch()` in `index.html`). The index is built from live data; set `IDXOLD=true` after changing `C` or `N`.
-- Signed-in staff get an edit button on every card and piece page (`edBtn()` in `index.html`, `edButton()` / `edOpen()` in `nk-admin.js`). It opens the same form as the panel.
+- Signed-in staff get an edit button on every card and piece page (`edBtn()` in `index.html`, `edButton()` / `edOpen()` in `nk-admin.js`). It opens the same form as the panel, with an Available / Sold choice on every piece (kilims and rugs too).
 
 ## Search pages (SEO, added 2 Dec 2026)
 Search engines and AI assistants cannot read `#hash` routes as pages, so `tools/build_pages.py` writes plain HTML copies with real addresses from the same data (`C`, `N`, `data/overrides.json`):

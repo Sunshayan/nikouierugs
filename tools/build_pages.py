@@ -168,6 +168,7 @@ except Exception:
     ORDER = []
 _rank = {i: k for k, i in enumerate(ORDER)}
 C.sort(key=lambda c: (1 if is_sold(c) else 0, _rank.get(c["id"], 900000)))
+N.sort(key=is_sold)  # sold pieces last, otherwise the order is kept
 for c in C:
     c["size"] = cm_size(c.get("size"))
     c["_slug"] = (slugify(c.get("en")) or "carpet") + "-" + slugify(c["id"])
@@ -430,7 +431,7 @@ def ncard(n, lazy=True):
     return f"""<a class="card" href="{n['_url']}" data-go="#item-{n['id']}">
     <div class="well"><img src="{pic(n, 'list')}" width="{n.get('w')}" height="{n.get('h')}" alt="{e(alt)}"{' loading="lazy"' if lazy else ''}></div>
     <div class="meta"><span class="cap shop">{lab}</span>
-      <h3 class="name">{e(n['en'])}</h3>{nq(n)}</div></a>"""
+      <h3 class="name">{e(n['en'])}</h3>{nq(n)}{'<span class="sz">' + price_tag(n) + '</span>' if is_sold(n) else ''}</div></a>"""
 
 
 def short(t, n=158):
@@ -536,7 +537,7 @@ def item_page(n):
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">{'Kilim · flatweave' if kil else 'Rug · hand-knotted'}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">{e(n['en'])}</h1>{nq(n, True)}</div>
-        <div class="price"><span class="cap">Details and price on request</span>
+        <div class="price"><span class="cap">{'Sold' if is_sold(n) else 'Details and price on request'}</span>
           {inquire(msg, 'Inquiry: %s Ref. %s' % ('Kilim' if kil else 'Rug', n['ref']))}
           <div class="row"><a class="btn ghost" href="/#item-{n['id']}">Inspect full resolution</a></div></div>
         <dl class="specs"><dt>Type</dt><dd>{'Kilim (flat-woven)' if kil else 'Rug (hand-knotted)'}</dd><dt>Size</dt><dd>On request</dd>{extra}<dt>Reference</dt><dd>{e(n['ref'])}</dd></dl>

@@ -644,7 +644,7 @@ function ncard(n){
   return `<a class="card" href="#item-${n.id}">
     <div class="well"><img src="${sm(img(n,"list"))}"${smFb} width="${n.w}" height="${n.h}" alt="${esc(n.en)}, reference ${n.ref}" loading="lazy">${edBtn(n.id)}</div>
     <div class="meta"><span class="cap shop">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
-      <h3 class="name">${esc(n.en)}</h3>${namesBlock(n)}</div></a>`;
+      <h3 class="name">${esc(n.en)}</h3>${namesBlock(n)}${isSold(n)?`<span class="sz">${priceTag(n)}</span>`:""}</div></a>`;
 
 }
 /* ---------- pages of 24 in the collections ---------- */
@@ -670,7 +670,7 @@ function collection2(){
   <div class="tools"><div class="in" role="tablist" aria-label="Rugs or kilims">
     ${tabs.map(([v,t,n])=>`<button class="chip-tab" role="tab" aria-selected="${NT===v}" data-nt="${v}">${t} <span class="muted">${n}</span></button>`).join("")}
     <a class="link" href="#carpets" style="margin-left:auto">See the premium carpets</a></div></div>
-  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in">${(()=>{if(PG.nt!==NT){PG.nt=NT;PG.n=1}const p=pageOf((NT==="all"||NT==="Modern"?M:[]).concat(N.filter(n=>NT==="all"||n.kind===NT)),"n");return `<div class="grid">${p.items.map(x=>x.kind?ncard(x):card(x)).join("")}</div>${pager("n",p.pages)}`})()}</div></section>
+  <section style="padding-top:clamp(28px,4vw,48px)"><div class="in">${(()=>{if(PG.nt!==NT){PG.nt=NT;PG.n=1}const p=pageOf((NT==="all"||NT==="Modern"?M:[]).concat(N.filter(n=>NT==="all"||n.kind===NT)).sort((a,b)=>isSold(a)-isSold(b)),"n");return `<div class="grid">${p.items.map(x=>x.kind?ncard(x):card(x)).join("")}</div>${pager("n",p.pages)}`})()}</div></section>
   ${band()}`;
 }
 function item(n){
@@ -683,7 +683,7 @@ function item(n){
       <div class="info">
         <div style="display:grid;gap:10px"><span class="cap muted">${n.kind==="Kilim"?"Kilim · flatweave":"Rug · hand-knotted"}</span>
           <h1 class="name" style="font-size:clamp(2.2rem,3.6vw,3.2rem)">${esc(n.en)}</h1>${namesBlock(n,1)}${edBtn(n.id,1)}</div>
-        <div class="price"><span class="cap">Details and price on request</span>
+        <div class="price"><span class="cap">${isSold(n)?"Sold":"Details and price on request"}</span>
           <div class="row">${selBtn("n",n.id)}<button class="btn ghost" type="button" data-inq aria-expanded="false">Inquire</button></div>
           ${inqPanel(msg,`Inquiry: ${n.kind==="Kilim"?"Kilim":"Rug"} Ref. ${n.ref}`)}
           <p class="goreq" data-goreq="${selId("n",n.id)}"${inSel("n",n.id)?"":" hidden"} style="margin:0;font-size:.9rem"><a class="link" href="#request">Request price &amp; details for your selection</a></p>
@@ -1313,7 +1313,7 @@ function buildIdx(){
   IDX=[...C.map(c=>{const m=isMod(c),shop=c.shop==="Unrecorded"?"":c.shop;return e(c,m?"Modern rugs":"Premium carpets","#carpet-"+c.id,[c.mean,c.desc,shop,ftBoth(c.size)],
       [shop,c.weaver,c.designer,c.design,c.colour==="Other"?"":c.colour,c.cat,c.type,c.ref,m?"modern":"",extra(c.id)],
       [c.mean,c.desc,c.colors,c.material,c.pile,c.warp,c.origin,ageLabel(c.age),c.notes,c.size,ftOf(c.size),c.knots,isSold(c)?"sold":"","persian carpet rug hand knotted فرش قالی",m?"":"isfahan اصفهان"])}),
-    ...N.map(n=>e(n,n.kind==="Kilim"?"Kilims":"Rugs","#item-"+n.id,[n.mean,n.desc],[n.kind,n.ref,extra(n.id)],[n.mean,n.desc,n.pile,n.warp,n.origin,n.kind==="Kilim"?"persian flatweave flat woven گلیم فرش":"persian carpet hand knotted قالیچه فرش"])),
+    ...N.map(n=>e(n,n.kind==="Kilim"?"Kilims":"Rugs","#item-"+n.id,[n.mean,n.desc],[n.kind,n.ref,extra(n.id)],[isSold(n)?"sold":"",n.mean,n.desc,n.pile,n.warp,n.origin,n.kind==="Kilim"?"persian flatweave flat woven گلیم فرش":"persian carpet hand knotted قالیچه فرش"])),
     ...PAGES.map(p=>({g:"Pages",t:p.t,s:p.s,h:p.h,name:tok(p.t),key:tok(p.k),txt:tok(p.s),story:" "}))];
   IDXOLD=false}
 /* other spellings and the Farsi words for the same thing: any of the words on a line finds the others */
@@ -1382,7 +1382,7 @@ document.getElementById("menuBtn").onclick=e=>{const n=document.getElementById("
 addEventListener("hashchange",route);addEventListener("resize",setHH);setHH();route();
 {const a=document.getElementById("nkLite");if(a){a.textContent=LITE?"Light photos on · show full quality":"Slow connection? Use light photos";a.onclick=e=>{e.preventDefault();try{localStorage.setItem("nk_lite",LITE?"0":"1")}catch(_){}location.reload()}}}
 </script>
-<script src="nk-admin.js?v=41"></script>
+<script src="nk-admin.js?v=42"></script>
 
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7686f2afd9794b318d61339f5f6f98b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
