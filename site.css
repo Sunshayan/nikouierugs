@@ -379,6 +379,10 @@ dl.specs dt{font:500 .68rem/1.9 var(--f-body);letter-spacing:.18em;text-transfor
 dl.specs dd{margin:0;min-width:0}
 dl.specs dd small{display:block;color:var(--muted);font-size:.82rem}
 @media (max-width:900px){.piece{grid-template-columns:minmax(0,1fr)}.info{position:static}.stage img{max-height:70vh}}
+.wv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;border-top:1px solid var(--line);margin-top:clamp(36px,5vw,64px);padding-top:28px;max-width:720px}
+.wv img{width:150px;height:auto;display:block;background:var(--well)}
+.wv>div{display:grid;gap:8px;justify-items:start}.wv h2{font:400 1.5rem/1.2 var(--f-name)}.wv p{margin:0;font-size:1rem;line-height:1.55}.wv small{font-size:.84rem;line-height:1.45;color:var(--muted)}
+@media(max-width:480px){.wv{grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}.wv img{width:110px}}
 .story{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);border-top:1px solid var(--line);margin-top:clamp(48px,7vw,96px);padding-top:clamp(40px,6vw,72px)}
 .story .text{display:grid;gap:1.1em;font-size:1.08rem;max-width:62ch}
 .story .text p:first-child::first-letter{font:500 3.6em/.8 var(--f-display);float:left;padding:.06em .1em 0 0;color:var(--madder)}

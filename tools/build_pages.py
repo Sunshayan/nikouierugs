@@ -201,6 +201,23 @@ def weaver_links(c):
     return t
 
 
+def js_obj(mark, op):
+    return json.JSONDecoder().raw_decode(src[src.index(op, src.index(mark)):])[0]
+
+
+WV, WVSKIP = js_obj("const WV=/*WEAVERS*/", "{"), js_obj("const WVSKIP=/*WVSKIP*/", "[")
+
+
+def weaver_box(c):
+    """The small photo and note about the weaver under a carpet; same markup as weaverBox() in index.html."""
+    k = (c.get("weaver") or "").strip()
+    w = WV.get(k)
+    if not w or c["id"] in WVSKIP:
+        return ""
+    return ('<div class="wv"><img src="/%s" alt="%s" loading="lazy"><div><span class="cap muted">The weaver</span><h2 class="name">%s</h2><p>%s</p><small>Photo: %s</small><a class="link" href="%s">%s</a></div></div>'
+            % (w["img"], e(w["cap"]), e(w.get("name") or k), e(w["note"]), e(w["cap"]), w["link"], e(w["lt"])))
+
+
 MASTERS = {}
 for c in C:
     for m in masters_of(c):
@@ -523,6 +540,7 @@ def piece_page(c):
         <dl class="specs">{specs}</dl>
       </div>
     </div>
+    {weaver_box(c)}
     {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">The story</span><h2 class="name">' + e(c['en']) + '</h2>' + (('<span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">' + e(c['nq']) + '</span>') if c.get('nq') else '') + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(c['mean']) + '</em>') if c.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
     {details}
   </div>
