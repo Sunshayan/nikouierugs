@@ -83,7 +83,7 @@ young('Ahmadreza Seirafian','Son of Hassan','Very fine carpets, mostly classic. 
 .sei .prose,.who .prose,.fhero .prose{justify-items:start;display:grid;gap:16px;max-width:60ch}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.acts .btn{text-align:center;line-height:1.5;padding-block:10px}
 .pics2{display:grid;gap:26px}.prow{display:grid;gap:clamp(10px,1.4vw,18px);align-items:start}
-.r1{grid-template-columns:minmax(0,750fr) minmax(0,951fr)}.r2{grid-template-columns:minmax(0,1222fr) minmax(0,1378fr)}
+.r1{grid-template-columns:minmax(0,750fr) minmax(0,1222fr)}.r2{grid-template-columns:minmax(0,951fr) minmax(0,1378fr)}
 .toc{position:sticky;top:var(--hh,100px);z-index:20;background:var(--paper);border-block:1px solid var(--line);margin-top:clamp(28px,4vw,56px)}
 .toc .in{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}.toc a{flex:none;font-size:.92rem;text-decoration:none;padding:13px 0;color:var(--muted)}.toc a:hover{color:var(--ink)}
 #family section{padding-block:clamp(48px,6vw,88px) 0}#family [id]{scroll-margin-top:190px}
@@ -92,7 +92,8 @@ young('Ahmadreza Seirafian','Son of Hassan','Very fine carpets, mostly classic. 
 .tree a{font:400 1.12rem/1.2 var(--f-name);margin-bottom:6px;text-decoration:none;border-bottom:1px solid var(--line);justify-self:start}.tree .g4{padding-left:12px;color:var(--muted);border-left:1px solid var(--line)}
 .root{text-align:center;padding-bottom:16px}.root b{font:400 1.5rem/1.2 var(--f-name);display:block}
 .who{padding-block:clamp(32px,4vw,56px);border-top:1px solid var(--line)}.who h3{font-size:clamp(1.6rem,2.4vw,2.1rem);margin-top:6px}
-.who .prow{max-width:700px}
+.who .pics2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px clamp(14px,1.8vw,24px);align-items:start;grid-template-rows:auto 1fr}.who .prow{grid-row:1/span 3}
+.fhero .famfig{max-width:470px}.sei .pics2{max-width:470px;gap:18px}.sei .fam{align-items:center}
 .ygs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(16px,2.2vw,32px)}.yg{display:grid;gap:12px;align-content:start;justify-items:start}.yg p{font-size:.96rem;line-height:1.55}.yg h3{margin-top:4px}
 .ph{width:100%;aspect-ratio:1;background:var(--well);overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}.two2{display:grid;grid-template-columns:1fr 1fr}
 .sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(16px,2.2vw,32px)}.sg{margin:0;display:grid;gap:10px;align-content:start}.sg img{width:100%;aspect-ratio:3.6;object-fit:cover;background:var(--well)}.por img{aspect-ratio:4/5;object-fit:cover;object-position:50% 0}.por img[src*=s-moh]{object-position:100% 0}.nmt{display:grid;place-items:center}.nmt .nq{font-size:1.5rem;text-align:center}.ph img[src*=sign]{object-fit:contain;object-position:50%}.g3 img[src*=long]{aspect-ratio:auto}.sg figcaption{font-size:.95rem;line-height:1.5}.sg b{display:block;font-size:1.2rem}
@@ -105,7 +106,7 @@ young('Ahmadreza Seirafian','Son of Hassan','Very fine carpets, mostly classic. 
 #grid71 .card[hidden]{display:none}
 .fa{font-size:1.05em}
 @media(max-width:1020px){.shops{grid-template-columns:repeat(4,minmax(0,1fr))}.shops .card h3{font-size:1.05rem}.tree{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px}.ygs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.shops,.mast,.ygs,.sigs,.tree{grid-template-columns:repeat(2,minmax(0,1fr))}.lead .well{aspect-ratio:8/5;height:auto}.sei .fam,.who,.fhero,.r2,.facts4{grid-template-columns:minmax(0,1fr)}.g3,.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.fam5,.wall.w2{grid-template-columns:minmax(0,1fr)}.bar span{margin-left:0}.acts,.acts .btn{width:100%}.ygs,.sigs{gap:28px 14px}}
+@media(max-width:640px){.shops,.mast,.ygs,.sigs,.tree{grid-template-columns:repeat(2,minmax(0,1fr))}.lead .well{aspect-ratio:8/5;height:auto}.sei .fam,.who,.who .pics2,.fhero,.facts4{grid-template-columns:minmax(0,1fr)}.g3,.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.fam5,.wall.w2{grid-template-columns:minmax(0,1fr)}.bar span{margin-left:0}.acts,.acts .btn{width:100%}.ygs,.sigs{gap:28px 14px}}
 </style>'''
     lead=f'<a class="card lead" href="/seirafian-carpets/all/"><div class="well"><img src="/img/sei/seirafian-trio.webp" alt="Three Seirafian carpets: a navy medallion, an ivory hunting scene and a red medallion"></div><div class="meta"><span class="cap shop">{T} pieces</span><h3 class="name">Seirafian</h3></div></a>'
     v1=f'''<div><div class="in seo-top"><div class="head"><span class="cap muted">Isfahan</span><h1>Seirafian &amp; other workshops</h1><p class="lede">The Isfahan workshops in our collection, with the number of pieces from each. Choose one to see its carpets.</p></div>
@@ -114,7 +115,7 @@ young('Ahmadreza Seirafian','Son of Hassan','Very fine carpets, mostly classic. 
 <p>Haj Reza Seirafian opened the family workshop in Isfahan in 1940. His seven sons each went on to weave under his own signature, and the workshops are now in their fourth generation.</p>
 <p>We know the family in person. The photographs show Mohammad Nikouie with Hassan Seirafian and with his brother Mohammad, Haj Reza with his seven sons, and the family together at an exhibition.</p>
 <div class="acts"><a class="btn" href="/seirafian-carpets/family/">More about the Seirafians</a><a class="btn ghost" href="/seirafian-carpets/all/">See the carpets</a></div></div>
-<div class="pics2"><div class="prow r1">{g('seirafian-hassan')}{g('seirafian-mohammad')}</div><div class="prow r2">{g('archive-seirafian-family')}{g('archive-seirafian-exhibition')}</div></div></div></div></section></div>'''
+<div class="pics2"><div class="prow r1">{fig('seirafian-hassan','With Haj Hassan Seirafian.')}{fig('archive-seirafian-family','Haj Reza and his seven sons.')}</div><div class="prow r2">{fig('seirafian-mohammad','With Haj Mohammad Seirafian.')}{fig('archive-seirafian-exhibition','At a carpet exhibition.')}</div></div></div></div></section></div>'''
     v2=f'''<div><div class="in seo-top">{back}<div class="head"><span class="cap muted">Isfahan</span><h1>Seirafian carpets</h1><p class="lede">{T} carpets by the Seirafian family. Browse them all, or choose the hand that wove them.</p><p><a href="/seirafian-carpets/family/">Read about the family</a></p></div>
 <div class="bar"><label for="mSel">Master</label><select id="mSel"><option value="">All masters</option>{opts}</select><span id="mCount" aria-live="polite">{T} pieces</span></div><div class="grid" id="grid71">{allh}</div></div><div style="height:clamp(56px,8vw,112px)"></div></div>'''
     v3=f'''<div id="family"><div class="in seo-top">{back}<div class="fhero"><div class="prose"><span class="cap muted">Isfahan, since 1940</span><h1>The Seirafian family</h1><p class="lede">One founder, seven sons who each signed his own carpets, and grandchildren and great-grandchildren who still weave. This is who they are, and how to tell one hand from another.</p><div class="acts"><a class="btn" href="/seirafian-carpets/all/">See the {T} carpets</a></div></div>

@@ -287,10 +287,9 @@ EXTRA = """
 .famfig figcaption{font-size:.84rem;line-height:1.5;color:var(--muted)}
 .mhead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,5vw,72px);align-items:start}
 .mtop{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:start}
-.mtop .mpics{display:grid;gap:22px;align-items:start}
-.mtop .mpics.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.mtop .mpics:not(.duo) .tall{max-width:68%}
-@media(max-width:820px){.mtop .mpics:not(.duo) .tall{max-width:none}}
+.prow2{display:flex;gap:18px;align-items:flex-start}.prow2 .famfig{min-width:0}
+.fam.famw .pics{max-width:360px}
+@media(max-width:820px){.prow2,.fam.famw .pics{max-width:none!important}}
 @media(max-width:820px){.fam,.mhead,.mtop{grid-template-columns:minmax(0,1fr)}}
 """
 CSS_V = hashlib.sha1((CSS + EXTRA).encode()).hexdigest()[:8]     # changes whenever the styles change, so browsers fetch the new file
@@ -817,8 +816,8 @@ def pfig(ph, link=""):
     return '<figure class="famfig">%s<figcaption>%s</figcaption></figure>' % (img, e(ph.get("caption") or ""))
 
 
-def pwide(ph):
-    """True when a photo is clearly wider than tall. Reads the WebP header itself, so it works without Pillow."""
+def ratio(ph):
+    """Width divided by height of a WebP photo, read from its header, so it works without Pillow. 1.5 when unknown."""
     try:
         import struct
         b = open(os.path.join(ROOT, ph["src"]), "rb").read(32)
@@ -832,10 +831,17 @@ def pwide(ph):
             w, h = struct.unpack("<HH", b[26:30])
             w, h = w & 0x3FFF, h & 0x3FFF
         else:
-            return True
-        return w > h * 1.15
+            return 1.5
+        return w / h
     except Exception:
-        return True
+        return 1.5
+
+
+def photo_row(phs, height=300):
+    """Photos side by side at one shared height, small enough to stay close to the height of the text beside them."""
+    rs = [ratio(ph) for ph in phs]
+    return '<div class="prow2" style="max-width:%dpx">%s</div>' % (sum(rs) * height + 18 * (len(rs) - 1), "".join(
+        pfig(ph).replace('class="famfig"', 'class="famfig" style="flex:%.3f 1 0"' % x, 1) for ph, x in zip(phs, rs)))
 
 
 def people_of(v):
@@ -854,15 +860,13 @@ def people_pages():
         others = "".join('<a class="link" href="/%s/%s/">%s</a>' % (P_MAS, s, e(o["name"])) for s, o in PEOPLE.items() if s != slug)
         others += '<a class="link" href="/%s/family/">Seirafian family</a>' % P_SEI
         phs = v.get("photos") or []
-        pics = "".join(pfig(ph) if pwide(ph) else pfig(ph).replace('class="famfig"', 'class="famfig tall"', 1) for ph in phs)
-        # photos sit to the right of the text; two upright photos share a row, wide ones stack
-        duo = len(phs) == 2 and not any(pwide(ph) for ph in phs)
+        pics = photo_row(phs) if phs else ""
         text = f"""<div class="head" style="margin:0"><span class="cap muted">{e(v.get('role') or 'Isfahan')}</span><h1>{e(name)}</h1>
     {'<p class="lede">' + e(lede) + '</p>' if lede else ''}
     {'<p style="max-width:66ch">' + e(v['bio']) + '</p>' if v.get('bio') else ''}
     {'<div style="max-width:66ch;display:grid;gap:8px"><span class="cap muted">From the Nikouie family</span><p>' + e(v['note']) + '</p></div>' if v.get('note') else ''}</div>"""
         if pics:
-            text = '<div class="mtop">%s<div class="mpics%s">%s</div></div>' % (text, " duo" if duo else "", pics)
+            text = '<div class="mtop">%s%s</div>' % (text, pics)
         body = f"""<div class="in seo-top"><div class="crumb" style="padding-top:0"><a href="/">Home</a> / <a href="/{P_MAS}/">Masters</a> / {e(name)}</div>
     {text}</div>
   {'<section style="padding-top:clamp(40px,6vw,72px)"><div class="in"><div class="head"><span class="cap muted">In the collection</span><h2>Carpets ' + made + ' ' + e(name) + '</h2></div><div class="grid">' + ''.join(card(c, k > 5) for k, c in enumerate(cs)) + '</div></div></section>' if cs else ''}
@@ -938,12 +942,12 @@ def seirafian_pages():
             (" %s by %s." % ("Drawings" if len(des) > 1 else "Drawing", names(des))) if des else "")
         others = "".join('<a class="link" href="%s">%s (%d)</a>' % (m_url(o), e(o), len(oc)) for o, oc in MASTERS.items() if o != name)
         body = f"""<div class="in seo-top"><div class="crumb" style="padding-top:0"><a href="/">Home</a> / <a href="/{P_SEI}/">Seirafian Carpets</a> / {e(name)}</div>
-    <div class="{'mhead' if txt.get('photo') else ''}"><div class="head" style="margin:0"><span class="cap muted">Seirafian family · Isfahan</span><h1>{e(name)}</h1>
+    <div class="{'mtop' if txt.get('photo') else ''}"><div class="head" style="margin:0"><span class="cap muted">Seirafian family · Isfahan</span><h1>{e(name)}</h1>
     <p class="lede">{e(lede)}</p>
     {'<p style="max-width:66ch">' + e(txt['bio']) + '</p>' if txt.get('bio') else ''}
     {'<div style="max-width:66ch;display:grid;gap:8px"><span class="cap muted">From the Nikouie family</span><p>' + e(txt['note']) + '</p></div>' if txt.get('note') else ''}
     <p class="muted" style="max-width:66ch">Each piece is listed with its size, design, knot count and period. Prices are on request: send us the reference number on WhatsApp.</p></div>
-    {('<div style="display:grid;gap:22px">' + figure(txt) + pfig(photo2(txt)) + '</div>' if txt.get('photo2') else figure(txt)) if txt.get('photo') else ''}</div></div>
+    {photo_row([dict(txt, src=txt['photo'])] + ([photo2(txt)] if txt.get('photo2') else []), 330) if txt.get('photo') else ''}</div></div>
   <section style="padding-top:clamp(28px,4vw,48px)"><div class="in"><div class="grid">{''.join(card(c, k > 5) for k, c in enumerate(cs))}</div></div></section>
   <section><div class="in"><div class="head"><span class="cap muted">The family</span><h2>Other Seirafian masters</h2></div><p class="textlinks"><a class="link" href="/{P_SEI}/family/">About the family</a>{others}</p></div></section>
   {band()}"""
