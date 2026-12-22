@@ -178,18 +178,32 @@ for n in N:
     n["_url"] = "/%s/%s/" % (P_KILIMS, n["_slug"])
 
 
-def master_of(c):
-    """A single named member of the Seirafian family, or None (workshop-signed and joint pieces have no page of their own)."""
+def masters_of(c):
+    """The named members of the Seirafian family who wove a piece. A joint piece ("Mahmoud & Mohammadreza Seirafian",
+    "Mahmoud and Mohammad Seirafian") counts for each of them; pieces signed only "Seirafian" give an empty list."""
     w = (c.get("weaver") or "").strip()
-    if w.endswith(" Seirafian") and " and " not in w and "&" not in w:
-        return w
-    return None
+    if not w.endswith(" Seirafian"):
+        return []
+    out = []
+    for part in re.split(r"\s*(?:&|,|\band\b)\s*", w):
+        first = re.sub(r"\s*Seirafian$", "", part).strip()
+        if first and first + " Seirafian" not in out:
+            out.append(first + " Seirafian")
+    return out
+
+
+def weaver_links(c):
+    """The Weaver row: each Seirafian name links to that master's page, the text stays as typed."""
+    t = e(c.get("weaver"))
+    for m in sorted(masters_of(c), key=len, reverse=True):
+        first = e(m[:-len(" Seirafian")])
+        t = re.sub(r"(?<![\w>])%s(?: Seirafian)?(?![\w<])" % re.escape(first), lambda x: '<a href="%s">%s</a>' % (m_url(m), x.group(0)), t, count=1)
+    return t
 
 
 MASTERS = {}
 for c in C:
-    m = master_of(c)
-    if m:
+    for m in masters_of(c):
         MASTERS.setdefault(m, []).append(c)
 MASTERS = dict(sorted(MASTERS.items(), key=lambda kv: (-len(kv[1]), kv[0])))
 SEI = [c for c in C if c.get("shop") == "Seirafian"]
@@ -460,10 +474,13 @@ def piece_page(c):
             ("Knots", kn[0], " · ".join(kn[1:])), ("Materials", c.get("material"), ""), ("Pile", c.get("pile"), ""),
             ("Warp", c.get("warp"), ""), ("Origin", c.get("origin"), ""), ("Period", age_label(c.get("age")), ""),
             ("Condition", c.get("notes"), ""), ("Reference", c.get("ref"), "")]
-    mst = master_of(c)
-    val = lambda l, v: ('<a href="%s">%s</a>' % (m_url(mst), e(v))) if (l == "Weaver" and mst) else e(v)
+    val = lambda l, v: weaver_links(c) if l == "Weaver" else e(v)
     specs = "".join("<dt>%s</dt><dd>%s%s</dd>" % (l, val(l, v), "<small>%s</small>" % e(s2) if s2 else "") for l, v, s2 in rows if v)
-    same = [x for x in MASTERS.get(mst, []) if x["id"] != c["id"]]
+    ms = masters_of(c)
+    mst = " and ".join([m[:-len(" Seirafian")] for m in ms[:-1]] + ms[-1:])
+    same = []
+    for m in masters_of(c):
+        same += [x for x in MASTERS[m] if x["id"] != c["id"] and x not in same]
     mod = is_mod(c)
     pool = MOD if mod else CP
     rel = (same + [x for x in pool if x["id"] != c["id"] and x not in same and x.get("shop") == c.get("shop") and shop_of(c) != "Isfahan"])[:3]
@@ -509,7 +526,7 @@ def piece_page(c):
     {'<div class="story"><div style="display:grid;gap:12px;align-content:start"><span class="cap muted">The story</span><h2 class="name">' + e(c['en']) + '</h2>' + (('<span class="nq" lang="fa" style="font-size:1.4rem;text-align:right">' + e(c['nq']) + '</span>') if c.get('nq') else '') + (('<em style="font:italic 400 1.15rem \'Cormorant Garamond\',Georgia,serif;color:var(--muted)">' + e(c['mean']) + '</em>') if c.get('mean') else '') + '</div><div class="text">' + story + '</div></div>' if story else ''}
     {details}
   </div>
-  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{('Same master' if same else 'Same workshop') if rel else 'You may also like'}</span><h2>{('More by ' + e(mst) if same else 'More from ' + e(c['shop'])) if rel else 'More pieces'}</h2></div><a class="link" href="{m_url(mst) if mst else '/' + (P_KILIMS if mod else P_CARPETS) + '/'}">{'All pieces by ' + e(mst) if mst else ('All modern rugs' if mod else 'All Isfahan carpets')}</a></div>
+  <section><div class="in"><div class="head split"><div style="display:grid;gap:12px"><span class="cap muted">{('Same master' if same else 'Same workshop') if rel else 'You may also like'}</span><h2>{('More by ' + e(mst) if same else 'More from ' + e(c['shop'])) if rel else 'More pieces'}</h2></div><a class="link" href="{m_url(ms[0]) if len(ms) == 1 else '/%s/' % P_SEI if ms else '/' + (P_KILIMS if mod else P_CARPETS) + '/'}">{'All pieces by ' + e(mst) if len(ms) == 1 else 'All Seirafian carpets' if ms else ('All modern rugs' if mod else 'All Isfahan carpets')}</a></div>
     <div class="grid">{''.join(card(x) for x in more)}</div></div></section>"""
     page(c["_url"], title, short(desc, 160), body, "kilims" if mod else "carpets", pic(c, "view"),
          [prod, crumbs_ld([("Home", "/"), ("Modern Rugs & Others", "/%s/" % P_KILIMS) if mod else ("Isfahan Carpets", "/%s/" % P_CARPETS), (c["en"], c["_url"])])], "product")
@@ -926,7 +943,7 @@ def seirafian_pages():
                  n, "carpet" if n == 1 else "carpets", name, (", %s knots per cm²" % kr) if kr else ""), 160),
              body, "workshops", pic(cs[0], "view"),
              [ll, crumbs_ld([("Home", "/"), ("Seirafian Carpets", "/%s/" % P_SEI), (name, m_url(name))])])
-    rest = [c for c in SEI if not master_of(c)]
+    rest = [c for c in SEI if not masters_of(c)]
     mcards = "".join(f"""<a class="card" href="{m_url(name)}">
     <div class="well"><img src="{pic(cs[0], 'list')}" alt="{e(name)}: {e(cs[0]['en'])}" loading="lazy"></div>
     <div class="meta"><span class="cap shop">{len(cs)} {'piece' if len(cs) == 1 else 'pieces'}</span><h3 class="name">{e(name)}</h3></div></a>""" for name, cs in MASTERS.items())
@@ -946,7 +963,7 @@ def seirafian_pages():
     {pfig({"src": "img/archive-seirafian-exhibition.webp", "alt": "Mohammad Nikouie with members of the Seirafian family at a carpet exhibition", "caption": "At a carpet exhibition. From the right: Mojtaba Seirafian, Mehdi Seirafian, Hassan Seirafian, Mohammad Nikouie, Haj Mohammad Seirafian, Haj Sadegh Seirafian and his son Mahmoud."})}
   </div></div></section>
   <section style="padding-top:clamp(40px,6vw,80px)"><div class="in"><div class="head"><span class="cap muted">By master</span><h2>The masters in our collection</h2></div><div class="grid">{mcards}</div></div></section>
-  {'<section><div class="in"><div class="head"><span class="cap muted">Workshop and joint pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
+  {'<section><div class="in"><div class="head"><span class="cap muted">Workshop pieces</span><h2>More Seirafian carpets</h2></div><div class="grid">' + ''.join(card(c) for c in rest) + '</div></div></section>' if rest else ''}
   {other_workshops()}
   <section><div class="in"><div class="head"><span class="cap muted">The name</span><h2>{e(SEI_Q[0])}</h2></div><p style="max-width:66ch">{e(SEI_Q[1])}</p></div></section>
   {band()}"""
