@@ -607,7 +607,7 @@ SEI_ALT = ["Seyrafian", "Serafian", "Sairafian"]
 SEI_FA = "صیرفیان"
 SEI_Q = ("Is it Seirafian, Seyrafian or Serafian?",
          "They are the same family. The name is Persian (%s) and has no fixed spelling in Latin letters, so dealers and auction houses write it as Seirafian, %s. "
-         "The signature on the carpet itself is woven, usually in Persian script, so the spelling used in a listing says nothing about whether a piece is genuine. Look at the woven signature." % (
+         "The signature on the carpet itself is woven, usually in Persian script, so the spelling used in a listing says nothing about whether a piece is genuine. The woven signature is a first clue, and a certificate of authenticity is the best proof." % (
              SEI_FA, ", ".join(SEI_ALT[:-1]) + " or " + SEI_ALT[-1]))
 
 FAQ = [
