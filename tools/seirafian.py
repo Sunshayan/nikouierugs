@@ -44,7 +44,7 @@ person('ali','Fifth son','Ali','Died February 2026',['Ali made few carpets in hi
 person('hossein','Sixth son','Hossein','Died 1986',['Hossein died young and left few carpets. He reworked the classic designs in his own way, hunting scenes and pictorials among them. On some, his name is woven faintly in red behind the usual signature.'],own('dp-hossein','Hossein Seirafian.','1044','hossein','The signature on Rakhsh.')),
 person('hassan','Seventh son','Hassan','Died May 2026',['The youngest brother, and the last of the seven. He wove for more than fifty years and is known for medallions, hunting scenes and a portrait of Khayyam that others have tried and failed to copy.','He worked from Isfahan with his sons Alireza and Ahmadreza beside him.'],own('dp-hassan','Hassan Seirafian.','0288','hassan','The signature on Bahram-e Gur.')+fig('n-hassan-home','At home. From the right: Haj Hassan Seirafian, Mohammad Nikouie and Alireza Seirafian.')),
 ])
-    def young(name,line,t,pics): return f'<div class="yg">{pics}<div><span class="cap muted">{line}</span><h3 class="name">{name}</h3></div><p>{t}</p>'+pick(name.replace(" Seirafian",""))+'</div>'
+    def young(name,line,t,pics): return f'<div class="yg">{pics}<div><span class="cap muted">{line}</span><h3 class="name">{name}</h3></div><p>{t}</p>'+pick(name.replace(" Seirafian","").split(" and ")[0])+'</div>'
     N=lambda f:f'<div class="ph"><img src="/img/sei/n-{f}.webp" alt="" loading="lazy"></div>'
     PF=lambda f:f'<div class="ph"><img src="{src(f)}" alt="" loading="lazy"></div>'
     P=lambda f:f'<div class="ph"><img src="/img/sei/s-{f}.webp" alt="" loading="lazy"></div>'
@@ -55,7 +55,7 @@ young('Mojtaba Seirafian','Son of Mohammad','The first of the third generation t
 young('Mehdi Seirafian','Son of Mohammad','Known for medallions and for tree-of-life carpets with deer, birds and roses. His son Sepehr signed his first carpet in 2023.',N('p-mehdi')),
 young('Farzad Seirafian','Son of Bagher','Fourth generation, weaving since about 2010. He joins modern drawing with motifs from his grandfather and great-grandfather, in very fine wool and natural dyes.',PF('big-1051')),
 young('Ali Khan and Amir Seirafian','Son and grandson of Mohammad Ali','Father and son work together on classical carpets. One letter A in the signature stands for both of them.','<div class="ph two2">'+''.join(f'<img src="/img/sei/s-{f}.webp" alt="" loading="lazy">' for f in('alikhan','amir'))+'</div>'),
-young('Mahmoud Seirafian','and his brother Mohammadreza, sons of Ahmad','The brothers usually weave together and sign with both names, building on their father’s designs. Look for a rare pistachio green from natural dye.',P('mahmoud')),
+young('Mahmoud and Mohammadreza Seirafian','Sons of Ahmad','The brothers usually weave together and sign with both names, building on their father’s designs. Look for a rare pistachio green from natural dye.',P('mahmoud')),
 young('Reza Seirafian','Son of Ali','He keeps his father’s designs and quality and adds colors of his own. Not to be confused with the founder, Haj Reza.',P('reza')),
 young('Mohammad Hossein Seirafian','Son of Ali','His version of the Lady and Parrot uses a great deal of silk, some of it colored, which is unusual for a Seirafian.',P('mh')),
 young('Hamid Seirafian','Son of Hossein','One of the most gifted of the younger weavers. He produced only in the 1980s and 1990s, at 13 to 14 knots per centimeter and occasionally 15.',PF('1066-hero-list')),
